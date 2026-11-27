@@ -81,6 +81,40 @@ const BLOG_POSTS = [
     tags:        ['cv-redaction', 'client-submission', 'recruiting', 'blind-hiring'],
     featured:    false,
   },
+  {
+    "slug": "how-to-redact-a-cv",
+    "title": "How to Redact a CV or Resume",
+    "description": "A practical guide to CV redaction in PDF and Word, with workflows without Adobe or AI, local processing and checks before sharing.",
+    "date": "2026-11-28",
+    "dateLabel": "November 2026",
+    "lang": "en",
+    "langLabel": "EN",
+    "category": "Recruiting",
+    "readTime": 6,
+    "tags": [
+        "cv-redaction",
+        "blind-hiring",
+        "recruiting"
+    ],
+    "featured": false
+},
+  {
+    "slug": "anonymised-cv-example",
+    "title": "Anonymised CV Example: Writing a Name-Blind CV",
+    "description": "See a fictional anonymised CV example, what to remove and what to keep, with guidance for preparing a name-blind CV for UK applications.",
+    "date": "2026-11-28",
+    "dateLabel": "November 2026",
+    "lang": "en",
+    "langLabel": "EN",
+    "category": "Recruiting",
+    "readTime": 5,
+    "tags": [
+        "cv-redaction",
+        "blind-hiring",
+        "recruiting"
+    ],
+    "featured": false
+},
 ];
 
 /* ── Helper functions used by blog index and post pages ─────────────────── */

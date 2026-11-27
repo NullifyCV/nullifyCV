@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Blind CV Generator for Recruiters | NullifyCV</title>
+  <title>Blind CV & Anonymised CV Generator | NullifyCV</title>
   <meta name="description" content="Create a blind CV locally in your browser. Remove selected personal details from PDF and DOCX resumes before client submission or blind review.">
-  <meta property="og:title" content="Blind CV Generator for Recruiters | NullifyCV">
+  <meta property="og:title" content="Blind CV & Anonymised CV Generator | NullifyCV">
   <meta property="og:description" content="Prepare a blind CV before client submission or blind review. CV files are processed locally in your browser.">
   <meta property="og:url" content="https://www.nullifycv.com/blind-cv.html">
   <meta property="og:type" content="website">
@@ -39,6 +39,22 @@
     .blind-note { font-size:12px; line-height:1.65; color:var(--ink3); margin-top:17px; }
     .blind-cta { background:var(--green-dark); border-radius:var(--rl); padding:42px 28px; margin-top:48px; text-align:center; }.blind-cta h2 { color:#fff; font-size:25px; margin-bottom:9px; }.blind-cta p { color:rgba(255,255,255,.78); font-size:14px; line-height:1.6; margin-bottom:22px; }.blind-cta a { display:inline-block; background:#fff; color:var(--green-dark); border-radius:var(--r); padding:13px 24px; font-size:14px; font-weight:700; text-decoration:none; }
     @media(max-width:680px) { .blind-wrap { padding-top:40px; }.blind-hero h1 { font-size:31px; }.blind-grid,.blind-steps,.blind-checks { grid-template-columns:1fr; } }
+
+    .guide-intro { font-size:16px; color:var(--ink2); margin-bottom:24px; }
+    .guide-example { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:24px 0; }
+    .guide-example section { padding:20px; border:1px solid var(--border); border-radius:var(--rl); background:var(--paper); overflow-wrap:anywhere; }
+    .guide-example section:last-child { background:var(--green-bg); }
+    .guide-example h3 { margin:0 0 12px; }
+    .guide-example p:last-child { margin-bottom:0; }
+    .guide-caption { font:12px var(--mono); color:var(--ink2); }
+    .guide-contents { padding:18px 22px; background:var(--green-bg); border-radius:var(--r); }
+    .guide-contents a { display:inline-block; margin:4px 12px 4px 0; }
+    .guide-faq details { border-top:1px solid var(--border); padding:16px 0; }
+    .guide-faq summary { cursor:pointer; font-weight:600; color:var(--green-dark); }
+    .guide-faq details p { margin:12px 0 0; }
+    .post-title { overflow-wrap:anywhere; }
+    @media(max-width:560px) { .guide-example { grid-template-columns:1fr; } }
+
   </style>
   <script src="https://js-de.sentry-cdn.com/263c778b9462a7bb5fa848cf4ed54d4a.min.js" crossorigin="anonymous"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Blind CV Generator for Recruiters","url":"https://www.nullifycv.com/blind-cv.html","description":"Create a blind CV locally before client submission or blind review."}</script>
@@ -55,14 +71,25 @@
 </header>
 <p class="ncv-small" style="max-width:1100px;margin:14px auto;padding:0 24px">CV files are processed locally. Payments, licence checks, analytics and error reporting use online services. <a href="/privacy.html">Privacy</a></p>
 <main class="blind-wrap">
+  <section class="blind-hero"><div class="blind-eyebrow">For recruiters and hiring teams</div><h1>Create a blind CV for your next review.</h1><p>Remove selected personal details from a PDF or DOCX CV before sharing a candidate profile. NullifyCV processes the document in your browser, not on our servers.</p><div class="blind-actions"><a class="blind-primary" href="/">Create a blind CV</a><a class="blind-secondary" href="/pro.html">Batch CV anonymisation</a></div></section>
   <section aria-labelledby="blind-no-upload">
     <h2 id="blind-no-upload">Can I create a blind CV without uploading the file?</h2>
     <p class="blind-lead">Yes. NullifyCV processes PDF and DOCX CVs in your browser without sending the document to our servers. Payments and licence checks are separate online services. <a href="/">Open the CV redaction tool</a> or <a href="/blog/redact-cv-client-submission.html#worked-example">see what to remove before sharing</a>.</p>
   </section>
-  <section class="blind-hero"><div class="blind-eyebrow">For recruiters and hiring teams</div><h1>Create a blind CV before client submission.</h1><p>Remove selected personal details from a PDF or DOCX CV before sharing a candidate profile. NullifyCV processes the document in your browser, not on our servers.</p><div class="blind-actions"><a class="blind-primary" href="/">Create a blind CV</a><a class="blind-secondary" href="/pro.html">Batch CV anonymisation</a></div></section>
+
   <section class="blind-section"><h2>What is a blind CV?</h2><p class="blind-lead">A blind CV is a version of a candidate's CV with identifying details removed before a client or hiring panel sees it. It can support an initial skills-focused review and keeps direct contact details out of an early client submission.</p><div class="blind-grid"><article class="blind-card"><h3>Client submission</h3><p>Share relevant experience and skills while holding back contact details until the next step is agreed.</p></article><article class="blind-card"><h3>Blind review</h3><p>Remove selected personal details before an internal reviewer assesses a candidate profile.</p></article><article class="blind-card"><h3>Local processing</h3><p>Process supported PDF and DOCX files in your browser. Your CV is not uploaded for redaction.</p></article></div></section>
   <section class="blind-section"><h2>How to create a blind CV</h2><div class="blind-steps"><article class="blind-step"><div class="blind-number">01</div><h3>Open the tool</h3><p>Drop in a PDF or DOCX CV. Basic redaction is free and needs no account.</p></article><article class="blind-step"><div class="blind-number">02</div><h3>Choose what to redact</h3><p>Use the client-submission or bias-strip mode, then review the detected items before export.</p></article><article class="blind-step"><div class="blind-number">03</div><h3>Check and download</h3><p>Confirm the output yourself before sharing it. Automatic detection is assistance, not a guarantee.</p></article></div></section>
   <section class="blind-section"><h2>Details to review before sharing</h2><p class="blind-lead">Every recruitment workflow is different. Review the document and choose the details that do not belong in the first version sent to a client.</p><div class="blind-checks"><div class="blind-check"><strong>Contact details:</strong> name, email, phone number, address and profile links.</div><div class="blind-check"><strong>Identity signals:</strong> date of birth, nationality, location and selected pronouns.</div><div class="blind-check"><strong>Background signals:</strong> school names and graduation years when relevant to your process.</div><div class="blind-check"><strong>Document data:</strong> check file metadata and the final file name before you send it.</div></div><p class="blind-note">NullifyCV helps you select and redact details. It does not determine legal compliance or guarantee that every identifier has been found.</p></section>
+<section class="blind-section"><h2>Blind CV or anonymised CV?</h2><p class="blind-lead">An anonymised CV, also called an anonymous CV or blind CV, withholds selected personal details so a reviewer can focus on relevant experience. The remaining career history can still identify someone. Decide what to remove for your particular review.</p><div class="guide-example">
+<section><h3>Original fictional CV</h3><p><strong>Sophie Bennett</strong><br>sophie.bennett@example.com<br>+44 7700 900123<br>Manchester, UK</p><p>Senior Payroll Specialist<br>6 years of experience<br>Managed monthly payroll for 450 employees.</p></section>
+<section><h3>Anonymised copy</h3><p><strong>Candidate 024</strong><br>Greater Manchester, UK</p><p>Senior Payroll Specialist<br>6 years of experience<br>Managed monthly payroll for 450 employees.</p></section>
+</div><p class="guide-caption">Fictional example. The details you retain depend on the recipient’s instructions.</p><p class="blind-lead">Keep skills and achievements readable. See the <a href="/blog/anonymised-cv-example.html">full anonymised CV example</a> or follow our <a href="/blog/how-to-redact-a-cv.html">CV redaction guide</a>.</p></section>
+<section class="blind-section"><h2>Preparing a name-blind CV for an application?</h2><p class="blind-lead">Follow the vacancy’s instructions for the fields to omit and the file format to submit. NullifyCV exports PDFs as page images without selectable text. Check whether the application requires machine-readable or accessible text. DOCX input is exported as redacted plain text in a .txt file.</p></section>
+<section class="blind-section guide-faq"><h2>Blind CV questions</h2>
+<details><summary>What is a blind CV?</summary><p class="blind-lead">A CV with selected identifying details removed for an initial review. The exact selections depend on the recipient and purpose.</p></details>
+<details><summary>Is a blind CV the same as an anonymised CV?</summary><p class="blind-lead">The terms commonly describe similar documents. Review the application instructions to decide which fields to remove.</p></details>
+<details><summary>What should I keep?</summary><p class="blind-lead">Keep relevant experience, skills and results. Review employer names, dates and qualifications according to the recipient’s requirements.</p></details></section>
+
   <section class="blind-cta"><h2>Need to prepare more than one CV?</h2><p>Annual batch access is €49/year for one user, with unlimited processing and up to 200 files per batch.</p><a href="/pro.html">See batch CV anonymisation</a></section>
 </main>
 <footer class="foot" role="contentinfo"><span class="foot-brand">nullifycv.com</span><span aria-hidden="true">·</span><a href="/about.html">How it works</a><span aria-hidden="true">·</span><a href="/blog/">Blog</a><span aria-hidden="true">·</span><a href="/glossary.html">Glossary</a><span aria-hidden="true">·</span><a href="/case-study.html">Case study</a><span aria-hidden="true">·</span><a href="https://github.com/NullifyCV/nullifyCV" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="/privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="/terms.html">Terms</a><span aria-hidden="true">·</span><small>Local CV processing · Open source · Supports data minimisation · Not legal advice</small></footer>
