@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>How It Works — NullifyCV</title>
-  <meta name="description" content="Learn how NullifyCV removes PII from resumes for blind hiring. 100% client-side processing — files never leave your browser. privacy-conscious, free, open source.">
+  <meta name="description" content="Learn how NullifyCV redacts CVs in your browser without uploading the document. PDF image export, DOCX-to-text output, free basic use and open source.">
   <meta property="og:title" content="How NullifyCV Works — Privacy-First Resume Redaction">
   <meta property="og:description" content="Simple, private, and Supports data minimisation. Your files never leave your device.">
   <meta property="og:url" content="https://www.nullifycv.com/about.html">
@@ -1219,7 +1219,7 @@
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="3" y="8" width="14" height="10" rx="2" stroke="#2d6b4a" stroke-width="1.3"/><path d="M7 8V6a3 3 0 016 0v2" stroke="#2d6b4a" stroke-width="1.3"/></svg>
         </div>
         <h3>Local document processing</h3>
-        <p>CV extraction and redaction run in the browser. Server functions handle checkout and licence verification; analytics and error reporting also make network requests.</p>
+        <p>CV extraction and redaction run in the browser. Detection uses rules and text patterns. No AI model is used to read your CV. Review the suggestions because unusual names and layouts can be missed. Server functions handle checkout and licence verification. Vercel Analytics and Sentry error reporting also make network requests.</p>
       </div>
       <div class="privacy-card">
         <div class="privacy-card-icon">
@@ -1381,7 +1381,7 @@
           What file formats are supported?
           <span class="faq-arrow" aria-hidden="true">↓</span>
         </button>
-        <div class="faq-a">PDF and DOCX (Word) files are fully supported. For PDFs, the tool extracts the text layer and draws black redaction bars over PII positions in the original file — preserving your layout. For DOCX files, the text is extracted and redacted. Note: scanned PDFs (images without a text layer) cannot be automatically redacted — these should be exported as DOCX first.</div>
+        <div class="faq-a">NullifyCV accepts PDFs with a text layer and DOCX (Word) files. For PDF input, each page is rendered to an image, the selected redactions are applied to its pixels, and a new PDF is built from those page images. The original text layer, clickable links and original document properties are not copied into that output. The result has no selectable or searchable text, which can limit accessibility and automated CV parsing. Review every page before sharing it. For DOCX input, you download a redacted plain-text .txt file. Word formatting is not retained. Scanned PDFs without a text layer cannot be automatically checked by this workflow.</div>
       </div>
 
       <div class="faq-item">

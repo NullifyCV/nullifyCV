@@ -1,5 +1,5 @@
 /* ── NullifyCV · app.js v2.3.1 ───────────────────────────────────────────── */
-/* Real PDF redaction: pdf.js finds PII positions, pdf-lib draws black bars   */
+/* PDF export rebuilds rendered pages with selected redactions in pixels.   */
 /* mammoth.js handles DOCX → clean text output                                */
 'use strict';
 
@@ -228,7 +228,7 @@ async function extractPDFData(file){
   // Keep a second copy of the raw bytes for pdf-lib to write onto
   const ab2=ab.slice(0);
 
-  const pdf=await pdfjsLib.getDocument({data:ab}).promise;
+  const pdf=await pdfjsLib.getDocument({data:ab,isEvalSupported:false}).promise;
   let fullText='';
   const allItems=[];  // {str, x, y, w, h, pageNum, pageHeight}
   const allImages=[]; // {x, y, w, h, pageNum, source} — positions of embedded images
@@ -813,7 +813,7 @@ async function buildRedactedPDF(rawBytes, positions, imagePositions){
   }
 
   // pdf.js needs its own copy of the bytes (it transfers/detaches the buffer).
-  const srcDoc = await pdfjsLib.getDocument({ data: rawBytes.slice(0) }).promise;
+  const srcDoc = await pdfjsLib.getDocument({ data: rawBytes.slice(0), isEvalSupported: false }).promise;
   const outDoc = await PDFLib.PDFDocument.create();
 
   for(let p=1; p<=srcDoc.numPages; p++){
