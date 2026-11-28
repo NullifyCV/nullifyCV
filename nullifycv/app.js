@@ -6,7 +6,7 @@
 function initPdfJs() {
   if (typeof pdfjsLib !== 'undefined') {
     pdfjsLib.GlobalWorkerOptions.workerSrc =
-      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      '/vendor/pdfjs-6.5.438/pdf.worker.min.mjs';
   }
 }
 
@@ -228,7 +228,15 @@ async function extractPDFData(file){
   // Keep a second copy of the raw bytes for pdf-lib to write onto
   const ab2=ab.slice(0);
 
-  const pdf=await pdfjsLib.getDocument({data:ab,isEvalSupported:false}).promise;
+  const pdf=await pdfjsLib.getDocument({
+    data: ab,
+    isEvalSupported: false,
+    cMapUrl: '/vendor/pdfjs-6.5.438/cmaps/',
+    cMapPacked: true,
+    standardFontDataUrl: '/vendor/pdfjs-6.5.438/standard_fonts/',
+    wasmUrl: '/vendor/pdfjs-6.5.438/wasm/',
+    iccUrl: '/vendor/pdfjs-6.5.438/iccs/'
+  }).promise;
   let fullText='';
   const allItems=[];  // {str, x, y, w, h, pageNum, pageHeight}
   const allImages=[]; // {x, y, w, h, pageNum, source} — positions of embedded images
@@ -581,18 +589,17 @@ function findPIIPositions(items, piiValues){
   }
 
   // Normalize input: piiValues may be array of strings OR array of PII objects.
-  // If it's an object with `prelocated` items, use those directly — skip string search.
-  // This is critical for positional name detection: we already know exactly which
-  // items contain the name, so re-scanning the text by string would lose precision.
+  // Preserve precise header positions. Names are also searched throughout the
+  // document so matching footers and later pages are included.
   const normalized = piiValues.map(v => {
     if (typeof v === 'string') return { value: v, prelocated: null };
-    return { value: v.value || '', prelocated: v.prelocated || null };
+    return { value: v.value || '', type: v.type, prelocated: v.prelocated || null };
   });
 
   for (const entry of normalized) {
     const positionsBefore = positions.length;
 
-    // Prelocated items: emit one redaction rectangle per item — no string search.
+    // Retain precise positional matches, then find repeated occurrences of names.
     if (entry.prelocated && entry.prelocated.length > 0) {
       const padding = 2;
       for (const item of entry.prelocated) {
@@ -606,7 +613,7 @@ function findPIIPositions(items, piiValues){
         });
       }
       diagnostics.located.push({ value: entry.value, method: 'prelocated', boxes: positions.length - positionsBefore });
-      continue;
+      if (entry.type !== 'NAME') continue;
     }
 
     const piiVal = entry.value;
@@ -813,7 +820,15 @@ async function buildRedactedPDF(rawBytes, positions, imagePositions){
   }
 
   // pdf.js needs its own copy of the bytes (it transfers/detaches the buffer).
-  const srcDoc = await pdfjsLib.getDocument({ data: rawBytes.slice(0), isEvalSupported: false }).promise;
+  const srcDoc = await pdfjsLib.getDocument({
+    data: rawBytes.slice(0),
+    isEvalSupported: false,
+    cMapUrl: '/vendor/pdfjs-6.5.438/cmaps/',
+    cMapPacked: true,
+    standardFontDataUrl: '/vendor/pdfjs-6.5.438/standard_fonts/',
+    wasmUrl: '/vendor/pdfjs-6.5.438/wasm/',
+    iccUrl: '/vendor/pdfjs-6.5.438/iccs/'
+  }).promise;
   const outDoc = await PDFLib.PDFDocument.create();
 
   for(let p=1; p<=srcDoc.numPages; p++){
