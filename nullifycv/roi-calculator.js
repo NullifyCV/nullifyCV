@@ -30,7 +30,9 @@ if (typeof document !== 'undefined') {
     if (interaction && !used) { used = true; track('roi_calculator_used'); }
   };
   form.addEventListener('input', () => update(true));
-  document.getElementById('roi-cta').addEventListener('click', () => track('roi_cta_clicked'));
+  for (const id of ['roi-start', 'roi-cta']) {
+    document.getElementById(id).addEventListener('click', () => track('roi_cta_clicked'));
+  }
   form.addEventListener('submit', e => {e.preventDefault(); update(true);});
   update();
 }
