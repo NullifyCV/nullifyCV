@@ -110,6 +110,31 @@
     else notice('Your CV and settings have been restored in this browser.');
    }else {await window.ncvValidate();if(item)await pending('delete');}
   }catch{notice('Could not restore the previous CV. Select it again to continue.');}
+
+  if(returnParams.get('mode')==='batch'){
+    const valid = await window.ncvValidate();
+    const batch = document.getElementById('batch-section');
+
+    if(valid && activeLicence &&
+       ['pro','team'].includes(activeLicence.tier) && batch){
+      batch.scrollIntoView({behavior:'smooth',block:'start'});
+    }else{
+      const annualButtons = Array.from(
+        document.querySelectorAll(
+          "button[onclick*=ncvStartCheckout][onclick*=annual]"
+        )
+      );
+      const offer = annualButtons.find(
+        button => button.getClientRects().length > 0
+      );
+      if(offer){
+        offer.scrollIntoView({behavior:'smooth',block:'center'});
+        offer.focus({preventScroll:true});
+      }else{
+        location.assign('/pro.html');
+      }
+    }
+  }
   if(new URLSearchParams(location.search).get('offer')==='single')notice('Choose your CV, then select an advanced redaction option to unlock it for €2.99.');
  });
 })();
