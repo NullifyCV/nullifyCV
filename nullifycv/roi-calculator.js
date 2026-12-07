@@ -8,7 +8,9 @@ if (typeof module !== 'undefined') module.exports = {estimateROI};
 if (typeof document !== 'undefined') {
   const form = document.getElementById('roi-form');
   const output = document.getElementById('roi-result');
-  const update = () => {
+  let used = false;
+  const track = name => { try { if (typeof window.va === 'function') window.va('event', {name}); } catch {} };
+  const update = (interaction = false) => {
     const metrics = document.getElementById('roi-metrics');
     if (!form.checkValidity()) { metrics.hidden = true; output.textContent = 'Enter valid values in every field.'; return; }
     metrics.hidden = false;
@@ -25,8 +27,10 @@ if (typeof document !== 'undefined') {
     el('manual-bar').style.width = `${100 * result.manualCost / max}%`;
     el('batch-bar').style.width = `${100 * result.batchCost / max}%`;
     output.textContent = '';
+    if (interaction && !used) { used = true; track('roi_calculator_used'); }
   };
-  form.addEventListener('input', update);
-  form.addEventListener('submit', e => {e.preventDefault(); update();});
+  form.addEventListener('input', () => update(true));
+  document.getElementById('roi-cta').addEventListener('click', () => track('roi_cta_clicked'));
+  form.addEventListener('submit', e => {e.preventDefault(); update(true);});
   update();
 }

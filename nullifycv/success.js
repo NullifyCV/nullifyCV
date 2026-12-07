@@ -26,6 +26,7 @@
   button.href=payload.plan==='single'?'/?activated=1&reprocess=1':'/?activated=1';
   button.textContent=payload.plan==='single'?'Review premium options & reprocess →':'Continue to the tool →';
   // Fire only after Stripe verification and browser storage both succeeded.
+  track('checkout_completed',{plan:payload.plan==='single'?'single_file':'annual_batch'});
   track('purchase_completed',{plan:payload.plan==='single'?'single_file':'annual_batch'});
  }catch(e){
   track('purchase_activation_failed',{reason:safeFailure(e)});

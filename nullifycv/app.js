@@ -1661,6 +1661,7 @@ async function batchRun() {
   if(!activeLicence || !['pro','team'].includes(activeLicence.tier)){batchShowError('Annual batch access is required.');return;}
   if (batchRunning || batchQueue.length === 0) return;
   batchRunning = true;
+  try { if (typeof window.va === 'function') window.va('event', {name:'batch_started'}); } catch {}
   batchShowError('');
 
   const runBtn   = document.getElementById('batch-run-btn');
