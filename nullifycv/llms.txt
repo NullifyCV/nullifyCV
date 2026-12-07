@@ -25,3 +25,11 @@ CV redaction is local. Checkout temporarily stores the source file in the browse
 - Redact a CV Without Adobe Acrobat: https://www.nullifycv.com/redact-cv-without-adobe.html
 - Redact a CV Without AI: https://www.nullifycv.com/redact-cv-without-ai.html
 - Anonymize a CV Without Uploading It: https://www.nullifycv.com/anonymize-cv-without-uploading.html
+
+## Recruitment workflows
+- Bulk CV Anonymization for Recruitment Teams: https://www.nullifycv.com/bulk-cv-anonymization.html
+- Batch Resume Redaction for US Recruiting: https://www.nullifycv.com/batch-resume-redaction.html
+- CV Redaction for Staffing Agencies: https://www.nullifycv.com/cv-redaction-for-staffing-agencies.html
+- How to Anonymize 100 CVs at Once: https://www.nullifycv.com/blog/how-to-anonymize-100-cvs.html
+- Candidate Privacy for Recruitment Agencies: https://www.nullifycv.com/blog/candidate-privacy-recruitment-agencies.html
+- Manual vs Batch CV Redaction: Time and Cost Calculator: https://www.nullifycv.com/blog/manual-vs-batch-cv-redaction.html
