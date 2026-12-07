@@ -9,11 +9,22 @@ if (typeof document !== 'undefined') {
   const form = document.getElementById('roi-form');
   const output = document.getElementById('roi-result');
   const update = () => {
-    if (!form.checkValidity()) { output.textContent = 'Enter valid values in every field.'; return; }
+    const metrics = document.getElementById('roi-metrics');
+    if (!form.checkValidity()) { metrics.hidden = true; output.textContent = 'Enter valid values in every field.'; return; }
+    metrics.hidden = false;
     const values = ['volume','manual','batch','rate'].map(k => document.getElementById('roi-'+k).valueAsNumber);
     const result = estimateROI(...values);
     const money = n => new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(n);
-    output.textContent = `Annual hours saved: ${result.hours.toFixed(1)} | Manual cost: ${money(result.manualCost)} | Batch cost including licence: ${money(result.batchCost)} | Net estimated savings: ${money(result.net)}`;
+    const el = id => document.getElementById('roi-' + id);
+    el('net').textContent = money(result.net);
+    el('net').dataset.negative = String(result.net < 0);
+    el('hours').textContent = `${result.hours.toFixed(1)} hours saved per year`;
+    el('manual-cost').textContent = money(result.manualCost);
+    el('batch-cost').textContent = money(result.batchCost);
+    const max = Math.max(result.manualCost, result.batchCost, 1);
+    el('manual-bar').style.width = `${100 * result.manualCost / max}%`;
+    el('batch-bar').style.width = `${100 * result.batchCost / max}%`;
+    output.textContent = '';
   };
   form.addEventListener('input', update);
   form.addEventListener('submit', e => {e.preventDefault(); update();});
