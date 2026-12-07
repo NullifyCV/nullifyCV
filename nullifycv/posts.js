@@ -3,6 +3,9 @@
 /* Fields: slug, title, description, date, lang, category, readTime, tags    */
 
 const BLOG_POSTS = [
+{"slug": "adobe-vs-browser-cv-redaction", "title": "Adobe Acrobat vs Browser-Based CV Redaction", "description": "Compare PDF editing and browser-based CV redaction before choosing a workflow.", "date": "2026-12-07", "dateLabel": "December 2026", "lang": "en", "langLabel": "EN", "category": "Privacy", "readTime": 2, "tags": ["cv-redaction", "privacy"], "featured": false},
+{"slug": "ai-cv-redaction-privacy-risks", "title": "Privacy Risks of AI CV Redaction", "description": "Questions to ask before using AI services to redact candidate documents.", "date": "2026-12-07", "dateLabel": "December 2026", "lang": "en", "langLabel": "EN", "category": "Privacy", "readTime": 2, "tags": ["cv-redaction", "privacy"], "featured": false},
+{"slug": "client-side-vs-server-side-cv-redaction", "title": "Client-Side vs Server-Side CV Redaction", "description": "Understand where CV redaction happens and how to assess the privacy trade-offs.", "date": "2026-12-07", "dateLabel": "December 2026", "lang": "en", "langLabel": "EN", "category": "Privacy", "readTime": 2, "tags": ["cv-redaction", "privacy"], "featured": false},
   {
     slug:        'how-to-remove-pii-from-resume',
     title:       'How to Remove PII from a Resume — A Guide for Recruiters',

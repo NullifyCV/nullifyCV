@@ -20,3 +20,8 @@ CV redaction is local. Checkout temporarily stores the source file in the browse
 - Example workflow: https://www.nullifycv.com/case-study.html
 - Dutch: https://www.nullifycv.com/nl.html
 - Blog: https://www.nullifycv.com/blog/
+
+## CV privacy guides
+- Redact a CV Without Adobe Acrobat: https://www.nullifycv.com/redact-cv-without-adobe.html
+- Redact a CV Without AI: https://www.nullifycv.com/redact-cv-without-ai.html
+- Anonymize a CV Without Uploading It: https://www.nullifycv.com/anonymize-cv-without-uploading.html

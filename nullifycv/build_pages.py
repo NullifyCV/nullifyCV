@@ -8,10 +8,10 @@ ROOT=Path(__file__).resolve().parent
 HOST="https://www.nullifycv.com"
 LOCALES={"x-default":"", "en":"", "en-US":"us.html", "en-GB":"uk.html", "en-CA":"ca.html", "nl-NL":"nl.html", "de-DE":"de.html", "fr-FR":"fr.html", "es-ES":"es.html", "fi-FI":"fi.html", "sv-SE":"se.html", "ko-KR":"kr.html"}
 LOCALE_PAGES=set(LOCALES.values())
-PAGES=["", "about.html", "blind-cv.html", "pro.html", "glossary.html", "case-study.html", "privacy.html", "terms.html", "blog/"]+[x+".html" for x in ["nl","us","de","fr","es","uk","ca","kr","se","fi"]]+["blog/"+p.name for p in sorted((ROOT/"blog").glob("*.html")) if p.name not in ["index.html","blog_index.html","blog_template.html"]]
+PAGES=["", "about.html", "blind-cv.html", "pro.html", "glossary.html", "case-study.html", "privacy.html", "terms.html", "blog/", 'redact-cv-without-adobe.html', 'redact-cv-without-ai.html', 'anonymize-cv-without-uploading.html']+[x+".html" for x in ["nl","us","de","fr","es","uk","ca","kr","se","fi"]]+["blog/"+p.name for p in sorted((ROOT/"blog").glob("*.html")) if p.name not in ["index.html","blog_index.html","blog_template.html"]]
 for path in PAGES:
     f=ROOT/(path+"index.html" if not path or path.endswith("/") else path)
-    text=f.read_text()
+    text=f.read_text(encoding="utf-8")
     assert '<meta name="robots" content="noindex' not in text, str(f)+" is unintentionally noindex"
     assert not re.search(r'^\+\s*<link rel="alternate"', text, re.MULTILINE), str(f)+" has accidental diff markup before hreflang"
     assert re.search(r'<title>[^<]+</title>',text), str(f)+" has no page title"
@@ -25,7 +25,7 @@ for path in PAGES:
         expected={lang:HOST+"/"+target for lang,target in LOCALES.items()}
         assert found==expected, str(f)+" has incomplete reciprocal hreflang links"
 for extra in ["blog_index.html", "blog/blog_index.html", "blog/blog_template.html", "success.html"]:
-    text=(ROOT/extra).read_text()
+    text=(ROOT/extra).read_text(encoding="utf-8")
     assert re.search(r'<meta name="robots" content="noindex,follow">',text), extra+" must stay out of the index"
 if "--write-sitemap" in sys.argv:
     root=ET.Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
