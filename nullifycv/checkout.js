@@ -2,13 +2,15 @@
 (function(){
  'use strict';
  const DB='ncv_checkout_local';const MAX_AGE=24*60*60*1000;
- const currency=new URLSearchParams(location.search).get('currency')==='usd'?'usd':'eur';
- const singlePrice=currency==='usd'?'$4.99':'€4.99';
- const annualPrice=currency==='usd'?'$99':'€99';
+ const currencySymbols={eur:'€',usd:'$',gbp:'£'};
+ const requestedCurrency=new URLSearchParams(location.search).get('currency');
+ const currency=Object.hasOwn(currencySymbols,requestedCurrency)?requestedCurrency:'eur';
+ const singlePrice=currencySymbols[currency]+'4.99';
+ const annualPrice=currencySymbols[currency]+'99';
  function offerPath(path){
   if(currency==='eur')return path;
   const url=new URL(path,location.origin);
-  url.searchParams.set('currency','usd');
+  url.searchParams.set('currency',currency);
   return url.pathname+url.search+url.hash;
  }
  let busy=false,loaded=null,originalTabs=null,originalCards=null,restoring=false;
@@ -109,7 +111,8 @@
  window.ncvPending=pending;
  document.addEventListener('DOMContentLoaded',async()=>{
   const returnParams=new URLSearchParams(location.search);
-  if(currency==='usd'){
+  if(currency!=='eur'){
+   document.title=document.title.replace('€99/year',annualPrice+'/year');
    document.querySelectorAll('[data-price]').forEach(node=>{
     node.textContent=node.dataset.price==='single'?singlePrice:annualPrice;
    });

@@ -229,13 +229,15 @@ Set these production environment variables before enabling the new checkout butt
 | `STRIPE_ANNUAL_EUR_PRICE_ID` | New yearly EUR price: €99, inclusive |
 | `STRIPE_SINGLE_USD_PRICE_ID` | New one-time USD price: $4.99, inclusive |
 | `STRIPE_ANNUAL_USD_PRICE_ID` | New yearly USD price: $99, inclusive |
+| `STRIPE_SINGLE_GBP_PRICE_ID` | One-time GBP price: £4.99, inclusive |
+| `STRIPE_ANNUAL_GBP_PRICE_ID` | Yearly GBP price: £99, inclusive |
 | `STRIPE_SINGLE_PRICE_ID` | Keep the original €2.99 price ID for verifying existing purchases |
 | `STRIPE_ANNUAL_PRICE_ID` | Keep the original €49/year price ID for verifying existing subscriptions |
 | `PUBLIC_SITE_URL` | `https://www.nullifycv.com` |
 
 Checkout fails closed if a configured new price is inactive, has the wrong amount, currency, tax behaviour or billing interval. Existing signed v1 licences continue to validate through their original expiry, but old unbound Checkout Session IDs cannot issue new access. Configure the Stripe customer portal for annual subscribers and set the public Terms URL before launch. Never commit real keys or secrets.
 
-Create separate Stripe prices on the existing products. Do not migrate existing subscriptions or replace their stored prices. Configure all four new IDs and retain both legacy IDs before deploying the matching site and API together. Leave customer portal subscription plan switching disabled if it would replace an existing subscriber's price. The US landing page links into the same flow with `currency=usd`. Other entry points default to EUR.
+Create separate Stripe prices on the existing products. Do not migrate existing subscriptions or replace their stored prices. Configure the six currency-specific IDs and retain both legacy IDs before deploying the matching site and API together. Leave customer portal subscription plan switching disabled if it would replace an existing subscriber's price. The UK landing page uses `currency=gbp`, and the US, Canadian and Korean landing pages use `currency=usd`. Other entry points default to EUR.
 
 **Cloudflare Pages:** connect repo, no build command, output directory `nullifycv`.
 
@@ -252,7 +254,7 @@ Create separate Stripe prices on the existing products. Do not migrate existing 
 - pdf-lib black-bar redaction preserving original layout
 - **Embedded photo detection and redaction in PDFs** (May 2026)
 - Dutch CV support — 06 numbers, postcodes, cities, BSN
-- Three offers (free basic redaction → €4.99/$4.99 Single CV → €99/$99 annual batch access)
+- Three offers (free basic redaction → €4.99/$4.99/£4.99 Single CV → €99/$99/£99 annual batch access)
 - Direct Stripe Checkout with signed browser-stored licences
 - 10 international SEO landing pages
 - Globe language switcher across all pages

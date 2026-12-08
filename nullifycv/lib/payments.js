@@ -60,13 +60,14 @@ const offers={
  single:{amount:499,mode:'payment',legacyAmount:299},
  annual:{amount:9900,mode:'subscription',legacyAmount:4900}
 };
+const checkoutCurrencies=['eur','usd','gbp'];
 function checkoutPrice(plan,currency){
  const offer=offers[plan];
  return {...offer,plan,currency,id:process.env[`STRIPE_${plan.toUpperCase()}_${currency.toUpperCase()}_PRICE_ID`]};
 }
 function acceptedPrices(){
  return Object.keys(offers).flatMap(plan=>[
-  ...['eur','usd'].map(currency=>checkoutPrice(plan,currency)),
+  ...checkoutCurrencies.map(currency=>checkoutPrice(plan,currency)),
   {...offers[plan],plan,currency:'eur',amount:offers[plan].legacyAmount,id:process.env[`STRIPE_${plan.toUpperCase()}_PRICE_ID`]}
  ]);
 }
@@ -112,4 +113,4 @@ async function entitlement(sessionId){
  if(!session.metadata?.ncv_token_hash || !session.metadata?.ncv_workflow)throw error('purchase_binding_missing');
  return {session,payload:{v:2,tier,plan,issued_at:session.created*1000,expires,session_id:session.id,workflow_id:session.metadata?.ncv_workflow||null}};
 }
-module.exports={error,stripe,hash,sign,authentic,checkoutPrice,matchesPrice,origin,guard,fail,entitlement,secret,stripeSecret,report};
+module.exports={error,stripe,hash,sign,authentic,checkoutCurrencies,checkoutPrice,matchesPrice,origin,guard,fail,entitlement,secret,stripeSecret,report};

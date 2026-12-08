@@ -7,10 +7,14 @@ const vm = require('node:vm');
 
 const checkoutScript = fs.readFileSync(path.join(__dirname, '../checkout.js'), 'utf8');
 
-async function returnFromStripe(record) {
+async function returnFromStripe(record, currency = 'usd') {
   const status = { hidden: true };
   const modeTab = {};
-  const location = new URL('https://www.nullifycv.com/?checkout=cancelled&currency=usd#tool');
+  const prices = [
+    { dataset: { price: 'single' }, textContent: '€4.99' },
+    { dataset: { price: 'annual' }, textContent: '€99' },
+  ];
+  const location = new URL('https://www.nullifycv.com/?checkout=cancelled&currency=' + currency + '#tool');
   const elements = {
     'checkout-message': status,
     'upgrade-modal': { style: { display: 'none' } },
@@ -22,8 +26,13 @@ async function returnFromStripe(record) {
   let returnedMode;
   let cleared = false;
   const document = {
+    title: 'NullifyCV',
     getElementById: id => elements[id],
-    querySelectorAll: selector => selector === '#mode-tabs .tab' ? [modeTab] : [],
+    querySelectorAll(selector) {
+      if (selector === '#mode-tabs .tab') return [modeTab];
+      if (selector === '[data-price]') return prices;
+      return [];
+    },
     addEventListener: (_, listener) => { onReady = listener; },
   };
   const db = {
@@ -63,7 +72,7 @@ async function returnFromStripe(record) {
   });
   window.ncvValidate = async () => false;
   await onReady();
-  return { status, location, returnedFile, returnedMode, cleared };
+  return { status, location, returnedFile, returnedMode, cleared, prices };
 }
 
 test('cancelled checkout restores the CV and shows a notice outside the closed checkout dialog', async () => {
@@ -83,4 +92,10 @@ test('cancelled checkout with an expired CV tells the user to choose a file agai
   assert.equal(result.cleared, true);
   assert.equal(result.status.hidden, false);
   assert.match(result.status.textContent, /Checkout was cancelled\. You can choose a CV/);
+});
+
+test('returning from a cancelled UK checkout keeps GBP prices and the GBP link', async () => {
+  const result = await returnFromStripe(undefined, 'gbp');
+  assert.deepEqual(result.prices.map(price => price.textContent), ['£4.99', '£99']);
+  assert.equal(result.location.href, 'https://www.nullifycv.com/?currency=gbp#tool');
 });

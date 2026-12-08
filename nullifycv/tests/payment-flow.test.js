@@ -19,6 +19,8 @@ function configure(){
  process.env.STRIPE_ANNUAL_EUR_PRICE_ID='price_annual_eur';
  process.env.STRIPE_SINGLE_USD_PRICE_ID='price_single_usd';
  process.env.STRIPE_ANNUAL_USD_PRICE_ID='price_annual_usd';
+ process.env.STRIPE_SINGLE_GBP_PRICE_ID='price_single_gbp';
+ process.env.STRIPE_ANNUAL_GBP_PRICE_ID='price_annual_gbp';
  process.env.PUBLIC_SITE_URL='https://www.nullifycv.com';
  delete process.env.STRIPE_LEGACY_PRICE_MAP;
 }
@@ -71,6 +73,39 @@ test('new USD purchases and legacy EUR purchases both retain their entitlement',
  assert.equal((await payments.entitlement(ongoing.id)).payload.plan,'annual');
  global.fetch=async()=>response(singleSession());
  assert.equal((await payments.entitlement('cs_test_single123')).payload.plan,'single');
+});
+
+test('UK checkout uses the configured GBP prices and keeps GBP on return',async()=>{
+ const annual={id:'price_annual_gbp',amount:9900,mode:'subscription',recurring:{interval:'year',interval_count:1}};
+ const single={id:'price_single_gbp',amount:499,mode:'payment',recurring:null};
+ for(const [plan,offer] of Object.entries({single,annual})){
+  let body;
+  global.fetch=async(url,options={})=>{
+   if(url.includes('/prices/')){
+    assert.ok(url.endsWith('/'+offer.id));
+    return response({id:offer.id,unit_amount:offer.amount,recurring:offer.recurring,currency:'gbp',active:true,tax_behavior:'inclusive'});
+   }
+   body=options.body;
+   return response({url:'https://checkout.stripe.com/c/pay/cs_test_checkout'});
+  };
+  const res=mockRes();await createCheckout(request({plan,currency:'gbp',token:'a'.repeat(64),workflow_id:'123e4567-e89b-42d3-a456-426614174000'}),res);
+  assert.equal(res.code,200);
+  assert.equal(body.get('currency'),'gbp');
+  assert.equal(body.get('line_items[0][price]'),offer.id);
+  assert.equal(body.get('mode'),offer.mode);
+  assert.match(body.get('success_url'),/&currency=gbp$/);
+  assert.match(body.get('cancel_url'),/&currency=gbp$/);
+ }
+});
+
+test('a paid GBP single purchase receives a valid CV licence',async()=>{
+ const session=singleSession();
+ session.line_items.data[0].price={id:'price_single_gbp',currency:'gbp',unit_amount:499,recurring:null};
+ global.fetch=async()=>response(session);
+ const res=mockRes();await issueLicence(request({session_id:session.id,token:'a'.repeat(64)}),res);
+ assert.equal(res.code,200);
+ assert.equal(res.body.payload.plan,'single');
+ assert.ok(payments.authentic(res.body.payload,res.body.signature));
 });
 
 test('new checkout never falls back to a legacy price when the new price is missing',async()=>{

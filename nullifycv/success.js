@@ -1,12 +1,13 @@
 (async function(){
  const params=new URLSearchParams(location.search);
  const sessionId=window.ncvCheckoutSession || params.get('session_id');
- const usd=params.get('currency')==='usd';
+ const currency=params.get('currency');
+ const currencyParam=['usd','gbp'].includes(currency)?'currency='+currency:'';
  const heading=document.querySelector('.success-title')||document.querySelector('h1');
  const status=document.getElementById('plan-expiry'),button=document.getElementById('go-btn');
  const track=(name,data)=>{if(typeof window.va==='function')window.va('event',{name,...data});};
  const safeFailure=e=>['use_original_checkout_browser','payment_not_complete','payment_not_paid','payment_reversed','subscription_not_paid','subscription_expired'].includes(e?.message)?e.message:'activation_failed';
- button.href=usd?'/?currency=usd':'/';button.textContent='Return to the tool';
+ button.href=currencyParam?'/?'+currencyParam:'/';button.textContent='Return to the tool';
  try{
   if(!sessionId)throw new Error('No checkout reference was supplied.');
   const pending=await window.ncvPending('get');
@@ -25,7 +26,7 @@
   status.textContent=payload.expires?'Access through '+new Date(payload.expires).toLocaleDateString():'Access saved for this CV in this browser.';
   if(heading)heading.textContent='Your access is ready.';
   document.getElementById('activation-message').textContent='Your purchase has been verified and access saved to this browser.';
-  button.href=(payload.plan==='single'?'/?activated=1&reprocess=1':'/?activated=1')+(usd?'&currency=usd':'');
+  button.href=(payload.plan==='single'?'/?activated=1&reprocess=1':'/?activated=1')+(currencyParam?'&'+currencyParam:'');
   button.textContent=payload.plan==='single'?'Review premium options & reprocess →':'Continue to the tool →';
   // Fire only after Stripe verification and browser storage both succeeded.
   track('checkout_completed',{plan:payload.plan==='single'?'single_file':'annual_batch'});
