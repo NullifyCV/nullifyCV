@@ -147,7 +147,7 @@ direkt i din webbläsare.</h1>
   <div class="lp-steps">
     <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-body"><h4>Ladda upp CV:t</h4><p>Dra en PDF eller DOCX till verktyget. Filen läses endast in i webbläsarens minne — den lämnar inte din enhet.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-body"><h4>Välj redigeringsprofil</h4><p>Standard PII, borttagning av bias, klientinlämning eller EEOC blind granskning. Varje profil tar bort ett annat lager av identifierande information.</p></div></div>
-    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Bearbetning i webbläsaren</h4><p>pdf.js och pdf-lib ritar svarta redigeringsfält över PII-positioner direkt i originalfilen — layout, teckensnitt och formatering bevaras.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Bearbetning i webbläsaren</h4><p>NullifyCV använder pdf.js, pdf-lib och mammoth.js. Verktyget maskerar valda uppgifter i sidbilderna och skapar en ny PDF. För DOCX hämtar och maskerar det texten.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">4</div><div class="lp-step-body"><h4>Ladda ned det anonymiserade CV:t</h4><p>Den redigerade filen laddas ned direkt till din enhet. Blob-URL:en återkallas omedelbart — inget sparas.</p></div></div>
   </div>
 
@@ -216,7 +216,7 @@ direkt i din webbläsare.</h1>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Vilka filformat stöds?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
-      <div class="lp-faq-a">PDF och DOCX stöds fullt ut. För PDF:er med ett textlager ritas svarta redigeringsfält direkt på originalfilen med bibehållen layout. Skannade PDF:er bör först exporteras som DOCX.</div>
+      <div class="lp-faq-a">NullifyCV hanterar PDF-filer med textlager och DOCX-filer. PDF-exporten bevarar sidornas utseende som bilder, utan textlager eller klickbara länkar. DOCX exporteras som oformaterad text (.txt). En skannad PDF behöver först ett textlager.</div>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Gör NullifyCV min process GDPR-kompatibel?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>

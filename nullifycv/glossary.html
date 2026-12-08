@@ -143,7 +143,23 @@
   <!-- ── SIDEBAR ── -->
   <aside class="gloss-sidebar">
     <div class="gloss-sidebar-title">Jump to letter</div>
-    <nav class="gloss-alpha-nav" aria-label="Alphabetical navigation" id="alpha-nav"></nav>
+    <nav class="gloss-alpha-nav" aria-label="Alphabetical navigation" id="alpha-nav">
+      <a href="#letter-A" class="gloss-alpha-btn has-terms">A</a>
+      <a href="#letter-B" class="gloss-alpha-btn has-terms">B</a>
+      <a href="#letter-C" class="gloss-alpha-btn has-terms">C</a>
+      <a href="#letter-D" class="gloss-alpha-btn has-terms">D</a>
+      <a href="#letter-E" class="gloss-alpha-btn has-terms">E</a>
+      <a href="#letter-G" class="gloss-alpha-btn has-terms">G</a>
+      <a href="#letter-I" class="gloss-alpha-btn has-terms">I</a>
+      <a href="#letter-L" class="gloss-alpha-btn has-terms">L</a>
+      <a href="#letter-N" class="gloss-alpha-btn has-terms">N</a>
+      <a href="#letter-P" class="gloss-alpha-btn has-terms">P</a>
+      <a href="#letter-R" class="gloss-alpha-btn has-terms">R</a>
+      <a href="#letter-S" class="gloss-alpha-btn has-terms">S</a>
+      <a href="#letter-T" class="gloss-alpha-btn has-terms">T</a>
+      <a href="#letter-U" class="gloss-alpha-btn has-terms">U</a>
+      <a href="#letter-Z" class="gloss-alpha-btn has-terms">Z</a>
+    </nav>
 
     <div class="gloss-cta-box">
       <h3>Try NullifyCV free</h3>
@@ -160,13 +176,297 @@
     <div class="gloss-rule"></div>
 
     <!-- Search -->
-    <div class="gloss-search-wrap">
+    <div class="gloss-search-wrap" hidden>
       <span class="gloss-search-icon">🔍</span>
-      <input type="text" class="gloss-search" id="gloss-search" placeholder="Search terms..." oninput="filterGlossary(this.value)" autocomplete="off">
+      <input type="text" class="gloss-search" id="gloss-search" placeholder="Search terms..." aria-label="Search glossary terms" autocomplete="off">
     </div>
 
-    <div id="gloss-empty" class="gloss-empty">No terms found matching your search.</div>
-    <div id="gloss-content"></div>
+    <div id="gloss-empty" class="gloss-empty" role="status">No terms found matching your search.</div>
+    <div id="gloss-content">
+    <div class="gloss-letter-section" id="letter-A">
+      <h2 class="gloss-letter-head">A</h2>
+    <div class="gloss-term" id="adea" data-term="adea">
+      <h3 class="gloss-term-name">ADEA</h3>
+      <div class="gloss-term-also">Age Discrimination in Employment Act</div>
+      <div class="gloss-term-def">US federal law enacted in 1967 prohibiting employment discrimination against persons 40 years of age or older. The ADEA applies to employers with 20 or more employees and is enforced by the EEOC. Using graduation years, class years, or early employment dates to infer a candidate's age and discriminate on that basis violates the ADEA.</div>
+      <div class="gloss-term-context">The graduation-year option targets explicit graduation patterns. Broad employment-year removal is not performed.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-eeoc">EEOC</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#eeoc">EEOC</a> · <a href="#title-vii">Title VII</a> · <a href="#bias-signal">Bias Signal</a></div>
+    </div>
+    <div class="gloss-term" id="adverse-impact" data-term="adverse impact">
+      <h3 class="gloss-term-name">Adverse Impact</h3>
+      <div class="gloss-term-also">Also: Disparate Impact</div>
+      <div class="gloss-term-def">A situation in which a neutral employment practice disproportionately disadvantages members of a protected group (race, gender, age, etc.) compared to non-protected groups. Adverse impact is measured using the 4/5ths rule under EEOC guidelines: if the selection rate for a protected group is less than 80% of the rate for the most selected group, adverse impact may exist.</div>
+      <div class="gloss-term-context">Blind hiring reduces adverse impact by removing demographic signals from the screening process before evaluators see candidate materials.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-eeoc">EEOC</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#eeoc">EEOC</a> · <a href="#blind-hiring">Blind Hiring</a></div>
+    </div>
+    <div class="gloss-term" id="anonymisation" data-term="anonymisation">
+      <h3 class="gloss-term-name">Anonymisation</h3>
+      <div class="gloss-term-also">Also: De-identification, Pseudonymisation (different — see below)</div>
+      <div class="gloss-term-def">The process of removing or altering personal data so that the individual cannot be identified, directly or indirectly. Under GDPR, truly anonymised data is no longer considered personal data and falls outside the regulation's scope. Anonymisation is irreversible — if the data can be re-identified, it is pseudonymisation, not anonymisation.</div>
+      <div class="gloss-term-context">Removing direct identifiers does not guarantee anonymity. Work history and other remaining information may still identify a candidate.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-privacy">Privacy</span></div>
+      <div class="gloss-related">Related: <a href="#pseudonymisation">Pseudonymisation</a> · <a href="#pii">PII</a></div>
+    </div>
+    <div class="gloss-term" id="audit-log" data-term="audit log">
+      <h3 class="gloss-term-name">Audit Log</h3>
+      <div class="gloss-term-def">A chronological activity record. In CV redaction, a log can record which items the application detected and removed, confidence values, the selected mode and a timestamp.</div>
+      <div class="gloss-term-context">NullifyCV generates an application-reported JSON workflow log. It can support internal documentation, but it is not an independent compliance certificate, bias audit or complete network measurement.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-eeoc">EEOC</span></div>
+      <div class="gloss-related">Related: <a href="#records-of-processing-activities">Records of Processing Activities</a> · <a href="#data-minimisation">Data Minimisation</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-B">
+      <h2 class="gloss-letter-head">B</h2>
+    <div class="gloss-term" id="bias-signal" data-term="bias signal">
+      <h3 class="gloss-term-name">Bias Signal</h3>
+      <div class="gloss-term-def">Any piece of information in a CV or application that could trigger conscious or unconscious bias in an evaluator. Bias signals include demographic markers (name, gender, age) and proxy signals that correlate with demographic characteristics (graduation year as an age proxy, postcode as a socioeconomic proxy, school name as a prestige/class signal).</div>
+      <div class="gloss-term-context">Removing bias signals is the core purpose of blind hiring. Standard PII removal addresses direct identifiers; full bias stripping also removes proxy signals.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-hr">HR</span><span class="gloss-tag tag-eeoc">EEOC</span></div>
+      <div class="gloss-related">Related: <a href="#blind-hiring">Blind Hiring</a> · <a href="#unconscious-bias">Unconscious Bias</a></div>
+    </div>
+    <div class="gloss-term" id="blind-hiring" data-term="blind hiring">
+      <h3 class="gloss-term-name">Blind Hiring</h3>
+      <div class="gloss-term-def">A structured recruitment approach in which personally identifying information is removed from candidate applications before they reach the people making hiring decisions. The goal is to ensure that selection decisions are based on demonstrated skills, experience, and qualifications rather than name, age, gender, address, or school prestige. Blind hiring exists on a spectrum from name-blind screening to full anonymisation of all demographic signals.</div>
+      <div class="gloss-term-context">Research consistently demonstrates that blind hiring increases diversity in shortlists and reduces measurable bias in candidate evaluation. It is also a defensible practice under EEOC guidelines and supports GDPR data minimisation.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-hr">HR</span><span class="gloss-tag tag-eeoc">EEOC</span></div>
+      <div class="gloss-related">Related: <a href="#cv-redaction">CV Redaction</a> · <a href="#unconscious-bias">Unconscious Bias</a> · <a href="#structured-interview">Structured Interview</a></div>
+    </div>
+    <div class="gloss-term" id="bsn" data-term="bsn">
+      <h3 class="gloss-term-name">BSN</h3>
+      <div class="gloss-term-also">Burgerservicenummer (Dutch National ID)</div>
+      <div class="gloss-term-def">The Dutch national identification number, equivalent to a Social Security Number (US) or National Insurance Number (UK). BSNs are sensitive personal data under GDPR and should never appear in CVs shared internally or externally. Employers may only process BSNs when legally required — for example, for payroll and tax purposes after hiring.</div>
+      <div class="gloss-term-context">NullifyCV detects and redacts BSN numbers as part of its Dutch CV support.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-privacy">Privacy</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#special-category-data">Special Category Data</a> · <a href="#pii">PII</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-C">
+      <h2 class="gloss-letter-head">C</h2>
+    <div class="gloss-term" id="client-side-processing" data-term="client-side processing">
+      <h3 class="gloss-term-name">Client-Side Processing</h3>
+      <div class="gloss-term-def">Data processing performed by code running in the user's browser. A service can process document contents locally while still using online services for hosting, analytics, errors, payments or licences.</div>
+      <div class="gloss-term-context">CV processing runs in the browser. Payments, licence validation, analytics and error reporting use online services.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-privacy">Privacy</span><span class="gloss-tag tag-gdpr">GDPR</span></div>
+      <div class="gloss-related">Related: <a href="#data-processor">Data Processor</a> · <a href="#zero-transmission">Zero Transmission</a></div>
+    </div>
+    <div class="gloss-term" id="cv-redaction" data-term="cv redaction">
+      <h3 class="gloss-term-name">CV Redaction</h3>
+      <div class="gloss-term-also">Also: Resume Redaction, CV Anonymisation, CV De-identification</div>
+      <div class="gloss-term-def">The process of removing or obscuring personally identifiable information from a curriculum vitae (CV) or resume before it is shared with hiring panels, clients, or other third parties. Redaction can be manual (editing in Word or a PDF editor) or automated (using a tool that detects and removes PII systematically).</div>
+      <div class="gloss-term-context">Automated CV redaction is faster, more consistent, and produces an audit trail. Manual redaction is error-prone and leaves no documentation of what was removed.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-hr">HR</span><span class="gloss-tag tag-privacy">Privacy</span></div>
+      <div class="gloss-related">Related: <a href="#blind-hiring">Blind Hiring</a> · <a href="#pii">PII</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-D">
+      <h2 class="gloss-letter-head">D</h2>
+    <div class="gloss-term" id="data-controller" data-term="data controller">
+      <h3 class="gloss-term-name">Data Controller</h3>
+      <div class="gloss-term-def">Under GDPR Article 4(7), the natural or legal person that determines the purposes and means of processing personal data. In a recruitment context, the employer or recruiting agency that decides to collect and process candidate CVs is the data controller.</div>
+      <div class="gloss-term-context">As a data controller, an employer has obligations including providing a privacy notice to candidates, establishing a legal basis for processing, responding to data subject requests, and maintaining Records of Processing Activities.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#data-processor">Data Processor</a> · <a href="#gdpr">GDPR</a></div>
+    </div>
+    <div class="gloss-term" id="data-minimisation" data-term="data minimisation">
+      <h3 class="gloss-term-name">Data Minimisation</h3>
+      <div class="gloss-term-def">A core GDPR principle defined in Article 5(1)(c): personal data must be "adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed." Data minimisation requires organisations to collect and share only the data they actually need for a specific purpose — not all data that might be useful.</div>
+      <div class="gloss-term-context">In hiring, data minimisation means sharing only the skills-relevant content of a CV with evaluators — not the candidate's address, phone number, or date of birth. CV redaction is a practical implementation of the data minimisation principle.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#gdpr">GDPR</a> · <a href="#purpose-limitation">Purpose Limitation</a></div>
+    </div>
+    <div class="gloss-term" id="data-processing-agreement" data-term="data processing agreement">
+      <h3 class="gloss-term-name">Data Processing Agreement</h3>
+      <div class="gloss-term-also">Also: DPA</div>
+      <div class="gloss-term-def">A legally binding contract required under GDPR Article 28 between a data controller and any third-party data processor. The DPA specifies the subject matter, duration, nature, and purpose of the processing, as well as the obligations and rights of each party.</div>
+      <div class="gloss-term-context">Whether a DPA is required depends on the roles and processing involved. Consult the privacy policy and your own data-protection assessment.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#data-processor">Data Processor</a> · <a href="#gdpr">GDPR</a></div>
+    </div>
+    <div class="gloss-term" id="data-processor" data-term="data processor">
+      <h3 class="gloss-term-name">Data Processor</h3>
+      <div class="gloss-term-def">Under GDPR Article 4(8), a natural or legal person that processes personal data on behalf of a data controller. Unlike a data controller, a data processor does not determine the purposes of processing — they act under the controller's instructions. A Data Processing Agreement (DPA) is required between controllers and processors.</div>
+      <div class="gloss-term-context">Assess processing roles for each activity. Local CV processing is distinct from payment, licence, analytics and support data handling.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#data-controller">Data Controller</a> · <a href="#client-side-processing">Client-Side Processing</a></div>
+    </div>
+    <div class="gloss-term" id="data-subject" data-term="data subject">
+      <h3 class="gloss-term-name">Data Subject</h3>
+      <div class="gloss-term-def">Under GDPR Article 4(1), an identified or identifiable natural person whose personal data is being processed. In recruitment, the candidate whose CV is being reviewed is the data subject.</div>
+      <div class="gloss-term-context">Data subjects have rights under GDPR including the right to access their data, the right to rectification, the right to erasure, and the right to object to processing.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#right-to-erasure">Right to Erasure</a> · <a href="#gdpr">GDPR</a></div>
+    </div>
+    <div class="gloss-term" id="dpo" data-term="dpo">
+      <h3 class="gloss-term-name">DPO</h3>
+      <div class="gloss-term-also">Data Protection Officer</div>
+      <div class="gloss-term-def">A role required under GDPR Article 37 for certain organisations — including public authorities, organisations that process sensitive data at scale, or those engaged in large-scale systematic monitoring. The DPO is responsible for ensuring the organisation's GDPR compliance and acts as a point of contact for data subjects and supervisory authorities.</div>
+      <div class="gloss-term-context">A NullifyCV workflow log can help describe the redaction actions taken. A DPO should assess it together with the organisation's wider hiring and data-handling process.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#gdpr">GDPR</a> · <a href="#audit-log">Audit Log</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-E">
+      <h2 class="gloss-letter-head">E</h2>
+    <div class="gloss-term" id="eeoc" data-term="eeoc">
+      <h3 class="gloss-term-name">EEOC</h3>
+      <div class="gloss-term-also">Equal Employment Opportunity Commission</div>
+      <div class="gloss-term-def">The US federal agency responsible for enforcing federal laws prohibiting employment discrimination. The EEOC enforces Title VII of the Civil Rights Act, the Age Discrimination in Employment Act (ADEA), the Americans with Disabilities Act (ADA), and other statutes. EEOC guidelines inform best practice for structured and blind hiring in the United States.</div>
+      <div class="gloss-term-context">EEOC blind review mode in NullifyCV targets selected signals such as school name, gender pronouns and profile photos. Automated detection can miss details, so review the output before using it in a structured hiring workflow.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-eeoc">EEOC</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#blind-hiring">Blind Hiring</a> · <a href="#title-vii">Title VII</a> · <a href="#adea">ADEA</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-G">
+      <h2 class="gloss-letter-head">G</h2>
+    <div class="gloss-term" id="gdpr" data-term="gdpr">
+      <h3 class="gloss-term-name">GDPR</h3>
+      <div class="gloss-term-also">General Data Protection Regulation</div>
+      <div class="gloss-term-def">EU Regulation 2016/679, in force since 25 May 2018. GDPR governs the collection, processing, storage, and transfer of personal data of EU residents. It applies to any organisation that processes personal data of EU residents, regardless of where the organisation is based. Key principles include lawfulness, fairness, transparency, purpose limitation, data minimisation, accuracy, storage limitation, integrity and confidentiality, and accountability.</div>
+      <div class="gloss-term-context">GDPR has significant implications for recruitment. Candidate CVs contain personal data; sharing them internally or with third parties constitutes processing and must comply with GDPR principles.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#data-minimisation">Data Minimisation</a> · <a href="#purpose-limitation">Purpose Limitation</a> · <a href="#right-to-erasure">Right to Erasure</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-I">
+      <h2 class="gloss-letter-head">I</h2>
+    <div class="gloss-term" id="indirect-identifier" data-term="indirect identifier">
+      <h3 class="gloss-term-name">Indirect Identifier</h3>
+      <div class="gloss-term-also">Also: Quasi-identifier, Demographic Proxy</div>
+      <div class="gloss-term-def">A piece of information that does not directly identify an individual but, alone or in combination with other data, can be used to infer demographic characteristics such as age, race, gender, or socioeconomic background. In CVs, indirect identifiers include graduation year (age proxy), postcode (demographic and socioeconomic proxy), and school name (class/prestige proxy).</div>
+      <div class="gloss-term-context">Indirect identifiers are the most overlooked category in CV redaction. Standard PII removal addresses direct identifiers; full bias stripping must also remove indirect identifiers.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-privacy">Privacy</span><span class="gloss-tag tag-hr">HR</span></div>
+      <div class="gloss-related">Related: <a href="#pii">PII</a> · <a href="#bias-signal">Bias Signal</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-L">
+      <h2 class="gloss-letter-head">L</h2>
+    <div class="gloss-term" id="lawful-basis" data-term="lawful basis">
+      <h3 class="gloss-term-name">Lawful Basis</h3>
+      <div class="gloss-term-def">Under GDPR Article 6, one of six legal grounds that must exist before personal data can be processed. The six bases are: consent, contract, legal obligation, vital interests, public task, and legitimate interests. Processing without a lawful basis is unlawful under GDPR.</div>
+      <div class="gloss-term-context">Most employers rely on legitimate interests (Article 6(1)(f)) or performance of a contract (Article 6(1)(b)) as the lawful basis for processing candidate CVs. The chosen basis must be documented in the organisation's Records of Processing Activities.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#gdpr">GDPR</a> · <a href="#records-of-processing-activities">Records of Processing Activities</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-N">
+      <h2 class="gloss-letter-head">N</h2>
+    <div class="gloss-term" id="name-blind-hiring" data-term="name-blind hiring">
+      <h3 class="gloss-term-name">Name-Blind Hiring</h3>
+      <div class="gloss-term-def">A form of blind hiring in which only the candidate's name is removed before the CV reaches evaluators. Name-blind hiring addresses one specific bias — name-based discrimination — but leaves other bias signals intact. It is the most minimal form of blind hiring and is a common starting point for organisations implementing structured screening.</div>
+      <div class="gloss-term-context">Research shows name-blind hiring reduces callback rate disparities between candidates with majority and minority-group names. However, it does not address age bias (graduation year), prestige bias (school name), or location bias (postcode).</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-hr">HR</span><span class="gloss-tag tag-eeoc">EEOC</span></div>
+      <div class="gloss-related">Related: <a href="#blind-hiring">Blind Hiring</a> · <a href="#bias-signal">Bias Signal</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-P">
+      <h2 class="gloss-letter-head">P</h2>
+    <div class="gloss-term" id="pii" data-term="pii">
+      <h3 class="gloss-term-name">PII</h3>
+      <div class="gloss-term-also">Personally Identifiable Information</div>
+      <div class="gloss-term-def">Any information that can be used to identify a specific individual, either on its own (direct PII) or in combination with other data (indirect PII). In the context of CV screening, PII includes name, email address, phone number, home address, postcode, date of birth, national ID numbers, profile photos, and digital identifiers such as LinkedIn URLs. Indirect PII includes graduation year, school name, and city of residence.</div>
+      <div class="gloss-term-context">GDPR uses the term "personal data" rather than PII, but the concepts are closely related. Personal data has a broader definition under GDPR and includes any information relating to an identified or identifiable natural person.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-privacy">Privacy</span><span class="gloss-tag tag-gdpr">GDPR</span></div>
+      <div class="gloss-related">Related: <a href="#anonymisation">Anonymisation</a> · <a href="#special-category-data">Special Category Data</a></div>
+    </div>
+    <div class="gloss-term" id="prestige-bias" data-term="prestige bias">
+      <h3 class="gloss-term-name">Prestige Bias</h3>
+      <div class="gloss-term-def">A form of unconscious bias in which candidates from highly ranked or well-known universities are evaluated more favourably than equally qualified candidates from less prestigious institutions. Prestige bias correlates strongly with socioeconomic background and perpetuates inequality in hiring.</div>
+      <div class="gloss-term-context">Removing school and university names from CVs during blind review prevents prestige bias. Evaluators score candidates on the type of degree and field of study — not the reputation of the institution.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-hr">HR</span><span class="gloss-tag tag-eeoc">EEOC</span></div>
+      <div class="gloss-related">Related: <a href="#unconscious-bias">Unconscious Bias</a> · <a href="#bias-signal">Bias Signal</a></div>
+    </div>
+    <div class="gloss-term" id="pseudonymisation" data-term="pseudonymisation">
+      <h3 class="gloss-term-name">Pseudonymisation</h3>
+      <div class="gloss-term-def">The processing of personal data in such a way that it can no longer be attributed to a specific data subject without the use of additional information, provided that such additional information is kept separately. Unlike anonymisation, pseudonymisation is reversible — the original data can be restored using the additional information. GDPR Article 4(5) defines pseudonymisation; Article 25 recommends it as a privacy-by-design measure.</div>
+      <div class="gloss-term-context">A redacted CV may remain personal data. Assess whether the remaining information permits identification and handle copies accordingly.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-privacy">Privacy</span></div>
+      <div class="gloss-related">Related: <a href="#anonymisation">Anonymisation</a> · <a href="#gdpr">GDPR</a></div>
+    </div>
+    <div class="gloss-term" id="purpose-limitation" data-term="purpose limitation">
+      <h3 class="gloss-term-name">Purpose Limitation</h3>
+      <div class="gloss-term-def">A GDPR principle defined in Article 5(1)(b): personal data must be "collected for specified, explicit and legitimate purposes and not further processed in a manner that is incompatible with those purposes." Data collected for one purpose cannot be repurposed for an unrelated use without a new legal basis or the data subject's consent.</div>
+      <div class="gloss-term-context">In recruitment, purpose limitation means a candidate's CV submitted for a specific role should not be retained indefinitely or shared for unrelated purposes. Redacting CVs before sharing limits the data to what is necessary for the immediate hiring purpose.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#gdpr">GDPR</a> · <a href="#data-minimisation">Data Minimisation</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-R">
+      <h2 class="gloss-letter-head">R</h2>
+    <div class="gloss-term" id="records-of-processing-activities" data-term="records of processing activities">
+      <h3 class="gloss-term-name">Records of Processing Activities</h3>
+      <div class="gloss-term-also">Also: RoPA, Article 30 Record</div>
+      <div class="gloss-term-def">A document required under GDPR Article 30 that organisations must maintain describing their data processing activities. A RoPA must include the purposes of processing, categories of data subjects and personal data, recipients of the data, retention periods, and security measures. Organisations with fewer than 250 employees are generally exempt unless their processing is not occasional, involves special category data, or poses a risk to data subjects.</div>
+      <div class="gloss-term-context">A NullifyCV workflow log can support internal recordkeeping, but it is not itself a complete RoPA or proof of compliance.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#gdpr">GDPR</a> · <a href="#dpo">DPO</a> · <a href="#audit-log">Audit Log</a></div>
+    </div>
+    <div class="gloss-term" id="redaction" data-term="redaction">
+      <h3 class="gloss-term-name">Redaction</h3>
+      <div class="gloss-term-def">The act of editing a document to remove or obscure sensitive or confidential information before sharing or publishing. In legal and government contexts, redaction typically means covering text with black bars. In CV processing, redaction refers to the systematic removal of PII and bias signals from candidate documents.</div>
+      <div class="gloss-term-context">Review the exported document and its remaining identifiers before sharing. Detection and redaction are not guaranteed complete.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-privacy">Privacy</span><span class="gloss-tag tag-hr">HR</span></div>
+      <div class="gloss-related">Related: <a href="#cv-redaction">CV Redaction</a> · <a href="#pii">PII</a></div>
+    </div>
+    <div class="gloss-term" id="right-to-erasure" data-term="right to erasure">
+      <h3 class="gloss-term-name">Right to Erasure</h3>
+      <div class="gloss-term-also">Also: Right to be Forgotten</div>
+      <div class="gloss-term-def">A data subject right under GDPR Article 17 allowing individuals to request the deletion of their personal data in certain circumstances — for example, when the data is no longer necessary for the purpose it was collected, or when consent is withdrawn. Organisations must respond to erasure requests without undue delay and within one month.</div>
+      <div class="gloss-term-context">Organisations that have shared complete CVs internally face complex erasure obligations — they must locate and delete every copy. Sharing only redacted CVs with panels significantly limits the data footprint and simplifies erasure compliance.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#gdpr">GDPR</a> · <a href="#data-subject">Data Subject</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-S">
+      <h2 class="gloss-letter-head">S</h2>
+    <div class="gloss-term" id="special-category-data" data-term="special category data">
+      <h3 class="gloss-term-name">Special Category Data</h3>
+      <div class="gloss-term-def">A category of personal data defined in GDPR Article 9 that requires additional protection due to its particularly sensitive nature. Special category data includes racial or ethnic origin, political opinions, religious or philosophical beliefs, trade union membership, genetic data, biometric data, health data, sex life or sexual orientation data. Processing special category data requires explicit consent or one of the specific conditions listed in Article 9(2).</div>
+      <div class="gloss-term-context">CVs sometimes contain special category data — profile photos (biometric), religious organisation memberships (religious beliefs), or health disclosures. NullifyCV's EEOC mode removes photos and flags religious affiliations for redaction.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-gdpr">GDPR</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#gdpr">GDPR</a> · <a href="#pii">PII</a></div>
+    </div>
+    <div class="gloss-term" id="structured-interview" data-term="structured interview">
+      <h3 class="gloss-term-name">Structured Interview</h3>
+      <div class="gloss-term-def">An interview format in which all candidates are asked the same predetermined questions, scored against the same criteria by the same evaluators. Structured interviews reduce interviewer bias and improve predictive validity — they better predict job performance than unstructured interviews. Structured interviews are a complement to blind hiring, not a replacement.</div>
+      <div class="gloss-term-context">Blind CV screening removes bias at the application stage; structured interviews reduce bias at the interview stage. Together they create a more defensible and equitable hiring process.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-hr">HR</span><span class="gloss-tag tag-eeoc">EEOC</span></div>
+      <div class="gloss-related">Related: <a href="#blind-hiring">Blind Hiring</a> · <a href="#unconscious-bias">Unconscious Bias</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-T">
+      <h2 class="gloss-letter-head">T</h2>
+    <div class="gloss-term" id="title-vii" data-term="title vii">
+      <h3 class="gloss-term-name">Title VII</h3>
+      <div class="gloss-term-def">Title VII of the Civil Rights Act of 1964 — the primary US federal law prohibiting employment discrimination based on race, colour, religion, sex, or national origin. Title VII applies to employers with 15 or more employees and is enforced by the EEOC.</div>
+      <div class="gloss-term-context">Blind review can reduce the opportunity for some protected traits to influence screening. It does not by itself establish Title VII compliance or remove every source of bias.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-eeoc">EEOC</span><span class="gloss-tag tag-legal">Legal</span></div>
+      <div class="gloss-related">Related: <a href="#eeoc">EEOC</a> · <a href="#adea">ADEA</a> · <a href="#blind-hiring">Blind Hiring</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-U">
+      <h2 class="gloss-letter-head">U</h2>
+    <div class="gloss-term" id="unconscious-bias" data-term="unconscious bias">
+      <h3 class="gloss-term-name">Unconscious Bias</h3>
+      <div class="gloss-term-also">Also: Implicit Bias</div>
+      <div class="gloss-term-def">Attitudes, stereotypes, or preferences that affect judgement and decision-making without the individual's conscious awareness. Unconscious bias operates below the level of deliberate intention and affects even people who consciously hold egalitarian values. In hiring, unconscious bias can influence how CVs are evaluated based on a candidate's name, address, school, age, or photo.</div>
+      <div class="gloss-term-context">Blind hiring does not rely on individuals overcoming their unconscious bias — it removes the information that triggers the bias. This structural approach is more reliable than training alone.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-hr">HR</span><span class="gloss-tag tag-eeoc">EEOC</span></div>
+      <div class="gloss-related">Related: <a href="#blind-hiring">Blind Hiring</a> · <a href="#bias-signal">Bias Signal</a> · <a href="#structured-interview">Structured Interview</a></div>
+    </div>
+    </div>
+    <div class="gloss-letter-section" id="letter-Z">
+      <h2 class="gloss-letter-head">Z</h2>
+    <div class="gloss-term" id="zero-transmission" data-term="zero transmission">
+      <h3 class="gloss-term-name">Zero Transmission</h3>
+      <div class="gloss-term-def">A narrow description for a specific local-processing data flow in which the relevant content is not sent to a remote processing server. It should not be used to imply that an entire website makes no network requests.</div>
+      <div class="gloss-term-context">Document processing stays local. The site also makes requests for payments, licence verification, analytics, error reporting and asset delivery.</div>
+      <div class="gloss-term-tags"><span class="gloss-tag tag-privacy">Privacy</span></div>
+      <div class="gloss-related">Related: <a href="#client-side-processing">Client-Side Processing</a> · <a href="#data-processor">Data Processor</a></div>
+    </div>
+    </div>
+    </div>
   </main>
 
 </div>
@@ -192,301 +492,6 @@
 </footer>
 
 <script>
-const TERMS = [
-  {
-    term: 'Adverse Impact',
-    also: 'Also: Disparate Impact',
-    def: 'A situation in which a neutral employment practice disproportionately disadvantages members of a protected group (race, gender, age, etc.) compared to non-protected groups. Adverse impact is measured using the 4/5ths rule under EEOC guidelines: if the selection rate for a protected group is less than 80% of the rate for the most selected group, adverse impact may exist.',
-    context: 'Blind hiring reduces adverse impact by removing demographic signals from the screening process before evaluators see candidate materials.',
-    tags: ['eeoc', 'legal'],
-    related: [{ text: 'EEOC', href: '#eeoc' }, { text: 'Blind Hiring', href: '#blind-hiring' }]
-  },
-  {
-    term: 'Anonymisation',
-    also: 'Also: De-identification, Pseudonymisation (different — see below)',
-    def: 'The process of removing or altering personal data so that the individual cannot be identified, directly or indirectly. Under GDPR, truly anonymised data is no longer considered personal data and falls outside the regulation\'s scope. Anonymisation is irreversible — if the data can be re-identified, it is pseudonymisation, not anonymisation.',
-    context: "Removing direct identifiers does not guarantee anonymity. Work history and other remaining information may still identify a candidate.",
-    tags: ['gdpr', 'privacy'],
-    related: [{ text: 'Pseudonymisation', href: '#pseudonymisation' }, { text: 'PII', href: '#pii' }]
-  },
-  {
-    term: 'Audit Log',
-    def: 'A chronological activity record. In CV redaction, a log can record which items the application detected and removed, confidence values, the selected mode and a timestamp.',
-    context: 'NullifyCV generates an application-reported JSON workflow log. It can support internal documentation, but it is not an independent compliance certificate, bias audit or complete network measurement.',
-    tags: ['gdpr', 'eeoc'],
-    related: [{ text: 'Records of Processing Activities', href: '#records-of-processing-activities' }, { text: 'Data Minimisation', href: '#data-minimisation' }]
-  },
-  {
-    term: 'Bias Signal',
-    def: 'Any piece of information in a CV or application that could trigger conscious or unconscious bias in an evaluator. Bias signals include demographic markers (name, gender, age) and proxy signals that correlate with demographic characteristics (graduation year as an age proxy, postcode as a socioeconomic proxy, school name as a prestige/class signal).',
-    context: 'Removing bias signals is the core purpose of blind hiring. Standard PII removal addresses direct identifiers; full bias stripping also removes proxy signals.',
-    tags: ['hr', 'eeoc'],
-    related: [{ text: 'Blind Hiring', href: '#blind-hiring' }, { text: 'Unconscious Bias', href: '#unconscious-bias' }]
-  },
-  {
-    term: 'Blind Hiring',
-    def: 'A structured recruitment approach in which personally identifying information is removed from candidate applications before they reach the people making hiring decisions. The goal is to ensure that selection decisions are based on demonstrated skills, experience, and qualifications rather than name, age, gender, address, or school prestige. Blind hiring exists on a spectrum from name-blind screening to full anonymisation of all demographic signals.',
-    context: 'Research consistently demonstrates that blind hiring increases diversity in shortlists and reduces measurable bias in candidate evaluation. It is also a defensible practice under EEOC guidelines and supports GDPR data minimisation.',
-    tags: ['hr', 'eeoc'],
-    related: [{ text: 'CV Redaction', href: '#cv-redaction' }, { text: 'Unconscious Bias', href: '#unconscious-bias' }, { text: 'Structured Interview', href: '#structured-interview' }]
-  },
-  {
-    term: 'BSN',
-    also: 'Burgerservicenummer (Dutch National ID)',
-    def: 'The Dutch national identification number, equivalent to a Social Security Number (US) or National Insurance Number (UK). BSNs are sensitive personal data under GDPR and should never appear in CVs shared internally or externally. Employers may only process BSNs when legally required — for example, for payroll and tax purposes after hiring.',
-    context: 'NullifyCV detects and redacts BSN numbers as part of its Dutch CV support.',
-    tags: ['gdpr', 'privacy', 'legal'],
-    related: [{ text: 'Special Category Data', href: '#special-category-data' }, { text: 'PII', href: '#pii' }]
-  },
-  {
-    term: 'Client-Side Processing',
-    def: 'Data processing performed by code running in the user\'s browser. A service can process document contents locally while still using online services for hosting, analytics, errors, payments or licences.',
-    context: "CV processing runs in the browser. Payments, licence validation, analytics and error reporting use online services.",
-    tags: ['privacy', 'gdpr'],
-    related: [{ text: 'Data Processor', href: '#data-processor' }, { text: 'Zero Transmission', href: '#zero-transmission' }]
-  },
-  {
-    term: 'CV Redaction',
-    also: 'Also: Resume Redaction, CV Anonymisation, CV De-identification',
-    def: 'The process of removing or obscuring personally identifiable information from a curriculum vitae (CV) or resume before it is shared with hiring panels, clients, or other third parties. Redaction can be manual (editing in Word or a PDF editor) or automated (using a tool that detects and removes PII systematically).',
-    context: 'Automated CV redaction is faster, more consistent, and produces an audit trail. Manual redaction is error-prone and leaves no documentation of what was removed.',
-    tags: ['hr', 'privacy'],
-    related: [{ text: 'Blind Hiring', href: '#blind-hiring' }, { text: 'PII', href: '#pii' }]
-  },
-  {
-    term: 'Data Controller',
-    def: 'Under GDPR Article 4(7), the natural or legal person that determines the purposes and means of processing personal data. In a recruitment context, the employer or recruiting agency that decides to collect and process candidate CVs is the data controller.',
-    context: 'As a data controller, an employer has obligations including providing a privacy notice to candidates, establishing a legal basis for processing, responding to data subject requests, and maintaining Records of Processing Activities.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'Data Processor', href: '#data-processor' }, { text: 'GDPR', href: '#gdpr' }]
-  },
-  {
-    term: 'Data Minimisation',
-    def: 'A core GDPR principle defined in Article 5(1)(c): personal data must be "adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed." Data minimisation requires organisations to collect and share only the data they actually need for a specific purpose — not all data that might be useful.',
-    context: 'In hiring, data minimisation means sharing only the skills-relevant content of a CV with evaluators — not the candidate\'s address, phone number, or date of birth. CV redaction is a practical implementation of the data minimisation principle.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'GDPR', href: '#gdpr' }, { text: 'Purpose Limitation', href: '#purpose-limitation' }]
-  },
-  {
-    term: 'Data Processor',
-    def: 'Under GDPR Article 4(8), a natural or legal person that processes personal data on behalf of a data controller. Unlike a data controller, a data processor does not determine the purposes of processing — they act under the controller\'s instructions. A Data Processing Agreement (DPA) is required between controllers and processors.',
-    context: "Assess processing roles for each activity. Local CV processing is distinct from payment, licence, analytics and support data handling.",
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'Data Controller', href: '#data-controller' }, { text: 'Client-Side Processing', href: '#client-side-processing' }]
-  },
-  {
-    term: 'Data Processing Agreement',
-    also: 'Also: DPA',
-    def: 'A legally binding contract required under GDPR Article 28 between a data controller and any third-party data processor. The DPA specifies the subject matter, duration, nature, and purpose of the processing, as well as the obligations and rights of each party.',
-    context: "Whether a DPA is required depends on the roles and processing involved. Consult the privacy policy and your own data-protection assessment.",
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'Data Processor', href: '#data-processor' }, { text: 'GDPR', href: '#gdpr' }]
-  },
-  {
-    term: 'Data Subject',
-    def: 'Under GDPR Article 4(1), an identified or identifiable natural person whose personal data is being processed. In recruitment, the candidate whose CV is being reviewed is the data subject.',
-    context: 'Data subjects have rights under GDPR including the right to access their data, the right to rectification, the right to erasure, and the right to object to processing.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'Right to Erasure', href: '#right-to-erasure' }, { text: 'GDPR', href: '#gdpr' }]
-  },
-  {
-    term: 'DPO',
-    also: 'Data Protection Officer',
-    def: 'A role required under GDPR Article 37 for certain organisations — including public authorities, organisations that process sensitive data at scale, or those engaged in large-scale systematic monitoring. The DPO is responsible for ensuring the organisation\'s GDPR compliance and acts as a point of contact for data subjects and supervisory authorities.',
-    context: 'A NullifyCV workflow log can help describe the redaction actions taken. A DPO should assess it together with the organisation\'s wider hiring and data-handling process.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'GDPR', href: '#gdpr' }, { text: 'Audit Log', href: '#audit-log' }]
-  },
-  {
-    term: 'EEOC',
-    also: 'Equal Employment Opportunity Commission',
-    def: 'The US federal agency responsible for enforcing federal laws prohibiting employment discrimination. The EEOC enforces Title VII of the Civil Rights Act, the Age Discrimination in Employment Act (ADEA), the Americans with Disabilities Act (ADA), and other statutes. EEOC guidelines inform best practice for structured and blind hiring in the United States.',
-    context: 'EEOC blind review mode in NullifyCV targets selected signals such as school name, gender pronouns and profile photos. Automated detection can miss details, so review the output before using it in a structured hiring workflow.',
-    tags: ['eeoc', 'legal'],
-    related: [{ text: 'Blind Hiring', href: '#blind-hiring' }, { text: 'Title VII', href: '#title-vii' }, { text: 'ADEA', href: '#adea' }]
-  },
-  {
-    term: 'GDPR',
-    also: 'General Data Protection Regulation',
-    def: 'EU Regulation 2016/679, in force since 25 May 2018. GDPR governs the collection, processing, storage, and transfer of personal data of EU residents. It applies to any organisation that processes personal data of EU residents, regardless of where the organisation is based. Key principles include lawfulness, fairness, transparency, purpose limitation, data minimisation, accuracy, storage limitation, integrity and confidentiality, and accountability.',
-    context: 'GDPR has significant implications for recruitment. Candidate CVs contain personal data; sharing them internally or with third parties constitutes processing and must comply with GDPR principles.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'Data Minimisation', href: '#data-minimisation' }, { text: 'Purpose Limitation', href: '#purpose-limitation' }, { text: 'Right to Erasure', href: '#right-to-erasure' }]
-  },
-  {
-    term: 'Indirect Identifier',
-    also: 'Also: Quasi-identifier, Demographic Proxy',
-    def: 'A piece of information that does not directly identify an individual but, alone or in combination with other data, can be used to infer demographic characteristics such as age, race, gender, or socioeconomic background. In CVs, indirect identifiers include graduation year (age proxy), postcode (demographic and socioeconomic proxy), and school name (class/prestige proxy).',
-    context: 'Indirect identifiers are the most overlooked category in CV redaction. Standard PII removal addresses direct identifiers; full bias stripping must also remove indirect identifiers.',
-    tags: ['privacy', 'hr'],
-    related: [{ text: 'PII', href: '#pii' }, { text: 'Bias Signal', href: '#bias-signal' }]
-  },
-  {
-    term: 'Lawful Basis',
-    def: 'Under GDPR Article 6, one of six legal grounds that must exist before personal data can be processed. The six bases are: consent, contract, legal obligation, vital interests, public task, and legitimate interests. Processing without a lawful basis is unlawful under GDPR.',
-    context: 'Most employers rely on legitimate interests (Article 6(1)(f)) or performance of a contract (Article 6(1)(b)) as the lawful basis for processing candidate CVs. The chosen basis must be documented in the organisation\'s Records of Processing Activities.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'GDPR', href: '#gdpr' }, { text: 'Records of Processing Activities', href: '#records-of-processing-activities' }]
-  },
-  {
-    term: 'Name-Blind Hiring',
-    def: 'A form of blind hiring in which only the candidate\'s name is removed before the CV reaches evaluators. Name-blind hiring addresses one specific bias — name-based discrimination — but leaves other bias signals intact. It is the most minimal form of blind hiring and is a common starting point for organisations implementing structured screening.',
-    context: 'Research shows name-blind hiring reduces callback rate disparities between candidates with majority and minority-group names. However, it does not address age bias (graduation year), prestige bias (school name), or location bias (postcode).',
-    tags: ['hr', 'eeoc'],
-    related: [{ text: 'Blind Hiring', href: '#blind-hiring' }, { text: 'Bias Signal', href: '#bias-signal' }]
-  },
-  {
-    term: 'PII',
-    also: 'Personally Identifiable Information',
-    def: 'Any information that can be used to identify a specific individual, either on its own (direct PII) or in combination with other data (indirect PII). In the context of CV screening, PII includes name, email address, phone number, home address, postcode, date of birth, national ID numbers, profile photos, and digital identifiers such as LinkedIn URLs. Indirect PII includes graduation year, school name, and city of residence.',
-    context: 'GDPR uses the term "personal data" rather than PII, but the concepts are closely related. Personal data has a broader definition under GDPR and includes any information relating to an identified or identifiable natural person.',
-    tags: ['privacy', 'gdpr'],
-    related: [{ text: 'Anonymisation', href: '#anonymisation' }, { text: 'Special Category Data', href: '#special-category-data' }]
-  },
-  {
-    term: 'Prestige Bias',
-    def: 'A form of unconscious bias in which candidates from highly ranked or well-known universities are evaluated more favourably than equally qualified candidates from less prestigious institutions. Prestige bias correlates strongly with socioeconomic background and perpetuates inequality in hiring.',
-    context: 'Removing school and university names from CVs during blind review prevents prestige bias. Evaluators score candidates on the type of degree and field of study — not the reputation of the institution.',
-    tags: ['hr', 'eeoc'],
-    related: [{ text: 'Unconscious Bias', href: '#unconscious-bias' }, { text: 'Bias Signal', href: '#bias-signal' }]
-  },
-  {
-    term: 'Pseudonymisation',
-    def: 'The processing of personal data in such a way that it can no longer be attributed to a specific data subject without the use of additional information, provided that such additional information is kept separately. Unlike anonymisation, pseudonymisation is reversible — the original data can be restored using the additional information. GDPR Article 4(5) defines pseudonymisation; Article 25 recommends it as a privacy-by-design measure.',
-    context: "A redacted CV may remain personal data. Assess whether the remaining information permits identification and handle copies accordingly.",
-    tags: ['gdpr', 'privacy'],
-    related: [{ text: 'Anonymisation', href: '#anonymisation' }, { text: 'GDPR', href: '#gdpr' }]
-  },
-  {
-    term: 'Purpose Limitation',
-    def: 'A GDPR principle defined in Article 5(1)(b): personal data must be "collected for specified, explicit and legitimate purposes and not further processed in a manner that is incompatible with those purposes." Data collected for one purpose cannot be repurposed for an unrelated use without a new legal basis or the data subject\'s consent.',
-    context: 'In recruitment, purpose limitation means a candidate\'s CV submitted for a specific role should not be retained indefinitely or shared for unrelated purposes. Redacting CVs before sharing limits the data to what is necessary for the immediate hiring purpose.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'GDPR', href: '#gdpr' }, { text: 'Data Minimisation', href: '#data-minimisation' }]
-  },
-  {
-    term: 'Records of Processing Activities',
-    also: 'Also: RoPA, Article 30 Record',
-    def: 'A document required under GDPR Article 30 that organisations must maintain describing their data processing activities. A RoPA must include the purposes of processing, categories of data subjects and personal data, recipients of the data, retention periods, and security measures. Organisations with fewer than 250 employees are generally exempt unless their processing is not occasional, involves special category data, or poses a risk to data subjects.',
-    context: 'A NullifyCV workflow log can support internal recordkeeping, but it is not itself a complete RoPA or proof of compliance.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'GDPR', href: '#gdpr' }, { text: 'DPO', href: '#dpo' }, { text: 'Audit Log', href: '#audit-log' }]
-  },
-  {
-    term: 'Redaction',
-    def: 'The act of editing a document to remove or obscure sensitive or confidential information before sharing or publishing. In legal and government contexts, redaction typically means covering text with black bars. In CV processing, redaction refers to the systematic removal of PII and bias signals from candidate documents.',
-    context: "Review the exported document and its remaining identifiers before sharing. Detection and redaction are not guaranteed complete.",
-    tags: ['privacy', 'hr'],
-    related: [{ text: 'CV Redaction', href: '#cv-redaction' }, { text: 'PII', href: '#pii' }]
-  },
-  {
-    term: 'Right to Erasure',
-    also: 'Also: Right to be Forgotten',
-    def: 'A data subject right under GDPR Article 17 allowing individuals to request the deletion of their personal data in certain circumstances — for example, when the data is no longer necessary for the purpose it was collected, or when consent is withdrawn. Organisations must respond to erasure requests without undue delay and within one month.',
-    context: 'Organisations that have shared complete CVs internally face complex erasure obligations — they must locate and delete every copy. Sharing only redacted CVs with panels significantly limits the data footprint and simplifies erasure compliance.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'GDPR', href: '#gdpr' }, { text: 'Data Subject', href: '#data-subject' }]
-  },
-  {
-    term: 'Special Category Data',
-    def: 'A category of personal data defined in GDPR Article 9 that requires additional protection due to its particularly sensitive nature. Special category data includes racial or ethnic origin, political opinions, religious or philosophical beliefs, trade union membership, genetic data, biometric data, health data, sex life or sexual orientation data. Processing special category data requires explicit consent or one of the specific conditions listed in Article 9(2).',
-    context: 'CVs sometimes contain special category data — profile photos (biometric), religious organisation memberships (religious beliefs), or health disclosures. NullifyCV\'s EEOC mode removes photos and flags religious affiliations for redaction.',
-    tags: ['gdpr', 'legal'],
-    related: [{ text: 'GDPR', href: '#gdpr' }, { text: 'PII', href: '#pii' }]
-  },
-  {
-    term: 'Structured Interview',
-    def: 'An interview format in which all candidates are asked the same predetermined questions, scored against the same criteria by the same evaluators. Structured interviews reduce interviewer bias and improve predictive validity — they better predict job performance than unstructured interviews. Structured interviews are a complement to blind hiring, not a replacement.',
-    context: 'Blind CV screening removes bias at the application stage; structured interviews reduce bias at the interview stage. Together they create a more defensible and equitable hiring process.',
-    tags: ['hr', 'eeoc'],
-    related: [{ text: 'Blind Hiring', href: '#blind-hiring' }, { text: 'Unconscious Bias', href: '#unconscious-bias' }]
-  },
-  {
-    term: 'Title VII',
-    def: 'Title VII of the Civil Rights Act of 1964 — the primary US federal law prohibiting employment discrimination based on race, colour, religion, sex, or national origin. Title VII applies to employers with 15 or more employees and is enforced by the EEOC.',
-    context: 'Blind review can reduce the opportunity for some protected traits to influence screening. It does not by itself establish Title VII compliance or remove every source of bias.',
-    tags: ['eeoc', 'legal'],
-    related: [{ text: 'EEOC', href: '#eeoc' }, { text: 'ADEA', href: '#adea' }, { text: 'Blind Hiring', href: '#blind-hiring' }]
-  },
-  {
-    term: 'ADEA',
-    also: 'Age Discrimination in Employment Act',
-    def: 'US federal law enacted in 1967 prohibiting employment discrimination against persons 40 years of age or older. The ADEA applies to employers with 20 or more employees and is enforced by the EEOC. Using graduation years, class years, or early employment dates to infer a candidate\'s age and discriminate on that basis violates the ADEA.',
-    context: "The graduation-year option targets explicit graduation patterns. Broad employment-year removal is not performed.",
-    tags: ['eeoc', 'legal'],
-    related: [{ text: 'EEOC', href: '#eeoc' }, { text: 'Title VII', href: '#title-vii' }, { text: 'Bias Signal', href: '#bias-signal' }]
-  },
-  {
-    term: 'Unconscious Bias',
-    also: 'Also: Implicit Bias',
-    def: 'Attitudes, stereotypes, or preferences that affect judgement and decision-making without the individual\'s conscious awareness. Unconscious bias operates below the level of deliberate intention and affects even people who consciously hold egalitarian values. In hiring, unconscious bias can influence how CVs are evaluated based on a candidate\'s name, address, school, age, or photo.',
-    context: 'Blind hiring does not rely on individuals overcoming their unconscious bias — it removes the information that triggers the bias. This structural approach is more reliable than training alone.',
-    tags: ['hr', 'eeoc'],
-    related: [{ text: 'Blind Hiring', href: '#blind-hiring' }, { text: 'Bias Signal', href: '#bias-signal' }, { text: 'Structured Interview', href: '#structured-interview' }]
-  },
-  {
-    term: 'Zero Transmission',
-    def: 'A narrow description for a specific local-processing data flow in which the relevant content is not sent to a remote processing server. It should not be used to imply that an entire website makes no network requests.',
-    context: "Document processing stays local. The site also makes requests for payments, licence verification, analytics, error reporting and asset delivery.",
-    tags: ['privacy'],
-    related: [{ text: 'Client-Side Processing', href: '#client-side-processing' }, { text: 'Data Processor', href: '#data-processor' }]
-  },
-];
-
-/* ── Build glossary ── */
-function slugify(term) {
-  return term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
-function renderTag(tag) {
-  const labels = { gdpr: 'GDPR', eeoc: 'EEOC', hr: 'HR', privacy: 'Privacy', legal: 'Legal' };
-  return `<span class="gloss-tag tag-${tag}">${labels[tag] || tag}</span>`;
-}
-
-function renderTerm(t) {
-  const id = slugify(t.term);
-  const related = t.related ? `<div class="gloss-related">Related: ${t.related.map(r => `<a href="${r.href}">${r.text}</a>`).join(' · ')}</div>` : '';
-  const also    = t.also ? `<div class="gloss-term-also">${t.also}</div>` : '';
-  const context = t.context ? `<div class="gloss-term-context">${t.context}</div>` : '';
-  return `
-    <div class="gloss-term" id="${id}" data-term="${t.term.toLowerCase()}">
-      <div class="gloss-term-name">${t.term}</div>
-      ${also}
-      <div class="gloss-term-def">${t.def}</div>
-      ${context}
-      <div class="gloss-term-tags">${t.tags.map(renderTag).join('')}</div>
-      ${related}
-    </div>
-  `;
-}
-
-function buildGlossary(terms) {
-  const sorted  = [...terms].sort((a, b) => a.term.localeCompare(b.term));
-  const byLetter = {};
-  sorted.forEach(t => {
-    const letter = t.term[0].toUpperCase();
-    if (!byLetter[letter]) byLetter[letter] = [];
-    byLetter[letter].push(t);
-  });
-
-  // Alpha nav
-  const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-  const nav = document.getElementById('alpha-nav');
-  nav.innerHTML = allLetters.map(l => {
-    const has = !!byLetter[l];
-    return `<a href="${has ? '#letter-' + l : '#'}" class="gloss-alpha-btn ${has ? 'has-terms' : ''}">${l}</a>`;
-  }).join('');
-
-  // Content
-  const content = document.getElementById('gloss-content');
-  content.innerHTML = Object.keys(byLetter).sort().map(letter => `
-    <div class="gloss-letter-section" id="letter-${letter}">
-      <div class="gloss-letter-head">${letter}</div>
-      ${byLetter[letter].map(renderTerm).join('')}
-    </div>
-  `).join('');
-}
-
 function filterGlossary(query) {
   const q = query.toLowerCase().trim();
   const terms = document.querySelectorAll('.gloss-term');
@@ -507,7 +512,10 @@ function filterGlossary(query) {
   document.getElementById('gloss-empty').style.display = visible === 0 ? 'block' : 'none';
 }
 
-buildGlossary(TERMS);
+const glossarySearch = document.getElementById('gloss-search');
+glossarySearch.closest('.gloss-search-wrap').hidden = false;
+glossarySearch.addEventListener('input', () => filterGlossary(glossarySearch.value));
+if (glossarySearch.value) filterGlossary(glossarySearch.value);
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 

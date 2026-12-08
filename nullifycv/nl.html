@@ -147,7 +147,7 @@ rechtstreeks in je browser.</h1>
   <div class="lp-steps">
     <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-body"><h4>Upload je cv</h4><p>Sleep een PDF of DOCX op het gereedschap. Het bestand wordt ingelezen in het browsergeheugen — het gaat nergens naartoe.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-body"><h4>Kies je redactieprofiel</h4><p>Standaard PII, Bias Strip, Klantinzending of EEOC Blind Review. Elk profiel verwijdert een andere laag van identificerende informatie.</p></div></div>
-    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Verwerking in je browser</h4><p>pdf.js en pdf-lib tekenen zwarte balken over de PII-posities in het originele bestand. De opmaak, lettertypen en indeling blijven intact.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Verwerking in je browser</h4><p>NullifyCV gebruikt pdf.js, pdf-lib en mammoth.js. Het maakt afbeeldingen van de PDF-pagina’s, lakt de geselecteerde gegevens daarin weg en maakt een nieuwe PDF. Uit DOCX haalt het de tekst om die te redigeren.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">4</div><div class="lp-step-body"><h4>Download het geanonimiseerde bestand</h4><p>Het geredigeerde bestand wordt direct naar je apparaat gedownload. De Blob URL wordt daarna ingetrokken — er blijft niets achter.</p></div></div>
   </div>
 
@@ -216,7 +216,7 @@ rechtstreeks in je browser.</h1>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Welke bestandsformaten worden ondersteund?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
-      <div class="lp-faq-a">PDF en DOCX worden volledig ondersteund. Voor PDF's met een tekstlaag worden zwarte redactiebalkjes direct op het originele bestand getekend, waarbij de opmaak behouden blijft. Gescande PDF's (alleen afbeeldingen) dienen eerst als DOCX geëxporteerd te worden.</div>
+      <div class="lp-faq-a">Je kunt PDF’s met een tekstlaag en DOCX-bestanden verwerken. Een PDF-export behoudt de zichtbare pagina-indeling als afbeeldingen, zonder tekstlaag of klikbare links. Een DOCX-export is een tekstbestand (.txt). Een gescande PDF heeft eerst een tekstlaag nodig.</div>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Werkt het ook voor Nederlandse cv's?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>

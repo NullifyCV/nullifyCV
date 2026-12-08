@@ -1192,8 +1192,8 @@
         </div>
         <div class="step-right">
           <div class="step-title">Download the redacted file</div>
-          <p class="step-body">Click Nullify & Download. For PDFs, you receive the original file with black redaction bars drawn directly over the identified PII — same layout, same formatting, just the sensitive information covered. A downloadable audit log is also generated for your records.</p>
-          <span class="step-note">✓ Redacted PDF · Audit log JSON</span>
+          <p class="step-body">Click Nullify & Download. For PDF input, you receive a new PDF made of page images with redactions applied to the pixels. It keeps the visual layout without the original text layer or clickable links. DOCX input produces a redacted plain-text .txt file. A downloadable audit log is also generated for your records.</p>
+          <span class="step-note">✓ Redacted PDF or TXT · Audit log JSON</span>
         </div>
       </div>
     </div>
@@ -1254,7 +1254,7 @@
         <tr>
           <td>PDF redaction</td>
           <td><span class="tech-tag">pdf-lib 1.17.1</span></td>
-          <td>Draws black rectangles over PII positions in the original PDF</td>
+          <td>Builds a new PDF from page images with redactions already applied</td>
         </tr>
         <tr>
           <td>DOCX extraction</td>

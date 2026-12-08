@@ -147,7 +147,7 @@ suoraan selaimessasi.</h1>
   <div class="lp-steps">
     <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-body"><h4>Lataa ansioluettelo</h4><p>Vedä PDF- tai DOCX-tiedosto työkaluun. Tiedosto luetaan vain selaimen muistiin — se ei poistu laitteestasi.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-body"><h4>Valitse poistoprofiili</h4><p>Vakio-PII, puolueellisuuden poisto, asiakaslähetys tai täysi sokea arviointi. Kukin profiili poistaa eri tason tunnistetietoja.</p></div></div>
-    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Käsittely selaimessa</h4><p>pdf.js ja pdf-lib piirtävät mustat peitepalkit PII-kohtien päälle suoraan alkuperäiseen tiedostoon — asettelu, fontit ja muotoilu säilyvät.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Käsittely selaimessa</h4><p>NullifyCV käyttää pdf.js-, pdf-lib- ja mammoth.js-kirjastoja. Se peittää valitut tiedot sivukuvista ja luo uuden PDF-tiedoston. DOCX-tiedostosta se poimii tekstin ja peittää valitut tiedot.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">4</div><div class="lp-step-body"><h4>Lataa anonymisoitu ansioluettelo</h4><p>Muokattu tiedosto latautuu suoraan laitteellesi. Blob URL peruutetaan välittömästi — mitään ei jää tallennettuna.</p></div></div>
   </div>
 
@@ -215,7 +215,7 @@ suoraan selaimessasi.</h1>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Mitä tiedostomuotoja tuetaan?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
-      <div class="lp-faq-a">PDF ja DOCX ovat täysin tuettuja. Tekstikerroksella varustetuissa PDF-tiedostoissa mustat peitepalkit piirretään suoraan alkuperäiseen tiedostoon säilyttäen asettelu. Skannatut PDF-tiedostot tulee ensin viedä DOCX-muodossa.</div>
+      <div class="lp-faq-a">NullifyCV käsittelee PDF-tiedostoja, joissa on tekstikerros, sekä DOCX-tiedostoja. PDF-vienti säilyttää sivujen ulkoasun kuvina ilman tekstikerrosta tai napsautettavia linkkejä. DOCX-tiedosto viedään pelkkänä tekstinä (.txt). Skannattu PDF tarvitsee ensin tekstikerroksen.</div>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Tekeekö NullifyCV prosessistani GDPR:n mukaisen?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>

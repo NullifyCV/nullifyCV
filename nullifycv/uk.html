@@ -147,7 +147,7 @@ fair hiring teams.</h1>
   <div class="lp-steps">
     <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-body"><h4>Upload the CV</h4><p>Drag a PDF or DOCX onto the tool. The file is read into browser memory only — it never leaves your device.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-body"><h4>Choose a redaction mode</h4><p>Standard PII, Bias Strip, Client Submission, or Blind Review. Each mode removes a different layer of identifying information from the CV.</p></div></div>
-    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Processed in your browser</h4><p>The tool uses pdf.js, pdf-lib and mammoth.js. For PDFs, it draws black redaction bars directly over identified text while preserving layout, fonts and formatting.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Processed in your browser</h4><p>NullifyCV uses pdf.js, pdf-lib and mammoth.js. It applies the redactions to rendered PDF page images and saves a new PDF. For DOCX, it extracts and redacts the text.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">4</div><div class="lp-step-body"><h4>Download the redacted CV</h4><p>The redacted file downloads directly to your device. The Blob URL is immediately revoked — nothing is retained or cached.</p></div></div>
   </div>
 
@@ -220,7 +220,7 @@ fair hiring teams.</h1>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">What file formats are supported?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
-      <div class="lp-faq-a">PDF and DOCX (Word) files are fully supported. For PDFs with a text layer, black redaction bars are drawn directly onto the original file preserving layout. Scanned PDFs should be exported as DOCX first.</div>
+      <div class="lp-faq-a">NullifyCV accepts PDFs with a text layer and DOCX files. PDF exports keep the visual page layout as images, without the original text layer or clickable links. DOCX exports are plain-text files (.txt). Scanned PDFs need a text layer before they can be processed.</div>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Can I process multiple CVs at once?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>

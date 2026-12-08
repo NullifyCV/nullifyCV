@@ -147,7 +147,7 @@ directamente en su navegador.</h1>
   <div class="lp-steps">
     <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-body"><h4>Suba el currículum</h4><p>Arrastre un PDF o DOCX sobre la herramienta. El archivo se lee solo en la memoria del navegador — no sale de su dispositivo.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-body"><h4>Elija un perfil de redacción</h4><p>PII estándar, eliminación de sesgos, envío a clientes o revisión ciega EEOC. Cada perfil elimina una capa diferente de información identificativa.</p></div></div>
-    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Procesamiento en el navegador</h4><p>pdf.js y pdf-lib dibujan barras de redacción negras sobre las posiciones de PII directamente en el archivo original — preservando el diseño, las fuentes y el formato.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Procesamiento en el navegador</h4><p>NullifyCV usa pdf.js, pdf-lib y mammoth.js. Aplica el tachado a las imágenes de las páginas y crea un PDF nuevo. Si el archivo es DOCX, extrae y redacta el texto.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">4</div><div class="lp-step-body"><h4>Descargue el CV anonimizado</h4><p>El archivo redactado se descarga directamente en su dispositivo. La URL Blob se revoca inmediatamente — no queda nada almacenado.</p></div></div>
   </div>
 
@@ -216,7 +216,7 @@ directamente en su navegador.</h1>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">¿Qué formatos de archivo se admiten?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
-      <div class="lp-faq-a">Se admiten completamente PDF y DOCX. Para PDF con capa de texto, las barras de redacción negras se dibujan directamente en el archivo original preservando el diseño. Los PDF escaneados deben exportarse primero como DOCX.</div>
+      <div class="lp-faq-a">NullifyCV admite PDF con capa de texto y archivos DOCX. El PDF exportado conserva el aspecto de las páginas como imágenes, sin capa de texto ni enlaces clicables. La salida de DOCX es un archivo de texto sin formato (.txt). Los PDF escaneados necesitan una capa de texto antes de procesarse.</div>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">¿Hace NullifyCV que mi proceso cumpla el RGPD?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
