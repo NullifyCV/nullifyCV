@@ -8,6 +8,7 @@
   <link rel="canonical" href="https://www.nullifycv.com/blog/redact-cv-client-submission.html">
   <link rel="alternate" hreflang="en" href="https://www.nullifycv.com/blog/redact-cv-client-submission.html">
   <link rel="alternate" hreflang="de-DE" href="https://www.nullifycv.com/blog/kandidatenprofile-anonymisiert-an-kunden-senden.html">
+  <link rel="alternate" hreflang="fr-FR" href="https://www.nullifycv.com/blog/envoyer-cv-sans-coordonnees-client.html">
   <meta property="og:title" content="How to Redact a CV for Client Submission — Recruiter Guide | NullifyCV">
   <meta property="og:description" content="A practical guide to reducing contact-data exposure when recruiters share candidate CVs with clients.">
   <meta property="og:url" content="https://www.nullifycv.com/blog/redact-cv-client-submission.html">
@@ -188,6 +189,20 @@
       <li><strong>Document your process:</strong> keep a record that CVs are redacted before client submission — useful for both GDPR documentation and disputes about placement fees</li>
     </ul>
 
+    <h2 id="client-submission-checklist">Client submission checklist</h2>
+    <ul id="client-checklist-items">
+      <li>Give each candidate an internal reference and use it in the export filename.</li>
+      <li>Remove the direct contact details and check for names, links, photos and other identifiers agreed for this submission.</li>
+      <li>Open every export. Check the headers, footers, visible text and images. Confirm the experience needed for the role is still readable.</li>
+      <li>Match each file to the right candidate reference and client. Attach the reviewed copies and check that no originals are included.</li>
+      <li>Record which version was sent, to whom and when. Route requests for an interview through your agency.</li>
+    </ul>
+    <p><button id="copy-client-checklist" type="button" class="btn" hidden>Copy checklist</button> <span id="client-checklist-status" role="status"></span></p>
+
+    <h3>Preparing a whole shortlist?</h3>
+    <p>Start with one representative CV to check your selections before processing the shortlist. NullifyCV Pro supports up to 200 PDF or DOCX files per batch, processed in your browser. Open and review each export before sharing it with the client.</p>
+    <p><a href="/pro.html">See batch options for your shortlist →</a></p>
+
     <div class="blog-cta">
       <h3>Prepare your next client CV</h3>
       <p>Free basic redaction, no account required. CV processing stays in your browser.</p>
@@ -228,6 +243,23 @@
 const THIS_SLUG = "redact-cv-client-submission";
 document.getElementById("post-nav-inject").innerHTML = renderPrevNext(THIS_SLUG);
 document.getElementById("related-inject").innerHTML  = renderRelatedPosts(THIS_SLUG);
+
+// Keep the checklist available for manual copying when clipboard access is unavailable.
+const checklistCopyButton = document.getElementById("copy-client-checklist");
+const checklistStatus = document.getElementById("client-checklist-status");
+if (navigator.clipboard?.writeText) {
+  checklistCopyButton.hidden = false;
+  checklistCopyButton.addEventListener("click", async () => {
+    const items = document.querySelectorAll("#client-checklist-items li");
+    const text = Array.from(items, item => "- [ ] " + item.textContent.trim()).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      checklistStatus.textContent = "Checklist copied.";
+    } catch {
+      checklistStatus.textContent = "Could not copy automatically. Select and copy the list above.";
+    }
+  });
+}
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="/mobile-nav.js" defer></script>
