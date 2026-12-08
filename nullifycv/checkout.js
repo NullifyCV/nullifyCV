@@ -16,7 +16,20 @@
  async function pending(action,value){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction('pending',action==='get'?'readonly':'readwrite');const s=t.objectStore('pending');const r=action==='get'?s.get('checkout'):action==='put'?s.put(value,'checkout'):s.delete('checkout');let v;r.onsuccess=()=>{v=r.result;};t.oncomplete=()=>{d.close();resolve(v);};t.onerror=()=>{d.close();reject(new Error('Could not save your work in this browser.'));};});}
  async function fingerprint(file){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');}
  function read(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')||fallback;}catch{return fallback;}}
- function notice(message){let e=document.getElementById('checkout-message');if(!e){e=document.createElement('p');e.id='checkout-message';e.setAttribute('role','status');e.style.cssText='padding:12px;color:#214e39;background:#edf5ef;border-radius:8px;';(document.getElementById('upgrade-modal')||document.querySelector('.pro-wrap')||document.body).appendChild(e);}e.textContent=message;}
+ function notice(message, inCheckout=false){
+  const dialog=document.getElementById('upgrade-modal');
+  const target=inCheckout&&dialog?.style.display==='block'?'checkout-dialog-message':'checkout-message';
+  let status=document.getElementById(target);
+  if(!status){
+   status=document.createElement('p');
+   status.id=target;
+   status.setAttribute('role','status');
+   status.style.cssText='padding:12px;color:#214e39;background:#edf5ef;border-radius:8px;';
+   (target==='checkout-dialog-message'?dialog:document.querySelector('.pro-wrap')||document.body).appendChild(status);
+  }
+  status.hidden=false;
+  status.textContent=message;
+ }
  function preparePremiumReprocess(){
   const button=document.getElementById('pbtn');
   if(!button||typeof currentFile==='undefined'||!currentFile)return;
@@ -46,7 +59,7 @@
   const context={plan:plan==='single'?'single_file':'annual_batch',source:location.pathname,trigger:window.ncvUpgradeIntent?.type||'direct'};
   try{
    const file=typeof currentFile!=='undefined'?currentFile:null;
-   if(plan==='single'&&!file){notice('Choose your CV in the tool first, then unlock it.');if(!document.getElementById('drop'))location.href=offerPath('/?offer=single');return;}
+   if(plan==='single'&&!file){notice('Choose your CV in the tool first, then unlock it.',true);if(!document.getElementById('drop'))location.href=offerPath('/?offer=single');return;}
    const digest=file?await fingerprint(file):null;
    const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
    const workflow_id=crypto.randomUUID();
@@ -56,13 +69,13 @@
    // Deliberately contains no filename, content, browser token or payment identifier.
    window._upgradeModalCheckoutClicked=true;
    track('checkout_started',context);
-   notice('Opening secure checkout…');
+   notice('Opening secure checkout…',true);
    const result=await api('/api/create-checkout',{plan,currency,token,workflow_id});
    track('checkout_redirected',context);
    // Keep the original event name for continuity with existing reports.
    track('checkout_click',{plan:plan==='single'?'single_file':'pro_annual',source:location.pathname});
    location.assign(result.url);
-  }catch(e){track('checkout_failed',{...context,reason:safeFailure(e),status:String(e?.status||0)});notice(checkoutMessage(e));}
+  }catch(e){track('checkout_failed',{...context,reason:safeFailure(e),status:String(e?.status||0)});notice(checkoutMessage(e),true);}
   finally{busy=false;}
  };
  function resetAccess(){
@@ -105,15 +118,19 @@
    });
   }
   const reviewPremium=returnParams.get('reprocess')==='1';
+  const checkoutCancelled=returnParams.get('checkout')==='cancelled';
   const tabs=document.getElementById('mode-tabs'),cards=document.getElementById('tgrid');
   if(tabs){originalTabs=tabs.innerHTML;originalCards=cards.innerHTML;}
   try{localStorage.removeItem('ncv_licence');}catch{}
   if(!tabs)return;
+  let restoredFile=false;
   try{
    const item=await pending('get');
    if(item && Date.now()-item.created>MAX_AGE)await pending('delete');
    else if(item?.file){
-    restoring=true;loadFile(item.file);restoring=false;await window.ncvValidate();
+    restoring=true;
+    try { loadFile(item.file); } finally { restoring=false; }
+    await window.ncvValidate();
     if(item.mode && (item.mode==='standard'||activeLicence)){const modes=['standard','bias','client','eeoc'];setMode(item.mode,document.querySelectorAll('#mode-tabs .tab')[modes.indexOf(item.mode)]);}
     document.querySelectorAll('.tcard:not(.tcard-locked)').forEach(c=>{const on=item.selected.includes(c.dataset.key);c.classList.toggle('on',on);c.setAttribute('aria-checked',String(on));c.querySelector('.tbox').textContent=on?'✓':'';});
     if(activeLicence&&item.intent?.type==='mode'&&['bias','client','eeoc'].includes(item.intent.value)){
@@ -123,10 +140,20 @@
      const card=document.querySelector(`#tgrid [data-key="${item.intent.value}"]:not(.tcard-locked)`);if(card){card.classList.add('on');card.setAttribute('aria-checked','true');card.querySelector('.tbox').textContent='✓';}
     }
     await pending('delete');
+    restoredFile=true;
     if(reviewPremium&&activeLicence){preparePremiumReprocess();history.replaceState({},'',offerPath(location.pathname));}
-    else notice('Your CV and settings have been restored in this browser.');
+    else if(!checkoutCancelled)notice('Your CV and settings have been restored in this browser.');
    }else {await window.ncvValidate();if(item)await pending('delete');}
-  }catch{notice('Could not restore the previous CV. Select it again to continue.');}
+  }catch{if(!checkoutCancelled)notice('Could not restore the previous CV. Select it again to continue.');}
+
+  if(checkoutCancelled){
+   notice(restoredFile
+    ? 'Checkout was cancelled. Your CV and available redaction settings are back. You can continue here or try checkout again.'
+    : 'Checkout was cancelled. You can choose a CV to continue or open checkout again.');
+   const page=new URL(location.href);
+   page.searchParams.delete('checkout');
+   history.replaceState(history.state,'',page);
+  }
 
   if(returnParams.get('mode')==='batch'){
     const valid = await window.ncvValidate();

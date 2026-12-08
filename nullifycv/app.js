@@ -1478,11 +1478,14 @@ function showLicenceStatus(licence) {
   const bar = document.getElementById('licence-status');
   if (!bar) return;
   const expDate = new Date(licence.expires).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
-  const tierLabel = licence.plan === 'single' ? 'Single CV' : licence.tier === 'pro' ? 'Batch' : licence.tier === 'team' ? 'Team' : 'Existing pass';
+  const tierLabel = licence.tier === 'pro' ? 'Batch' : licence.tier === 'team' ? 'Team' : 'Existing pass';
+  const status = licence.plan === 'single'
+    ? 'This CV is unlocked. You can edit and download it again.'
+    : `${tierLabel} active${licence.expires ? ' — through '+expDate : ' for this CV'}`;
   const billing = licence.plan === 'annual' || licence.tier === 'team'
     ? ' · <button type="button" onclick="ncvManageBilling()">Manage billing</button>'
     : '';
-  bar.innerHTML = `<span style="color:var(--green-mid)">✓</span> ${tierLabel} active${licence.expires ? ' — through '+expDate : ' for this CV'}${billing}`;
+  bar.innerHTML = `<span style="color:var(--green-mid)">✓</span> ${status}${billing}`;
   bar.style.display = 'flex';
 }
 
