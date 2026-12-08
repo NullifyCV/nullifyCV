@@ -28,7 +28,7 @@
       .checklist-post .hero { padding-top: 35px; }
     }
   </style><style>.checklist-post .article-section p,.checklist-post .article-section ol,.checklist-post .article-section ul{margin:0 0 18px;line-height:1.75}.checklist-post .article-section li{margin-left:24px}.checklist-post .article-section h2{margin-top:24px}</style></head><body><header class="top-bar" role="banner">
-  <a href="/" class="logo" aria-label="NullifyCV home">
+  <a href="/" data-keep-currency class="logo" aria-label="NullifyCV home">
     <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
       <path d="M16 2L3 7.5v7C3 22.5 8.8 28.5 16 30c7.2-1.5 13-7.5 13-15.5v-7L16 2z" fill="none" stroke="#7aaa8a" stroke-width="1.8"/>
       <rect x="11" y="9" width="10" height="13" rx="1.5" fill="none" stroke="#7aaa8a" stroke-width="1.5"/>
@@ -43,10 +43,54 @@
     <a href="/blog/" class="nav-active">Blog</a>
     <a href="/glossary.html">Glossary</a>
     <a href="https://github.com/NullifyCV/nullifyCV" target="_blank" rel="noopener">GitHub</a>
-    <a href="/" class="nav-pro">Try the tool →</a>
+    <a href="/" data-keep-currency class="nav-pro">Try the tool →</a>
   </nav>
   <div class="offline-pill"><span class="pulse"></span><span>Processing locally — no uploads</span></div>
-</header><div class="checklist-post"><main class="shell"><article><div class="hero"><div class="context">Recruitment workflows</div><h1>CV Redaction for Staffing Agencies</h1><p class="intro">Separate candidate contact information from the experience your clients need to assess.</p></div><section class="article-section"><h2>Agree client requirements</h2><p>Define the identifiers to remove and the format the client accepts. Preserve relevant skills and experience, and avoid removing information required for a legitimate assessment.</p><h2>Create a release checklist</h2><p>Assign an operator and reviewer. Group files by client, run redaction locally, inspect the output and check filenames before delivery. Share through an approved channel.</p><h2>Manage recurring submissions</h2><p>Annual batch access is €99 per user with up to 200 files per batch and ZIP and workflow audit exports. Logs record application actions, not proof of compliance. Retain originals and logs only as needed.</p></section><aside class="checklist-cta"><h2>Explore annual batch access</h2><p>€99/year per user. Review every output before sharing.</p><a href="/pro.html">View batch pricing →</a></aside><section class="article-section"><h2>Related guides</h2><ul><li><a href="/blog/candidate-privacy-recruitment-agencies.html">Candidate Privacy for Recruitment Agencies</a></li><li><a href="/blog/redact-cv-client-submission.html">Redact cv client submission</a></li><li><a href="/pro.html">Pro</a></li></ul></section></article></main></div><footer class="foot" role="contentinfo">
+</header>
+<div class="checklist-post">
+  <main class="shell">
+    <article>
+      <div class="hero">
+        <div class="context">Recruitment workflows</div>
+        <h1>CV Redaction for Staffing Agencies</h1>
+        <p class="intro">Share the candidate’s experience with your client while keeping contact details and introductions with your agency.</p>
+      </div>
+
+      <section class="article-section" aria-labelledby="agency-client-submission">
+        <h2 id="agency-client-submission">Prepare a profile with Client Submission</h2>
+        <p>Early in a search, a hiring manager may need to know whether a candidate has the right experience, qualifications, and availability. Your agency can share those details and coordinate introductions itself. Leaving a personal email address or phone number in a profile can undo that handoff and put your placement fee at risk.</p>
+        <ol>
+          <li><strong>Agree what the client needs.</strong> Decide which details to share at the screening stage and when to disclose the candidate’s identity. Keep the skills, relevant experience, and credentials the client needs to evaluate the profile. Check whether the client can use an image-based PDF for visual review or a plain-text export from DOCX.</li>
+          <li><strong>Start with Client Submission.</strong> Open the source PDF or DOCX in NullifyCV and select the mode. It starts with targets such as names, contact details, and personal links. Review the selected targets for the role and document.</li>
+          <li><strong>Inspect the exported file.</strong> Look for repeated names, contact details in headers or footers, and links or logos that could identify the candidate. Confirm that relevant experience and qualifications are legible and rename the export before sending it.</li>
+          <li><strong>Make the handoff clear.</strong> Use an agreed candidate reference and have the client route interview requests through your agency. Keep the original in your normal recruiting system and share the reviewed export through an approved channel.</li>
+        </ol>
+      </section>
+
+      <section class="article-section">
+        <h2>Make recurring submissions consistent</h2>
+        <p>Agree on a standard review checklist for each client and assign someone to approve exports before they leave the agency. Use batch processing to prepare up to 200 files at a time, then inspect each result before sharing. The workflow log helps document what happened during processing. Follow your agency’s retention policy for originals, exports, and logs.</p>
+      </section>
+
+      <aside class="checklist-cta">
+        <h2>Explore annual batch access</h2>
+        <p>Unlimited batches, up to 200 files each, with ZIP downloads and workflow logs.</p>
+        <a href="/pro.html" data-keep-currency>View batch pricing →</a>
+      </aside>
+
+      <section class="article-section">
+        <h2>Related guides</h2>
+        <ul>
+          <li><a href="/blog/candidate-privacy-recruitment-agencies.html">Candidate Privacy for Recruitment Agencies</a></li>
+          <li><a href="/blog/redact-cv-client-submission.html">Redact a CV for client submission</a></li>
+          <li><a href="/case-study.html">Example review workflow</a></li>
+        </ul>
+        <p>Need access for multiple recruiters? <a href="mailto:support@nullifycv.com?subject=Agency%20access">Contact us about agency access</a>.</p>
+      </section>
+    </article>
+  </main>
+</div>
+<footer class="foot" role="contentinfo">
   <span class="foot-brand">nullifycv.com</span>
   <span aria-hidden="true">·</span>
   <a href="/about.html">How it works</a>
@@ -64,4 +108,16 @@
   <a href="/terms.html">Terms</a>
   <span aria-hidden="true">·</span>
   <small>Local CV processing · Analytics and error reporting disclosed · Supports data minimisation · Not legal advice</small>
-</footer><script src="/mobile-nav.js" defer></script></body></html>
+</footer>
+<script>
+  const agencyCurrency = new URLSearchParams(location.search).get('currency');
+  if (['usd', 'gbp'].includes(agencyCurrency)) {
+    document.querySelectorAll('[data-keep-currency]').forEach(link => {
+      const url = new URL(link.href);
+      url.searchParams.set('currency', agencyCurrency);
+      link.href = url.href;
+    });
+  }
+</script>
+<script src="/mobile-nav.js" defer></script>
+</body></html>

@@ -42,6 +42,17 @@
     .lp-section-tag { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--green-muted); margin-bottom: 10px; }
     .lp-section-title { font-size: 26px; font-weight: 800; color: var(--green-dark); letter-spacing: -0.5px; margin-bottom: 12px; line-height: 1.2; }
     .lp-section-lead { font-size: 14px; color: var(--ink3); line-height: 1.7; margin-bottom: 28px; }
+    .lp-resume-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .lp-resume-sheet { min-width: 0; padding: 22px; background: var(--paper); border: 1px solid var(--border); border-radius: var(--rl); }
+    .lp-resume-sheet--redacted { background: var(--green-bg); border-color: var(--green-bg2); }
+    .lp-resume-sheet h3 { margin-bottom: 14px; color: var(--ink2); font: 500 12px var(--mono); }
+    .lp-resume-identity { display: grid; gap: 5px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .lp-resume-line { display: flex; align-items: center; min-height: 1.5em; }
+    .lp-resume-bar { display: inline-block; width: min(100%, 12em); height: 0.9em; border-radius: 2px; background: #171a18; }
+    .lp-resume-line:first-child .lp-resume-bar { width: min(100%, 8em); }
+    .lp-resume-line:last-child .lp-resume-bar { width: min(100%, 9em); }
+    .lp-resume-experience { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.55; }
+    .lp-resume-caption { margin-top: 12px; color: var(--ink2); font-size: 13px; line-height: 1.6; }
     .lp-steps { display: flex; flex-direction: column; gap: 20px; }
     .lp-step { display: grid; grid-template-columns: 40px 1fr; gap: 16px; align-items: start; }
     .lp-step-num { width: 40px; height: 40px; background: var(--green-dark); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 14px; font-weight: 700; flex-shrink: 0; }
@@ -71,6 +82,7 @@
     .lp-cta-box a { display: inline-block; background: white; color: var(--green-dark); padding: 13px 32px; border-radius: var(--r); font-size: 14px; font-weight: 700; text-decoration: none; }
     @media (max-width: 600px) {
       .lp-hero-title { font-size: 28px; }
+      .lp-resume-preview { grid-template-columns: 1fr; }
       .lp-audience-grid { grid-template-columns: 1fr; }
       .lp-step { grid-template-columns: 36px 1fr; }
     }
@@ -110,9 +122,44 @@ blind hiring teams.</h1>
     <div class="lp-hero-cta">
       <a href="/?currency=usd" class="lp-btn-primary">Try it free →</a>
       <a href="/?offer=single&amp;currency=usd#drop" class="lp-btn-secondary">Unlock one resume for $4.99</a>
+      <a href="/cv-redaction-for-staffing-agencies.html?currency=usd" class="lp-btn-secondary">For staffing agencies →</a>
       <a href="/pro.html?currency=usd" class="lp-btn-secondary">See pricing</a>
     </div>
   </div>
+
+  <section aria-labelledby="resume-example-title">
+    <h2 class="lp-section-title" id="resume-example-title">See what a client receives</h2>
+    <figure>
+      <div class="lp-resume-preview">
+        <div class="lp-resume-sheet">
+          <h3>Before redaction</h3>
+          <div class="lp-resume-identity">
+            <span class="lp-resume-line"><strong>Jordan Rivera</strong></span>
+            <span class="lp-resume-line">jordan.rivera@example.com</span>
+            <span class="lp-resume-line">(202) 555-0148</span>
+          </div>
+          <div class="lp-resume-experience">
+            <p><strong>Operations Coordinator</strong></p>
+            <p>Coordinated scheduling and inventory across three sites.</p>
+          </div>
+        </div>
+        <div class="lp-resume-sheet lp-resume-sheet--redacted">
+          <h3>After redaction</h3>
+          <div class="lp-resume-identity">
+            <span class="lp-resume-line"><span class="lp-resume-bar" role="img" aria-label="Candidate name redacted"></span></span>
+            <span class="lp-resume-line"><span class="lp-resume-bar" role="img" aria-label="Email address redacted"></span></span>
+            <span class="lp-resume-line"><span class="lp-resume-bar" role="img" aria-label="Phone number redacted"></span></span>
+          </div>
+          <div class="lp-resume-experience">
+            <p><strong>Operations Coordinator</strong></p>
+            <p>Coordinated scheduling and inventory across three sites.</p>
+          </div>
+        </div>
+      </div>
+      <figcaption class="lp-resume-caption">Fictional resume excerpt. The candidate’s name and contact details are redacted. Their role and experience stay visible.</figcaption>
+    </figure>
+    <p class="lp-resume-caption"><a href="/case-study.html">See an example review workflow →</a></p>
+  </section>
 
   <div class="lp-rule"></div>
 
@@ -123,7 +170,7 @@ blind hiring teams.</h1>
   <div class="lp-steps">
     <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-body"><h4>Upload the resume</h4><p>Drag a PDF or DOCX onto the tool. The file is read into browser memory only — it doesn't leave your device.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-body"><h4>Choose a redaction mode</h4><p>Standard PII, Bias Strip, Client Submission, or EEOC Blind Review. The EEOC mode removes school names, photos, and all location signals in addition to standard identifiers.</p></div></div>
-    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Processed in your browser</h4><p>The tool uses pdf.js, pdf-lib and mammoth.js. For PDFs, it draws black redaction bars directly over identified text while preserving fonts, layout, and formatting.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Processed in your browser</h4><p>The tool uses pdf.js, pdf-lib and mammoth.js. For PDF input, it applies the redactions to rendered page images and saves a new PDF. For DOCX, it extracts and redacts the text.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">4</div><div class="lp-step-body"><h4>Download the redacted resume</h4><p>The redacted file downloads directly to your device. The Blob URL is immediately revoked — nothing is retained or cached.</p></div></div>
   </div>
 
@@ -196,7 +243,7 @@ blind hiring teams.</h1>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">What file formats are supported?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
-      <div class="lp-faq-a">PDF and DOCX (Word) files are fully supported. For PDFs with a text layer, black redaction bars are drawn directly onto the original file preserving layout. Scanned PDFs (image-only) should be exported as DOCX first.</div>
+      <div class="lp-faq-a">NullifyCV accepts PDFs with a text layer and DOCX files. PDF exports keep the visual page layout as images, without the original text layer or clickable links. DOCX exports are plain-text files (.txt). Scanned PDFs need a text layer before they can be processed.</div>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Can I process multiple resumes at once?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
