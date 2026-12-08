@@ -22,7 +22,10 @@ function report(scope, details={}){
 }
 function reported(code,status){return Object.assign(error(code,status),{reported:true});}
 async function stripe(path, body, idempotency) {
- const headers={Authorization:'Bearer '+stripeSecret(),'Stripe-Version':'2024-06-20'};
+ // Only session creation needs the newer Adaptive Pricing parameter. Keep the
+ // existing response version for licence checks and subscription periods.
+ const checkoutCreation=path==='checkout/sessions'&&body;
+ const headers={Authorization:'Bearer '+stripeSecret(),'Stripe-Version':checkoutCreation?'2025-04-30.basil':'2024-06-20'};
  if(body) headers['Content-Type']='application/x-www-form-urlencoded';
  if(idempotency) headers['Idempotency-Key']=idempotency;
  let r;
@@ -53,7 +56,26 @@ function authentic(payload, signature){
  const expected=sign(payload).signature;
  return crypto.timingSafeEqual(Buffer.from(expected,'hex'),Buffer.from(signature,'hex'));
 }
-function plans(){return {single:process.env.STRIPE_SINGLE_PRICE_ID,annual:process.env.STRIPE_ANNUAL_PRICE_ID};}
+const offers={
+ single:{amount:499,mode:'payment',legacyAmount:299},
+ annual:{amount:9900,mode:'subscription',legacyAmount:4900}
+};
+function checkoutPrice(plan,currency){
+ const offer=offers[plan];
+ return {...offer,plan,currency,id:process.env[`STRIPE_${plan.toUpperCase()}_${currency.toUpperCase()}_PRICE_ID`]};
+}
+function acceptedPrices(){
+ return Object.keys(offers).flatMap(plan=>[
+  ...['eur','usd'].map(currency=>checkoutPrice(plan,currency)),
+  {...offers[plan],plan,currency:'eur',amount:offers[plan].legacyAmount,id:process.env[`STRIPE_${plan.toUpperCase()}_PRICE_ID`]}
+ ]);
+}
+function matchesPrice(price,offer){
+ if(!price||!offer||!offer.id||price.id!==offer.id||price.currency!==offer.currency||price.unit_amount!==offer.amount)return false;
+ return offer.plan==='single'
+  ? !price.recurring
+  : price.recurring?.interval==='year'&&price.recurring.interval_count===1;
+}
 function origin(){const u=new URL(process.env.PUBLIC_SITE_URL || 'https://www.nullifycv.com');if(u.protocol!=='https:'||u.pathname!=='/'||u.search||u.hash)throw error('invalid_site_configuration',503);return u.origin;}
 function guard(req,res){res.setHeader('Cache-Control','no-store');if(req.method!=='POST')throw error('method_not_allowed',405);if(req.headers.origin && req.headers.origin!==origin())throw error('invalid_origin',403);}
 function fail(res,e){
@@ -68,12 +90,11 @@ async function entitlement(sessionId){
  const items=session.line_items;
  if(!items||items.has_more||items.data.length!==1||items.data[0].quantity!==1)throw error('unrecognized_purchase');
  const price=items.data[0].price;
- const catalog=plans();
- const plan=Object.keys(catalog).find(k=>catalog[k] && catalog[k]===price.id);
- if(!plan)throw error('unrecognized_purchase');
+ const offer=acceptedPrices().find(entry=>entry.id&&entry.id===price?.id);
+ if(!offer)throw error('unrecognized_purchase');
+ const plan=offer.plan;
+ if(!matchesPrice(price,offer)||session.mode!==offer.mode)throw error('incorrect_price');
  const recurring=!!price.recurring;
- if(plan==='single' && (recurring||price.currency!=='eur'||price.unit_amount!==299||session.mode!=='payment'))throw error('incorrect_price');
- if(plan==='annual' && (!recurring||price.recurring.interval!=='year'||price.recurring.interval_count!==1||price.currency!=='eur'||price.unit_amount!==4900||session.mode!=='subscription'))throw error('incorrect_price');
  let expires=null, tier=plan==='single'?'seeker':'pro';
  if(recurring){
   const id=typeof session.subscription==='string'?session.subscription:session.subscription?.id;
@@ -91,4 +112,4 @@ async function entitlement(sessionId){
  if(!session.metadata?.ncv_token_hash || !session.metadata?.ncv_workflow)throw error('purchase_binding_missing');
  return {session,payload:{v:2,tier,plan,issued_at:session.created*1000,expires,session_id:session.id,workflow_id:session.metadata?.ncv_workflow||null}};
 }
-module.exports={error,stripe,hash,sign,authentic,plans,origin,guard,fail,entitlement,secret,stripeSecret,report};
+module.exports={error,stripe,hash,sign,authentic,checkoutPrice,matchesPrice,origin,guard,fail,entitlement,secret,stripeSecret,report};

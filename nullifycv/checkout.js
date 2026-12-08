@@ -2,6 +2,15 @@
 (function(){
  'use strict';
  const DB='ncv_checkout_local';const MAX_AGE=24*60*60*1000;
+ const currency=new URLSearchParams(location.search).get('currency')==='usd'?'usd':'eur';
+ const singlePrice=currency==='usd'?'$4.99':'€4.99';
+ const annualPrice=currency==='usd'?'$99':'€99';
+ function offerPath(path){
+  if(currency==='eur')return path;
+  const url=new URL(path,location.origin);
+  url.searchParams.set('currency','usd');
+  return url.pathname+url.search+url.hash;
+ }
  let busy=false,loaded=null,originalTabs=null,originalCards=null,restoring=false;
  function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('pending');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(new Error('Browser storage is unavailable.'));});}
  async function pending(action,value){const d=await db();return new Promise((resolve,reject)=>{const t=d.transaction('pending',action==='get'?'readonly':'readwrite');const s=t.objectStore('pending');const r=action==='get'?s.get('checkout'):action==='put'?s.put(value,'checkout'):s.delete('checkout');let v;r.onsuccess=()=>{v=r.result;};t.oncomplete=()=>{d.close();resolve(v);};t.onerror=()=>{d.close();reject(new Error('Could not save your work in this browser.'));};});}
@@ -37,7 +46,7 @@
   const context={plan:plan==='single'?'single_file':'annual_batch',source:location.pathname,trigger:window.ncvUpgradeIntent?.type||'direct'};
   try{
    const file=typeof currentFile!=='undefined'?currentFile:null;
-   if(plan==='single'&&!file){notice('Choose your CV in the tool first, then unlock it.');if(!document.getElementById('drop'))location.href='/?offer=single';return;}
+   if(plan==='single'&&!file){notice('Choose your CV in the tool first, then unlock it.');if(!document.getElementById('drop'))location.href=offerPath('/?offer=single');return;}
    const digest=file?await fingerprint(file):null;
    const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
    const workflow_id=crypto.randomUUID();
@@ -48,7 +57,7 @@
    window._upgradeModalCheckoutClicked=true;
    track('checkout_started',context);
    notice('Opening secure checkout…');
-   const result=await api('/api/create-checkout',{plan,token,workflow_id});
+   const result=await api('/api/create-checkout',{plan,currency,token,workflow_id});
    track('checkout_redirected',context);
    // Keep the original event name for continuity with existing reports.
    track('checkout_click',{plan:plan==='single'?'single_file':'pro_annual',source:location.pathname});
@@ -87,6 +96,14 @@
  window.ncvPending=pending;
  document.addEventListener('DOMContentLoaded',async()=>{
   const returnParams=new URLSearchParams(location.search);
+  if(currency==='usd'){
+   document.querySelectorAll('[data-price]').forEach(node=>{
+    node.textContent=node.dataset.price==='single'?singlePrice:annualPrice;
+   });
+   document.querySelectorAll('a[href="/"], a[href="/pro.html"], a[href="/?offer=single"]').forEach(link=>{
+    link.setAttribute('href',offerPath(link.getAttribute('href')));
+   });
+  }
   const reviewPremium=returnParams.get('reprocess')==='1';
   const tabs=document.getElementById('mode-tabs'),cards=document.getElementById('tgrid');
   if(tabs){originalTabs=tabs.innerHTML;originalCards=cards.innerHTML;}
@@ -106,7 +123,7 @@
      const card=document.querySelector(`#tgrid [data-key="${item.intent.value}"]:not(.tcard-locked)`);if(card){card.classList.add('on');card.setAttribute('aria-checked','true');card.querySelector('.tbox').textContent='✓';}
     }
     await pending('delete');
-    if(reviewPremium&&activeLicence){preparePremiumReprocess();history.replaceState({},'',location.pathname);}
+    if(reviewPremium&&activeLicence){preparePremiumReprocess();history.replaceState({},'',offerPath(location.pathname));}
     else notice('Your CV and settings have been restored in this browser.');
    }else {await window.ncvValidate();if(item)await pending('delete');}
   }catch{notice('Could not restore the previous CV. Select it again to continue.');}
@@ -131,10 +148,10 @@
         offer.scrollIntoView({behavior:'smooth',block:'center'});
         offer.focus({preventScroll:true});
       }else{
-        location.assign('/pro.html');
+        location.assign(offerPath('/pro.html'));
       }
     }
   }
-  if(new URLSearchParams(location.search).get('offer')==='single')notice('Choose your CV, then select an advanced redaction option to unlock it for €2.99.');
+  if(returnParams.get('offer')==='single')notice('Choose your CV, then select an advanced redaction option to unlock it for '+singlePrice+'.');
  });
 })();

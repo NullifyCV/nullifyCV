@@ -225,11 +225,17 @@ Set these production environment variables before enabling the new checkout butt
 |---|---|
 | `LICENCE_SIGNING_SECRET` | Random secret of at least 32 characters used to sign access records |
 | `STRIPE_SECRET_KEY` | Stripe secret key used only by server functions |
-| `STRIPE_SINGLE_PRICE_ID` | Active one-time EUR price: €2.99, tax behaviour set to inclusive |
-| `STRIPE_ANNUAL_PRICE_ID` | Active recurring EUR price: €49.00 every year, tax behaviour set to inclusive |
+| `STRIPE_SINGLE_EUR_PRICE_ID` | New one-time EUR price: €4.99, inclusive |
+| `STRIPE_ANNUAL_EUR_PRICE_ID` | New yearly EUR price: €99, inclusive |
+| `STRIPE_SINGLE_USD_PRICE_ID` | New one-time USD price: $4.99, inclusive |
+| `STRIPE_ANNUAL_USD_PRICE_ID` | New yearly USD price: $99, inclusive |
+| `STRIPE_SINGLE_PRICE_ID` | Keep the original €2.99 price ID for verifying existing purchases |
+| `STRIPE_ANNUAL_PRICE_ID` | Keep the original €49/year price ID for verifying existing subscriptions |
 | `PUBLIC_SITE_URL` | `https://www.nullifycv.com` |
 
 Checkout fails closed if a configured new price is inactive, has the wrong amount, currency, tax behaviour or billing interval. Existing signed v1 licences continue to validate through their original expiry, but old unbound Checkout Session IDs cannot issue new access. Configure the Stripe customer portal for annual subscribers and set the public Terms URL before launch. Never commit real keys or secrets.
+
+Create separate Stripe prices on the existing products. Do not migrate existing subscriptions or replace their stored prices. Configure all four new IDs and retain both legacy IDs before deploying the matching site and API together. Leave customer portal subscription plan switching disabled if it would replace an existing subscriber's price. The US landing page links into the same flow with `currency=usd`. Other entry points default to EUR.
 
 **Cloudflare Pages:** connect repo, no build command, output directory `nullifycv`.
 
@@ -246,7 +252,7 @@ Checkout fails closed if a configured new price is inactive, has the wrong amoun
 - pdf-lib black-bar redaction preserving original layout
 - **Embedded photo detection and redaction in PDFs** (May 2026)
 - Dutch CV support — 06 numbers, postcodes, cities, BSN
-- Three offers (free basic redaction → €2.99 Single CV → €49/year annual batch access)
+- Three offers (free basic redaction → €4.99/$4.99 Single CV → €99/$99 annual batch access)
 - Direct Stripe Checkout with signed browser-stored licences
 - 10 international SEO landing pages
 - Globe language switcher across all pages

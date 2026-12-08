@@ -15,6 +15,10 @@ function configure(){
  process.env.STRIPE_SECRET_KEY='sk_test_not_a_real_key';
  process.env.STRIPE_SINGLE_PRICE_ID='price_single';
  process.env.STRIPE_ANNUAL_PRICE_ID='price_annual';
+ process.env.STRIPE_SINGLE_EUR_PRICE_ID='price_single_eur';
+ process.env.STRIPE_ANNUAL_EUR_PRICE_ID='price_annual_eur';
+ process.env.STRIPE_SINGLE_USD_PRICE_ID='price_single_usd';
+ process.env.STRIPE_ANNUAL_USD_PRICE_ID='price_annual_usd';
  process.env.PUBLIC_SITE_URL='https://www.nullifycv.com';
  delete process.env.STRIPE_LEGACY_PRICE_MAP;
 }
@@ -30,13 +34,51 @@ function annualSubscription(){return {status:'active',current_period_end:Math.fl
 test.beforeEach(configure);
 test.afterEach(()=>{global.fetch=savedFetch;for(const key of Object.keys(process.env))if(!(key in savedEnv))delete process.env[key];Object.assign(process.env,savedEnv);});
 
-test('single checkout uses the configured €2.99 inclusive-tax price and browser binding',async()=>{
+test('single checkout uses the configured €4.99 inclusive-tax price and browser binding',async()=>{
  const calls=[];
- global.fetch=async(url,options={})=>{calls.push({url,options});if(url.includes('/prices/'))return response({id:'price_single',active:true,currency:'eur',unit_amount:299,tax_behavior:'inclusive',recurring:null});return response({url:'https://checkout.stripe.com/c/pay/cs_test_checkout'});};
+ global.fetch=async(url,options={})=>{calls.push({url,options});if(url.includes('/prices/'))return response({id:'price_single_eur',active:true,currency:'eur',unit_amount:499,tax_behavior:'inclusive',recurring:null});return response({url:'https://checkout.stripe.com/c/pay/cs_test_checkout'});};
  const res=mockRes();await createCheckout(request({plan:'single',token:'a'.repeat(64),workflow_id:'123e4567-e89b-42d3-a456-426614174000'}),res);
  assert.equal(res.code,200);assert.equal(res.body.url,'https://checkout.stripe.com/c/pay/cs_test_checkout');assert.equal(calls.length,2);
  const body=calls[1].options.body;
- assert.equal(body.get('mode'),'payment');assert.equal(body.get('line_items[0][price]'),'price_single');assert.equal(body.get('customer_creation'),'always');assert.equal(body.get('automatic_tax[enabled]'),'true');assert.equal(body.get('metadata[ncv_token_hash]'),payments.hash('a'.repeat(64)));assert.equal(body.get('metadata[ncv_workflow]'),'123e4567-e89b-42d3-a456-426614174000');
+ assert.equal(body.get('mode'),'payment');assert.equal(body.get('line_items[0][price]'),'price_single_eur');assert.equal(body.get('customer_creation'),'always');assert.equal(body.get('automatic_tax[enabled]'),'true');assert.equal(body.get('metadata[ncv_token_hash]'),payments.hash('a'.repeat(64)));assert.equal(body.get('metadata[ncv_workflow]'),'123e4567-e89b-42d3-a456-426614174000');
+});
+
+test('US checkout charges the configured $99 annual price and keeps USD on return',async()=>{
+ const price={id:'price_annual_usd',active:true,currency:'usd',unit_amount:9900,tax_behavior:'inclusive',recurring:{interval:'year',interval_count:1}};
+ let body;
+ global.fetch=async(url,options={})=>{
+  if(url.endsWith('/prices/price_annual_usd'))return response(price);
+  body=options.body;
+  return response({url:'https://checkout.stripe.com/c/pay/cs_test_checkout'});
+ };
+ const res=mockRes();await createCheckout(request({plan:'annual',currency:'usd',token:'a'.repeat(64),workflow_id:'123e4567-e89b-42d3-a456-426614174000'}),res);
+ assert.equal(res.code,200);
+ assert.equal(body.get('currency'),'usd');
+ assert.equal(body.get('line_items[0][price]'),price.id);
+ assert.equal(body.get('mode'),'subscription');
+ assert.equal(body.get('adaptive_pricing[enabled]'),'false');
+ assert.match(body.get('success_url'),/&currency=usd$/);
+ assert.match(body.get('cancel_url'),/&currency=usd$/);
+});
+
+test('new USD purchases and legacy EUR purchases both retain their entitlement',async()=>{
+ const ongoing=annualSession();
+ const price=ongoing.line_items.data[0].price;
+ price.id='price_annual_usd';price.currency='usd';price.unit_amount=9900;
+ const subscription=annualSubscription();
+ subscription.items.data[0].price.id=price.id;
+ global.fetch=async url=>url.includes('/subscriptions/')?response(subscription):response(ongoing);
+ assert.equal((await payments.entitlement(ongoing.id)).payload.plan,'annual');
+ global.fetch=async()=>response(singleSession());
+ assert.equal((await payments.entitlement('cs_test_single123')).payload.plan,'single');
+});
+
+test('new checkout never falls back to a legacy price when the new price is missing',async()=>{
+ delete process.env.STRIPE_SINGLE_EUR_PRICE_ID;
+ global.fetch=async()=>assert.fail('Checkout must not use a legacy price');
+ const res=mockRes();await createCheckout(request({plan:'single',token:'a'.repeat(64),workflow_id:'123e4567-e89b-42d3-a456-426614174000'}),res);
+ assert.equal(res.code,503);
+ assert.equal(res.body.error,'checkout_not_configured');
 });
 
 test('licence plan comes from the purchased Stripe price, never a caller plan',async()=>{
@@ -71,7 +113,7 @@ test('refunded one-time payments no longer validate',async()=>{
 });
 
 test('checkout refuses a mispriced Stripe price',async()=>{
- global.fetch=async()=>response({id:'price_single',active:true,currency:'eur',unit_amount:499,tax_behavior:'inclusive',recurring:null});
+ global.fetch=async()=>response({id:'price_single_eur',active:true,currency:'eur',unit_amount:299,tax_behavior:'inclusive',recurring:null});
  const res=mockRes();await createCheckout(request({plan:'single',token:'a'.repeat(64),workflow_id:'123e4567-e89b-42d3-a456-426614174000'}),res);
  assert.equal(res.code,503);assert.equal(res.body.error,'price_configuration_mismatch');
 });

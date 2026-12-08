@@ -48,8 +48,8 @@
         "isAccessibleForFree": true,
         "offers": [
           {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"},
-          {"@type": "Offer", "name": "Single CV", "price": "2.99", "priceCurrency": "EUR"},
-          {"@type": "Offer", "name": "Annual batch access", "price": "49", "priceCurrency": "EUR"}
+          {"@type": "Offer", "name": "Single CV", "price": "4.99", "priceCurrency": "EUR"},
+          {"@type": "Offer", "name": "Annual batch access", "price": "99", "priceCurrency": "EUR"}
         ]
       }
     ]
@@ -200,9 +200,9 @@
     <div id="upgrade-overlay" onclick="closeUpgrade()" style="display:none;position:fixed;inset:0;background:#0008;z-index:1000"></div>
     <div id="upgrade-modal" role="dialog" aria-modal="true" aria-labelledby="upgrade-title" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1001;background:var(--paper);padding:24px;border-radius:14px;width:min(440px,90vw);max-height:85vh;overflow:auto">
       <h3 id="upgrade-title">Unlock your CV</h3><p id="upgrade-desc"></p>
-      <button type="button" class="ncv-buy" onclick="ncvStartCheckout('single')">Unlock this CV — €2.99</button>
+      <button type="button" class="ncv-buy" onclick="ncvStartCheckout('single')">Unlock this CV — <span data-price="single">€4.99</span></button>
       <p>All redaction options for one source CV. Correct selections and download again. No subscription.</p>
-      <button type="button" class="ncv-buy ncv-secondary" onclick="ncvStartCheckout('annual')">Unlimited batch access — €49/year</button>
+      <button type="button" class="ncv-buy ncv-secondary" onclick="ncvStartCheckout('annual')">Unlimited batch access — <span data-price="annual">€99</span>/year</button>
       <p>All redaction options, up to 200 files per batch and ZIP/audit exports. Renews annually until cancelled. Prices include applicable tax.</p>
       <p class="ncv-small">Stripe handles payment. We use payment/licence records, analytics and error reporting. Your CV stays on this device. To resume after checkout, a temporary browser copy is kept until return; abandoned copies are removed on your next visit after 24 hours. <a href="/privacy.html">Privacy details</a>.</p>
       <p><a href="mailto:support@nullifycv.com?subject=Restore%20access">Already paid? Get help restoring access</a></p>
@@ -371,7 +371,7 @@
       <div class="pro-badge">Pro</div>
       <strong>Need batch processing?</strong>
       <p>Process 200 files at once, choose redaction settings, and download a ZIP with a workflow audit log.</p>
-      <button type="button" onclick="ncvStartCheckout('annual')" class="pro-cta">Batch access — €49/year →</button>
+      <button type="button" onclick="ncvStartCheckout('annual')" class="pro-cta">Batch access — <span data-price="annual">€99</span>/year →</button>
     </div>
 
   </aside>

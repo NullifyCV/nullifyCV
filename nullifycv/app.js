@@ -1381,11 +1381,11 @@ document.addEventListener('DOMContentLoaded',()=>{
 const UPGRADE_COPY = {
   mode: {
     title: 'Unlock advanced redaction modes',
-    desc:  'Bias Strip targets school names, graduation years and pronouns. Client Sub. targets candidate contact details before forwarding to clients. EEOC mode applies the broader blind-review profile. Unlock with the €2.99 Single CV purchase — all redaction options for your selected source CV.'
+    desc:  'Bias Strip targets school names, graduation years and pronouns. Client Sub. targets candidate contact details before forwarding to clients. EEOC mode applies the broader blind-review profile. Unlock with the Single CV purchase — all redaction options for your selected source CV.'
   },
   target: {
     title: 'Unlock additional redaction targets',
-    desc:  'School names, gender pronouns, LinkedIn URLs and file metadata are paid targets. They remove prestige bias, gender signals and hidden author data from your CV. Unlock with the €2.99 Single CV purchase — one-time, no subscription.'
+    desc:  'School names, gender pronouns, LinkedIn URLs and file metadata are paid targets. They remove prestige bias, gender signals and hidden author data from your CV. Unlock with the Single CV purchase — one-time, no subscription.'
   }
 };
 

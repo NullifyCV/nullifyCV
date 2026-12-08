@@ -1,7 +1,7 @@
 'use strict';
 function estimateROI(volume, manual, batch, rate) {
   const manualCost = volume * 12 * manual / 60 * rate;
-  const batchCost = volume * 12 * batch / 60 * rate + 49;
+  const batchCost = volume * 12 * batch / 60 * rate + 99;
   return {hours: volume * 12 * (manual - batch) / 60, manualCost, batchCost, net: manualCost - batchCost};
 }
 if (typeof module !== 'undefined') module.exports = {estimateROI};

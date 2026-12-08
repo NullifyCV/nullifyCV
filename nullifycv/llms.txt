@@ -4,8 +4,8 @@ NullifyCV helps recruiters and candidates redact selected identifiers from PDF/D
 
 ## Pricing
 - Free: basic single-file redaction.
-- Single CV: €2.99 once, all redaction options for one source file, with selection corrections and repeat downloads.
-- Batch: €49/year including applicable tax, renews annually until cancelled; unlimited processing with up to 200 files per batch, ZIP and workflow audit exports.
+- Single CV: €4.99 once, all redaction options for one source file, with selection corrections and repeat downloads.
+- Batch: €99/year including applicable tax, renews annually until cancelled; unlimited processing with up to 200 files per batch, ZIP and workflow audit exports.
 - Existing purchases keep their purchased terms.
 
 ## Data handling
