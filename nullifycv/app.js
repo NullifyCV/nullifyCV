@@ -1612,12 +1612,12 @@ function batchShowError(msg) {
 }
 
 function batchResetDownloads() {
-  for (const id of ['batch-dl-btn', 'batch-audit-btn']) {
-    const button = document.getElementById(id);
-    button.style.display = 'none';
-    button.onclick = null;
-  }
-  document.getElementById('batch-progress-wrap').style.display = 'none';
+  $('batch-results').hidden = true;
+  $('batch-dl-btn').hidden = true;
+  $('batch-dl-btn').onclick = null;
+  $('batch-audit-btn').onclick = null;
+  $('batch-zip-status').textContent = '';
+  $('batch-progress-wrap').style.display = 'none';
 }
 
 function batchDownload(blob, filename) {
@@ -1683,28 +1683,28 @@ async function batchProcessFile(file, activeKeys) {
 /* ── Run the batch ── */
 async function batchRun() {
   if (batchRunning || !batchQueue.length) return;
-  if (window.ncvValidate) await window.ncvValidate();
-  if (!activeLicence || !['pro','team'].includes(activeLicence.tier)) {
-    batchResetDownloads();
-    batchShowError('Annual batch access is required.');
-    return;
-  }
-  if (batchRunning || !batchQueue.length) return;
   batchRunning = true;
 
-  const runBtn = document.getElementById('batch-run-btn');
-  const dlBtn = document.getElementById('batch-dl-btn');
-  const auditBtn = document.getElementById('batch-audit-btn');
-  const progWrap = document.getElementById('batch-progress-wrap');
-  const progBar = document.getElementById('batch-progress-bar');
-  const progTxt = document.getElementById('batch-progress-txt');
+  const runBtn = $('batch-run-btn');
+  const resultsPanel = $('batch-results');
+  const progWrap = $('batch-progress-wrap');
+  const progBar = $('batch-progress-bar');
+  const progTxt = $('batch-progress-txt');
   runBtn.disabled = true;
-  runBtn.textContent = 'Processing...';
   batchResetDownloads();
   batchShowError('');
-  progWrap.style.display = 'block';
-  progBar.style.width = '0%';
+  let started = false;
+
   try {
+    if (window.ncvValidate) await window.ncvValidate();
+    if (!activeLicence || !['pro','team'].includes(activeLicence.tier)) {
+      batchShowError('Annual batch access is required.');
+      return;
+    }
+    started = true;
+    runBtn.textContent = 'Processing…';
+    progWrap.style.display = 'block';
+    progBar.style.width = '0%';
     try { if (typeof window.va === 'function') window.va('event', {name:'batch_started'}); } catch {}
     const activeKeys = getActiveKeys();
     const mode = currentMode;
@@ -1772,23 +1772,37 @@ async function batchRun() {
       disclaimer: 'Internal use only. Contains original filenames. Review exports before sharing.'
     };
     const auditBlob = new Blob([JSON.stringify(auditLog, null, 2)], { type: 'application/json' });
-    auditBtn.onclick = () => batchDownload(auditBlob, 'NullifyCV_INTERNAL_batch_audit.json');
-    auditBtn.style.display = 'inline-block';
+    $('batch-audit-btn').onclick = () => batchDownload(auditBlob, 'NullifyCV_INTERNAL_batch_audit.json');
+    $('batch-redacted-count').textContent = String(results.length);
+    $('batch-review-count').textContent = String(review);
+    $('batch-failed-count').textContent = String(errors);
+    const zipStatus = $('batch-zip-status');
+    zipStatus.textContent = results.length ? 'Preparing ZIP…' : 'No documents available for export.';
+    resultsPanel.hidden = false;
 
     if (results.length) {
-      if (typeof JSZip === 'undefined') throw new Error('ZIP library unavailable');
-      const zip = new JSZip();
-      for (const result of results) zip.file(result.name, result.bytes);
-      const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-      dlBtn.onclick = () => batchDownload(blob, 'NullifyCV_Batch_' + now.toISOString().slice(0, 10) + '.zip');
-      dlBtn.style.display = 'inline-block';
+      try {
+        if (typeof JSZip === 'undefined') throw new Error('ZIP library unavailable');
+        const zip = new JSZip();
+        for (const result of results) zip.file(result.name, result.bytes);
+        const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+        const dlBtn = $('batch-dl-btn');
+        dlBtn.onclick = () => batchDownload(blob, 'NullifyCV_Batch_' + now.toISOString().slice(0, 10) + '.zip');
+        dlBtn.hidden = false;
+        zipStatus.textContent = '';
+      } catch {
+        zipStatus.textContent = 'Could not create the ZIP. You can still download the internal audit.';
+      }
     }
   } catch {
     batchShowError('Could not finish the batch export. Please try again.');
   } finally {
-    runBtn.textContent = 'Run batch again';
-    runBtn.disabled = false;
+    if (started) runBtn.textContent = 'Run batch again';
+    runBtn.disabled = !batchQueue.length;
     batchRunning = false;
+    if (!resultsPanel.hidden && (document.activeElement === document.body || document.activeElement === runBtn)) {
+      $('batch-results-title').focus();
+    }
   }
 }
 
