@@ -1944,7 +1944,12 @@ async function batchRun() {
         for (const result of results) zip.file(result.name, result.bytes);
         const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
         const dlBtn = $('batch-dl-btn');
-        dlBtn.onclick = () => batchDownload(blob, 'NullifyCV_Batch_' + now.toISOString().slice(0, 10) + '.zip');
+        dlBtn.onclick = () => {
+          batchDownload(blob, 'NullifyCV_Batch_' + now.toISOString().slice(0, 10) + '.zip');
+          try {
+            if (typeof window.va === 'function') window.va('event', { name: 'batch_customer_zip_download_clicked' });
+          } catch { /* Analytics must not interfere with the export. */ }
+        };
         dlBtn.hidden = false;
         zipStatus.textContent = '';
       } catch {

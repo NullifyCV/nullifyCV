@@ -359,3 +359,20 @@ test('explicit personnel and account labels do not create phone targets', () => 
     assert.equal(spans.length,0);
   }
 });
+
+test('only the customer ZIP click emits the payload-free export event', async () => {
+  const { ctx, node, downloads } = fixture();
+  const events = [];
+  ctx.window.va = (action, data) => events.push([action, JSON.parse(JSON.stringify(data))]);
+  ctx.files = [pdf('positioned'), pdf('unmapped')];
+  await vm.runInContext('batchQueue = files; batchRun()', ctx);
+  assert.deepEqual(events, [['event', { name: 'batch_started' }]]);
+  node('batch-audit-btn').onclick();
+  assert.equal(events.length, 1);
+  node('batch-dl-btn').onclick();
+  assert.deepEqual(events[1], ['event', { name: 'batch_customer_zip_download_clicked' }]);
+  assert.match(downloads[1].name, /^NullifyCV_Batch_.*\.zip$/);
+  ctx.window.va = () => { throw Error('Analytics unavailable'); };
+  assert.doesNotThrow(() => node('batch-dl-btn').onclick());
+  assert.equal(downloads.length, 3);
+});
