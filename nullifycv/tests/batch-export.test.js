@@ -52,6 +52,7 @@ function fixture() {
     return nodes.get(id);
   }
   const ctx = vm.createContext({
+    libphonenumber: {findPhoneNumbersInText:(text,options)=>require('../vendor/libphonenumber-js/libphonenumber-max.js').findPhoneNumbersInText(text,{...options})},
     document, $: node,
     window: {},
     activeLicence: { tier: 'pro' },
@@ -252,4 +253,109 @@ test('single-file scanner without batch callback retains the existing output', (
   assert.equal(pii.length, 1);
   assert.equal(pii[0].value, email);
   assert.equal(ctx.applyTextRedactions(text, pii), '[EMAIL NULLIFIED]\n[EMAIL NULLIFIED]');
+});
+
+
+test('wrapped email masks both adjacent PDF fragments and blocks distant fragments', () => {
+  const { ctx } = fixture();
+  for (const lines of [['fixture@', 'example.test'], ['fixture', '@example.test']]) {
+    for (const y of [723, 640]) {
+      const { text, items } = pdfSource([[lines[0], 740], [lines[1], y]]);
+      const targets = [];
+      const pii = ctx.scanForPII(text, { contact: 1 }, items, t => targets.push(t));
+      assert.equal(pii.length, 1);
+      assert.equal(targets.length, 1);
+      const masks = ctx.findPIIPositions(items, pii);
+      assert.equal(ctx.countUncoveredPDFTargets(text, items, targets, masks), y === 723 ? 0 : 1);
+    }
+  }
+});
+
+test('wrapped email retains literal source for single and batch text replacement', () => {
+  const { ctx } = fixture();
+  for (const text of ['fixture@\nexample.test', 'fixture\r\n@example.test', 'fixture@\n  example.test']) {
+    const targets = [];
+    const pii = ctx.scanForPII(text, { contact: 1 }, null, t => targets.push(t));
+    assert.equal(pii.length, 1);
+    assert.equal(ctx.applyTextRedactions(text, pii), '[EMAIL NULLIFIED]');
+    const result = ctx.verifyBatchTextRedactions(text, pii, targets);
+    assert.equal(result.unresolvedTargetCount, 0);
+    assert.equal(result.redacted, '[EMAIL NULLIFIED]');
+  }
+});
+
+
+test('all-zero serial filter preserves explicitly international and contact-labelled phones', () => {
+  const { ctx } = fixture();
+  const phones = text => Array.from(ctx.scanForPII(text, { contact: 1 }).filter(p => p.type === 'PHONE'), p => p.value);
+  assert.deepEqual(phones('Serial: 0000000000'), []);
+  assert.deepEqual(phones('Serial: 0031 6 0000 0000'), ['0031 6 0000 0000']);
+  assert.deepEqual(phones('Phone: 0000000000'), ['0000000000']);
+  assert.deepEqual(phones('Serial: 0000000000\nPhone: +44 7700 900000'), ['+44 7700 900000']);
+});
+
+test('hybrid library detects unlabelled international phone and preserves literal spans', () => {
+  const { ctx } = fixture();
+  const text = '+353 85 000 0000';
+  const targets = [];
+  const hits = ctx.scanForPII(text, { contact: 1 }, null, t => targets.push(t));
+  assert.equal(hits[0].value, text);
+  assert.equal(targets[0].start, 0);
+  assert.equal(targets[0].end, text.length);
+});
+
+test('missing phone library fails processing rather than silently dropping contacts', async () => {
+  const { ctx } = fixture();
+  ctx.libphonenumber = undefined;
+  assert.throws(() => ctx.scanForPII('fixture@example.test', {contact:1}), /library unavailable/);
+  await assert.rejects(ctx.batchProcessFile(pdf('positioned'), {contact:1}), /library unavailable/);
+});
+
+
+test('labelled split emails preserve literal spans and fail closed for distant PDF fragments', () => {
+  const { ctx } = fixture();
+  for (const lines of [['a@sub.', 'example.test'], ['a@exam', 'ple.test'], ['first.', 'last@example.test']]) {
+    const raw = 'Contact: ' + lines.join('\n');
+    const targets = [];
+    const pii = ctx.scanForPII(raw, {contact:1}, null, t => targets.push(t));
+    assert.equal(pii.length, 1);
+    assert.equal(pii[0].value, lines.join('\n'));
+    assert.equal(ctx.verifyBatchTextRedactions(raw, pii, targets).redacted, 'Contact: [EMAIL NULLIFIED]');
+    for (const y of [723, 640]) {
+      const {text,items} = pdfSource([['Contact: '+lines[0],740],[lines[1],y]]);
+      const spans=[];
+      const hits=ctx.scanForPII(text,{contact:1},items,t=>spans.push(t));
+      assert.equal(ctx.countUncoveredPDFTargets(text,items,spans,ctx.findPIIPositions(items,hits)),y===723?0:1);
+    }
+  }
+  const hits=ctx.scanForPII('Experience: first.\nlast@example.test',{contact:1});
+  assert.equal(hits[0].value,'last@example.test');
+});
+
+
+test('unlabelled split emails preserve spans and distant fragments remain unresolved', () => {
+  const { ctx } = fixture();
+  for (const lines of [['candidate@sam', 'ple.example'], ['first.', 'second@sample.example']]) {
+    for (const y of [723, 640]) {
+      const {text,items} = pdfSource([[lines[0],740],[lines[1],y]]);
+      const spans=[];
+      const hits=ctx.scanForPII(text,{contact:1},items,t=>spans.push(t));
+      assert.equal(hits[0].value,lines.join('\n'));
+      assert.equal(ctx.countUncoveredPDFTargets(text,items,spans,ctx.findPIIPositions(items,hits)),y===723?0:1);
+    }
+  }
+  assert.equal(ctx.scanForPII('Experience: first.\nsecond@sample.example',{contact:1})[0].value,'second@sample.example');
+  assert.equal(ctx.scanForPII('Skills and experience\nsecond@sample.example',{contact:1})[0].value,'second@sample.example');
+});
+
+test('explicit personnel and account labels do not create phone targets', () => {
+  const { ctx } = fixture();
+  for (const label of ['Personnel number','Account number']) {
+    const hits=ctx.scanForPII(label+': 0612345678\nPhone: 0612345678',{contact:1});
+    assert.equal(hits.length,1);
+    assert.equal(hits[0].value,'0612345678');
+    const spans=[];
+    ctx.scanForPII(label+': 0612345678',{contact:1},null,t=>spans.push(t));
+    assert.equal(spans.length,0);
+  }
 });

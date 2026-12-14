@@ -23,13 +23,12 @@ const MODES={
 
 const PII_PATTERNS=[
   {key:'contact',type:'EMAIL',label:'Email address',conf:'high',
-   re:/\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g},
+   re:/(?<=(?:^|\n)[ \t]*(?:(?:[Cc]ontact|[Ee]-?mail)[ \t]*:[ \t]*)?)(?:[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+(?:\.[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+)*@[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?)*\.?[ \t]*\r?\n[ \t]*[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?)*\.[\p{L}\p{M}]{2,}(?![\p{L}\p{M}\p{N}_@-]|\.[\p{L}\p{M}\p{N}-])|[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+(?:\.[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+)*\.[ \t]*\r?\n[ \t]*[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+(?:\.[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+)*@[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?)*\.[\p{L}\p{M}]{2,}(?![\p{L}\p{M}\p{N}_@-]|\.[\p{L}\p{M}\p{N}-]))|(?<![\p{L}\p{M}\p{N}.!#$%&'*+/=?^_`{|}~@-])[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+(?:\.[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+)*(?:[ \t]*\r?\n[ \t]*)?@(?:[ \t]*\r?\n[ \t]*)?[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?)*\.[\p{L}\p{M}]{2,}(?![\p{L}\p{M}\p{N}_@-]|\.[\p{L}\p{M}\p{N}-])/gu},
+  // Explicit international prefixes and bounded national digit counts.
   {key:'contact',type:'PHONE',label:'Phone number',conf:'high',
-   re:/(?:\+?31|0)[\s\-]?6[\s\-]?\d{2}[\s\-]?\d{2}[\s\-]?\d{2}[\s\-]?\d{2}/g},
+   re:/(?<![\w+\d])(?:\+|00)(?:(?:31|33|34|41|32)[\s.-]*(?:\(0\)[\s.-]*)?(?:\d[\s.-]*){8}\d|44[\s.-]*(?:\(0\)[\s.-]*)?(?:\d[\s.-]*){9}\d|49[\s.-]*(?:\(0\)[\s.-]*)?(?:\d[\s.-]*){9,10}\d|1[\s.-]*(?:\(\d{3}\)|\d{3})[\s.-]*\d{3}[\s.-]*\d{4})(?![\w]|[\s.-]+\d)/g},
   {key:'contact',type:'PHONE',label:'Phone number',conf:'high',
-   re:/(\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g},
-  {key:'contact',type:'PHONE',label:'Phone number',conf:'high',
-   re:/\b0\d[\s\-]?\d{2}[\s\-]?\d{2}[\s\-]?\d{2}[\s\-]?\d{2}\b/g},
+   re:/(?<![\w+\d])(?:0(?:\d[\s.-]*){8}\d|(?:\(\d{3}\)|\d{3})[\s.-]*\d{3}[\s.-]*\d{4})(?![\w]|[\s.-]+\d)/g},
   {key:'location',type:'POSTCODE',label:'Postcode',conf:'high',
    re:/\b[1-9]\d{3}\s?[A-Z]{2}\b/g},
   {key:'location',type:'ZIP',label:'Zip code',conf:'high',
@@ -722,7 +721,7 @@ function findPIIPositions(items, piiValues){
     // Common case: "Kevin\nNlandu" or "Bijlmerdreef 173C 1102\nBP Amsterdam".
     // We only try 2-line spans (3+ lines is rare for PII).
     let multiLineMatches = 0;
-    if(valTrim.includes(' ')){
+    if(/\s/.test(valTrim)){
       const linesByPage={};
       for(const key of Object.keys(allByPageY)){
         const [page,y]=key.split('_');
@@ -1071,8 +1070,51 @@ function findNameByPosition(items) {
   return results;
 }
 
+function hybridPhoneMatches(text) {
+  const lib = globalThis.libphonenumber;
+  if (!lib || typeof lib.findPhoneNumbersInText !== 'function') throw new Error('Contact detection library unavailable');
+  const candidates = [];
+  const add = (start, end) => {
+    const prefix = text.slice(text.lastIndexOf('\n', start - 1) + 1, start);
+    const raw = text.slice(start, end);
+    const identifier = /^\s*(?:KvK|Project ID|Invoice|ISBN|Budget|Serial(?: number)?|Version|Certificate|Employee ID|Personnel number|Account number|VAT|Reference|Order|SKU)\s*:\s*$/i.test(prefix);
+    // Preserve explicit international numbers in ambiguous serial fields, except all-zero placeholders.
+    if (identifier && (!/^\s*Serial\s*:/i.test(prefix) || !/^(?:\+|00)/.test(raw) || /^0+$/.test(raw.replace(/\D/g,'')))) return;
+    if (/[\p{L}\p{N}@]/u.test(text[start-1] || '') || /[\p{L}\p{N}@]/u.test(text[end] || '')) return;
+    const ext = text.slice(end).match(/^[ \t]+(?:ext\.?|extension|x|toestel|Durchwahl)[ \t]*\d{1,8}\b/i);
+    if (ext) end += ext[0].length;
+    candidates.push({start,end});
+  };
+  for (const pattern of PII_PATTERNS.filter(p => p.type === 'PHONE')) {
+    for (const m of text.matchAll(pattern.re)) add(m.index,m.index+m[0].length);
+  }
+  for (const m of lib.findPhoneNumbersInText(text,{leniency:'POSSIBLE'})) add(m.startsAt,m.endsAt);
+  // National numbers without a country are ambiguous: only expand detection in explicit contact fields.
+  for (const m of text.matchAll(/(?:^|\n)[ \t]*(?:phone|tel\.?|telephone|mobile|contact|telefoon|mobiel|telefon|téléphone|tél\.?|teléfono)[ \t]*:[ \t]*((?:\+|00)?\d[\d ().-]{5,30}\d)/giu)) {
+    const raw=m[1], digits=raw.replace(/\D/g,'');
+    if (digits.length>=7 && digits.length<=15) add(m.index+m[0].length-raw.length,m.index+m[0].length);
+  }
+  // Prefer complete spans over contained matches, without collapsing repeated occurrences.
+  candidates.sort((a,b)=>a.start-b.start || b.end-a.end);
+  const result=[];
+  for (const c of candidates) {
+    const prev=result[result.length-1];
+    if (prev && c.start<prev.end) { prev.end=Math.max(prev.end,c.end); }
+    else result.push({...c});
+  }
+  return result;
+}
+
 function scanForPII(text,activeKeys,items,onBatchTarget){
   const found=[],seen=new Set();
+  if (activeKeys.contact) {
+    for (const span of hybridPhoneMatches(text)) {
+      const value=text.slice(span.start,span.end);
+      if (onBatchTarget) onBatchTarget(span);
+      const key='PHONE:'+value.toLowerCase();
+      if (!seen.has(key)) { seen.add(key); found.push({type:'PHONE',label:'Phone number',value,conf:'high'}); }
+    }
+  }
 
   // Positional name detection — runs first because it's the most reliable for
   // template-based CVs. Adds names found visually at the top of page 1.
@@ -1095,7 +1137,7 @@ function scanForPII(text,activeKeys,items,onBatchTarget){
   }
 
   for(const pattern of PII_PATTERNS){
-    if(!activeKeys[pattern.key])continue;
+    if(!activeKeys[pattern.key] || pattern.type==='PHONE')continue;
     const re=new RegExp(pattern.re.source,pattern.re.flags);
     // Defensive: a pattern without /g flag will infinite-loop in re.exec.
     // We force /g on every pattern to be safe regardless of how it was declared.
@@ -1116,7 +1158,7 @@ function scanForPII(text,activeKeys,items,onBatchTarget){
       // For multi-line matches, replace the newline with a space so the position
       // finder treats it as a phrase (it scans line-by-line and across-2-lines).
       let val=match[0].trim();
-      if(val.includes('\n'))val=val.replace(/\n+/g,' ');
+      if(pattern.type!=='EMAIL' && val.includes('\n'))val=val.replace(/\n+/g,' ');
       if(val.length<2)continue;
       // Skip common CV header phrases that structurally look like names
       if(pattern.type==='NAME' && NAME_BLOCKLIST.has(val.toLowerCase()))continue;
