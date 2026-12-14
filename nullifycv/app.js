@@ -220,7 +220,7 @@ function reprocessCurrentCV(){
 }
 
 /* ── PDF: extract text WITH positions using pdf.js ───────────────────────── */
-async function extractPDFData(file){
+async function extractPDFData(file, trackBatchSource = false){
   if(typeof pdfjsLib==='undefined')
     throw new Error('pdf.js not loaded — please reload the page.');
 
@@ -250,6 +250,10 @@ async function extractPDFData(file){
     const tc=await page.getTextContent();
 
     let pageText='',lastY=null,lastX=null;
+    const firstItem = allItems.length;
+    const standardTransform = [1, 0, 0, -1, 0, pageHeight];
+    const batchPageGeometry = trackBatchSource &&
+      viewport.transform.every((value, index) => value === standardTransform[index]);
     for(const item of tc.items){
       if(!item.str||!item.str.trim())continue;
       const x=item.transform[4];
@@ -260,10 +264,29 @@ async function extractPDFData(file){
 
       if(lastY!==null&&Math.abs(y-lastY)>2){pageText+='\n';lastX=null;}
       if(lastX!==null&&x-lastX>3&&lastY!==null&&Math.abs(y-lastY)<=2)pageText+=' ';
+      const start = pageText.length;
       pageText+=item.str;
       lastY=y;lastX=x+w;
 
-      allItems.push({str:item.str,x,y,w,h,pageNum:p,pageHeight});
+      const sourceItem = {str:item.str,x,y,w,h,pageNum:p,pageHeight};
+      if (trackBatchSource) {
+        sourceItem.sourceStart = start;
+        sourceItem.sourceEnd = pageText.length;
+        const [a, b, c, d] = item.transform;
+        sourceItem.maskCoordinatesSupported = batchPageGeometry &&
+          a > 0 && b === 0 && c === 0 && d > 0;
+      }
+      allItems.push(sourceItem);
+    }
+    if (trackBatchSource) {
+      // Keep offsets aligned with the exact string seen by the scanner.
+      const left = pageText.length - pageText.trimStart().length;
+      const right = pageText.trimEnd().length;
+      for (let i = firstItem; i < allItems.length; i++) {
+        const item = allItems[i];
+        item.sourceStart = fullText.length + Math.max(item.sourceStart, left) - left;
+        item.sourceEnd = fullText.length + Math.min(item.sourceEnd, right) - left;
+      }
     }
     fullText+=pageText.trim()+'\n\n';
 
@@ -387,6 +410,13 @@ async function extractPDFData(file){
   if(!fullText.trim())
     throw new Error('No text layer found in this PDF. It may be a scanned image — please export as DOCX.');
 
+  if (trackBatchSource) {
+    const leading = fullText.length - fullText.trimStart().length;
+    for (const item of allItems) {
+      item.sourceStart -= leading;
+      item.sourceEnd -= leading;
+    }
+  }
   return {text:fullText.trim(), items:allItems, images:allImages, rawBytes:ab2, numPages:pdf.numPages, pageOpCounts, pageCanvases};
 }
 
@@ -1041,7 +1071,7 @@ function findNameByPosition(items) {
   return results;
 }
 
-function scanForPII(text,activeKeys,items){
+function scanForPII(text,activeKeys,items,onBatchTarget){
   const found=[],seen=new Set();
 
   // Positional name detection — runs first because it's the most reliable for
@@ -1052,6 +1082,7 @@ function scanForPII(text,activeKeys,items){
       const dk = 'NAME:' + n.value.toLowerCase();
       if (seen.has(dk)) continue;
       seen.add(dk);
+      if (onBatchTarget) onBatchTarget({ items: n.items });
       found.push({
         type: 'NAME',
         label: 'Full name (positional)',
@@ -1089,6 +1120,12 @@ function scanForPII(text,activeKeys,items){
       if(val.length<2)continue;
       // Skip common CV header phrases that structurally look like names
       if(pattern.type==='NAME' && NAME_BLOCKLIST.has(val.toLowerCase()))continue;
+      if (onBatchTarget) {
+        // Record each source occurrence, before the value is deduplicated.
+        const raw = match[0];
+        const start = match.index + raw.length - raw.trimStart().length;
+        onBatchTarget({ start, end: start + raw.trim().length });
+      }
       const dk=pattern.type+':'+val.toLowerCase();
       if(seen.has(dk))continue;
       seen.add(dk);
@@ -1629,13 +1666,83 @@ function batchDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+/* Batch verification uses source occurrences, not the finder's value-level diagnostics. */
+function countUncoveredPDFTargets(text, items, targets, masks) {
+  const validRect = r => Number.isInteger(r.pageNum) && r.pageNum > 0 &&
+    [r.x, r.y, r.w, r.h, r.x + r.w, r.y + r.h].every(Number.isFinite) && r.w > 0 && r.h > 0;
+  const byPage = new Map();
+  for (const mask of masks.filter(validRect)) {
+    if (!byPage.has(mask.pageNum)) byPage.set(mask.pageNum, []);
+    byPage.get(mask.pageNum).push(mask);
+  }
+  const covered = new Set(items.filter(item => item.maskCoordinatesSupported && validRect(item) &&
+    byPage.get(item.pageNum)?.some(mask => mask.x <= item.x && mask.y <= item.y &&
+      mask.x + mask.w >= item.x + item.w && mask.y + mask.h >= item.y + item.h)));
+
+  const unresolved = new Set();
+  for (const target of targets) {
+    const fragments = target.items || items.filter(item => item.sourceStart < target.end &&
+      item.sourceEnd > target.start && item.sourceStart < item.sourceEnd);
+    let sourceGap = false;
+    if (!target.items) {
+      // Extraction can insert whitespace between items, but every other
+      // character in the detected span must trace back to a masked fragment.
+      let cursor = target.start;
+      for (const fragment of fragments) {
+        if (fragment.sourceStart > cursor && /\S/.test(text.slice(cursor, fragment.sourceStart))) sourceGap = true;
+        cursor = Math.max(cursor, fragment.sourceEnd);
+      }
+      if (cursor < target.end && /\S/.test(text.slice(cursor, target.end))) sourceGap = true;
+    }
+    if (sourceGap || !fragments.length || fragments.some(item => !covered.has(item))) {
+      // Treat the same source span as one target, even under several categories.
+      const key = target.items
+        ? `${fragments[0]?.sourceStart}:${fragments.at(-1)?.sourceEnd}`
+        : `${target.start}:${target.end}`;
+      unresolved.add(key);
+    }
+  }
+  return unresolved.size;
+}
+
+function verifyBatchTextRedactions(text, pii, targets) {
+  // Use the same literal matches as the text redactor, on the original text.
+  // An overlap is covered only by the actual union of the replaced spans.
+  const ranges = [];
+  for (const item of pii) {
+    const escaped = item.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const match of text.matchAll(new RegExp(escaped, 'gi'))) {
+      ranges.push({ start: match.index, end: match.index + match[0].length, type: item.type });
+    }
+  }
+  ranges.sort((a, b) => a.start - b.start || b.end - a.end);
+  const merged = [];
+  for (const range of ranges) {
+    const previous = merged.at(-1);
+    if (previous && range.start <= previous.end) previous.end = Math.max(previous.end, range.end);
+    else merged.push(range);
+  }
+  const unresolved = new Set(targets.filter(target => !merged.some(
+    range => range.start <= target.start && range.end >= target.end
+  )).map(target => `${target.start}:${target.end}`));
+  if (unresolved.size) return { unresolvedTargetCount: unresolved.size, redacted: text };
+  let redacted = '', offset = 0;
+  for (const range of merged) {
+    redacted += text.slice(offset, range.start) + '[' + range.type + ' NULLIFIED]';
+    offset = range.end;
+  }
+  return { unresolvedTargetCount: 0, redacted: redacted + text.slice(offset) };
+}
+
 /* ── Process one file without ever returning original PDF bytes ── */
 async function batchProcessFile(file, activeKeys) {
   const ext = file.name.split('.').pop().toLowerCase();
 
+  const targets = [];
+  const recordTarget = target => targets.push(target);
   if (ext === 'pdf') {
-    const { text, items, images, rawBytes, numPages } = await extractPDFData(file);
-    const pii       = scanForPII(text, activeKeys, items);
+    const { text, items, images, rawBytes, numPages } = await extractPDFData(file, true);
+    const pii       = scanForPII(text, activeKeys, items, recordTarget);
     const positions = findPIIPositions(items, pii);
 
     // Photos: in batch mode there's no per-file picker (impractical for 100+ files).
@@ -1651,24 +1758,28 @@ async function batchProcessFile(file, activeKeys) {
       imagesNullified = imagesToRedact.length;
     }
 
+    const unresolvedTargetCount = countUncoveredPDFTargets(text, items, targets, [...positions, ...imagesToRedact]);
     const metadata = {
-      textRegions: positions.length,
       piiDetected: pii.length,
-      imagesNullified,
-      imagesDetected: images ? images.length : 0,
-      positionFinderDiagnostics: positions._diagnostics || null
+      unresolvedTargetCount,
+      imagesDetected: images ? images.length : 0
     };
-    if (!positions.length && !imagesToRedact.length) {
-      return { status: 'review_required', ...metadata };
+    if (unresolvedTargetCount || (!positions.length && !imagesToRedact.length)) {
+      return { status: 'review_required', ...metadata,
+        reviewReason: unresolvedTargetCount ? 'pdf_target_not_covered' : 'no_redactions_applied' };
     }
     const bytes = await buildRedactedPDF(rawBytes, positions, imagesToRedact);
-    return { status: 'redacted', ext: 'pdf', bytes, ...metadata };
+    return { status: 'redacted', ext: 'pdf', bytes, ...metadata,
+      textRegions: positions.length, imagesNullified };
 
   } else {
-    const text    = await extractDOCXText(file);
-    const pii     = scanForPII(text, activeKeys);
-    const redacted = applyTextRedactions(text, pii);
-    if (text === redacted) return { status: 'review_required', piiDetected: pii.length };
+    const text = await extractDOCXText(file);
+    const pii = scanForPII(text, activeKeys, undefined, recordTarget);
+    const { unresolvedTargetCount, redacted } = verifyBatchTextRedactions(text, pii, targets);
+    if (unresolvedTargetCount || text === redacted) {
+      return { status: 'review_required', piiDetected: pii.length, unresolvedTargetCount,
+        reviewReason: unresolvedTargetCount ? 'text_target_not_covered' : 'no_redactions_applied' };
+    }
     const sep      = '═'.repeat(42);
     const content  = ['NULLIFYCV — DE-IDENTIFIED DOCUMENT', 'nullifycv.com', sep,
       'Processed     : ' + new Date().toISOString(),
@@ -1676,7 +1787,7 @@ async function batchProcessFile(file, activeKeys) {
       'Processing    : local browser (application-reported)',
       'Nullified     : ' + pii.length + ' PII items',
       sep, '', redacted].join('\n');
-    return { status: 'redacted', ext: 'txt', bytes: new TextEncoder().encode(content), piiDetected: pii.length };
+    return { status: 'redacted', ext: 'txt', bytes: new TextEncoder().encode(content), piiDetected: pii.length, unresolvedTargetCount };
   }
 }
 
@@ -1727,14 +1838,15 @@ async function batchRun() {
         const auditEntry = {
           file: file.name,
           status: result.status,
-          pii_detected: result.piiDetected
+          pii_detected: result.piiDetected,
+          unresolved_target_count: result.unresolvedTargetCount,
+          review_reason_codes: result.reviewReason ? [result.reviewReason] : []
         };
         if (typeof result.textRegions === 'number') auditEntry.text_regions = result.textRegions;
         if (typeof result.imagesNullified === 'number') {
           auditEntry.images_nullified = result.imagesNullified;
           auditEntry.images_detected = result.imagesDetected;
         }
-        if (result.positionFinderDiagnostics) auditEntry.position_finder = result.positionFinderDiagnostics;
         if (result.status === 'redacted') {
           const name = 'CV-' + String(i + 1).padStart(3, '0') + '-redacted.' + result.ext;
           results.push({ name, bytes: result.bytes });
@@ -1742,12 +1854,14 @@ async function batchRun() {
           showStatus('Redactions applied · ' + name, 'var(--green-mid)');
         } else {
           review++;
-          showStatus('No redactions applied — review required', 'var(--ink3)');
+          const count = result.unresolvedTargetCount;
+          showStatus(count ? `${count} uncovered target${count === 1 ? '' : 's'} — review required`
+            : 'No redactions applied — review required', 'var(--ink3)');
         }
         auditItems.push(auditEntry);
       } catch {
         errors++;
-        auditItems.push({ file: file.name, status: 'error' });
+        auditItems.push({ file: file.name, status: 'error', unresolved_target_count: null, review_reason_codes: [], error_code: 'processing_failed' });
         showStatus('Processing failed — not exported', '#c0392b');
       }
       await slp(50);
@@ -1764,12 +1878,13 @@ async function batchRun() {
       total_files: batchQueue.length,
       redacted: results.length,
       review_required: review,
+      known_unresolved_target_count: auditItems.reduce((sum, item) => sum + (item.unresolved_target_count ?? 0), 0),
       errors,
       processing_location: 'browser',
       network_measurement: false,
       active_keys: Object.keys(activeKeys).filter(key => activeKeys[key]),
       files: auditItems,
-      disclaimer: 'Internal use only. Contains original filenames. Review exports before sharing.'
+      disclaimer: 'Internal use only. Contains original filenames, processing results and counts; detected values are not included. Filenames may contain personal data. Review exports before sharing.'
     };
     const auditBlob = new Blob([JSON.stringify(auditLog, null, 2)], { type: 'application/json' });
     $('batch-audit-btn').onclick = () => batchDownload(auditBlob, 'NullifyCV_INTERNAL_batch_audit.json');
