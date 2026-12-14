@@ -1545,6 +1545,7 @@ function initBatchUI() {
 
 /* ── Add files to batch queue ── */
 function batchAddFiles(files) {
+  if (batchRunning) return;
   const allowed = ['pdf','docx','doc'];
   let added = 0;
   for (const file of files) {
@@ -1556,8 +1557,11 @@ function batchAddFiles(files) {
     batchQueue.push(file);
     added++;
   }
-  batchRenderQueue();
-  if (added > 0) document.getElementById('batch-run-btn').disabled = false;
+  if (added > 0) {
+    batchResetDownloads();
+    batchRenderQueue();
+    document.getElementById('batch-run-btn').disabled = false;
+  }
 }
 
 /* ── Render the queue list ── */
@@ -1586,17 +1590,19 @@ function batchRenderQueue() {
 
 /* ── Remove a file from queue ── */
 function batchRemove(i) {
+  if (batchRunning) return;
+  batchResetDownloads();
   batchQueue.splice(i, 1);
   batchRenderQueue();
   if (batchQueue.length === 0) document.getElementById('batch-run-btn').disabled = true;
 }
 
 function batchClear() {
+  if (batchRunning) return;
+  batchResetDownloads();
   batchQueue = [];
   batchRenderQueue();
   document.getElementById('batch-run-btn').disabled = true;
-  document.getElementById('batch-dl-btn').style.display = 'none';
-  document.getElementById('batch-progress-wrap').style.display = 'none';
   batchShowError('');
 }
 
@@ -1605,7 +1611,25 @@ function batchShowError(msg) {
   if (el) el.textContent = msg;
 }
 
-/* ── Process single file for batch (returns {name, bytes|text, piiCount}) ── */
+function batchResetDownloads() {
+  for (const id of ['batch-dl-btn', 'batch-audit-btn']) {
+    const button = document.getElementById(id);
+    button.style.display = 'none';
+    button.onclick = null;
+  }
+  document.getElementById('batch-progress-wrap').style.display = 'none';
+}
+
+function batchDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+/* ── Process one file without ever returning original PDF bytes ── */
 async function batchProcessFile(file, activeKeys) {
   const ext = file.name.split('.').pop().toLowerCase();
 
@@ -1627,176 +1651,145 @@ async function batchProcessFile(file, activeKeys) {
       imagesNullified = imagesToRedact.length;
     }
 
-    let outBytes = rawBytes;
-    if (positions.length > 0 || imagesToRedact.length > 0) {
-      outBytes = await buildRedactedPDF(rawBytes, positions, imagesToRedact);
-    }
-    return {
-      name: file.name.replace(/\.pdf$/i, '_NULLIFIED.pdf'),
-      bytes: outBytes,
-      piiCount: pii.length,
+    const metadata = {
+      textRegions: positions.length,
+      piiDetected: pii.length,
       imagesNullified,
       imagesDetected: images ? images.length : 0,
-      positionFinderDiagnostics: positions._diagnostics || null,
-      type: 'pdf'
+      positionFinderDiagnostics: positions._diagnostics || null
     };
+    if (!positions.length && !imagesToRedact.length) {
+      return { status: 'review_required', ...metadata };
+    }
+    const bytes = await buildRedactedPDF(rawBytes, positions, imagesToRedact);
+    return { status: 'redacted', ext: 'pdf', bytes, ...metadata };
 
   } else {
     const text    = await extractDOCXText(file);
     const pii     = scanForPII(text, activeKeys);
     const redacted = applyTextRedactions(text, pii);
-    const baseName = file.name.replace(/\.[^.]+$/, '');
+    if (text === redacted) return { status: 'review_required', piiDetected: pii.length };
     const sep      = '═'.repeat(42);
     const content  = ['NULLIFYCV — DE-IDENTIFIED DOCUMENT', 'nullifycv.com', sep,
-      'Original file : ' + file.name,
       'Processed     : ' + new Date().toISOString(),
       'Engine        : mammoth 1.6.0',
       'Processing    : local browser (application-reported)',
       'Nullified     : ' + pii.length + ' PII items',
       sep, '', redacted].join('\n');
-    return { name: baseName + '_NULLIFIED.txt', bytes: new TextEncoder().encode(content), piiCount: pii.length, type: 'docx' };
+    return { status: 'redacted', ext: 'txt', bytes: new TextEncoder().encode(content), piiDetected: pii.length };
   }
 }
 
 /* ── Run the batch ── */
 async function batchRun() {
-  if(window.ncvValidate) await window.ncvValidate();
-  if(!activeLicence || !['pro','team'].includes(activeLicence.tier)){batchShowError('Annual batch access is required.');return;}
-  if (batchRunning || batchQueue.length === 0) return;
+  if (batchRunning || !batchQueue.length) return;
+  if (window.ncvValidate) await window.ncvValidate();
+  if (!activeLicence || !['pro','team'].includes(activeLicence.tier)) {
+    batchResetDownloads();
+    batchShowError('Annual batch access is required.');
+    return;
+  }
+  if (batchRunning || !batchQueue.length) return;
   batchRunning = true;
-  try { if (typeof window.va === 'function') window.va('event', {name:'batch_started'}); } catch {}
-  batchShowError('');
 
-  const runBtn   = document.getElementById('batch-run-btn');
-  const dlBtn    = document.getElementById('batch-dl-btn');
+  const runBtn = document.getElementById('batch-run-btn');
+  const dlBtn = document.getElementById('batch-dl-btn');
+  const auditBtn = document.getElementById('batch-audit-btn');
   const progWrap = document.getElementById('batch-progress-wrap');
-  const progBar  = document.getElementById('batch-progress-bar');
-  const progTxt  = document.getElementById('batch-progress-txt');
-
-  runBtn.disabled  = true;
+  const progBar = document.getElementById('batch-progress-bar');
+  const progTxt = document.getElementById('batch-progress-txt');
+  runBtn.disabled = true;
   runBtn.textContent = 'Processing...';
+  batchResetDownloads();
+  batchShowError('');
   progWrap.style.display = 'block';
-  dlBtn.style.display    = 'none';
+  progBar.style.width = '0%';
+  try {
+    try { if (typeof window.va === 'function') window.va('event', {name:'batch_started'}); } catch {}
+    const activeKeys = getActiveKeys();
+    const mode = currentMode;
+    const results = [];
+    const auditItems = [];
+    let review = 0;
+    let errors = 0;
 
-  const activeKeys = getActiveKeys();
-  const results    = [];
-  const auditItems = [];
-  let   errors     = 0;
-
-  for (let i = 0; i < batchQueue.length; i++) {
-    const file   = batchQueue[i];
-    const statEl = document.getElementById('bstat-' + i);
-    const rowEl  = document.getElementById('brow-' + i);
-
-    if (statEl) statEl.textContent = 'processing...';
-    if (statEl) statEl.style.color = 'var(--green-muted)';
-
-    const pct = Math.round(((i) / batchQueue.length) * 100);
-    progBar.style.width = pct + '%';
-    progTxt.textContent = (i + 1) + ' of ' + batchQueue.length + ' — ' + file.name;
-
-    try {
-      const result = await batchProcessFile(file, activeKeys);
-      results.push(result);
-      const auditEntry = { file: file.name, pii_nullified: result.piiCount, status: 'success' };
-      if (typeof result.imagesNullified === 'number') {
-        auditEntry.images_nullified = result.imagesNullified;
-        auditEntry.images_detected = result.imagesDetected;
-      }
-      if (result.positionFinderDiagnostics) {
-        auditEntry.position_finder = result.positionFinderDiagnostics;
-      }
-      auditItems.push(auditEntry);
-      if (statEl) {
-        const photoNote = result.imagesNullified > 0
-          ? ' + ' + result.imagesNullified + ' image' + (result.imagesNullified === 1 ? '' : 's')
-          : '';
-        statEl.textContent = '✓ ' + result.piiCount + ' items' + photoNote;
-        statEl.style.color = 'var(--green-mid)';
-      }
-      if (rowEl)  rowEl.style.opacity = '0.7';
-    } catch (err) {
-      errors++;
-      auditItems.push({ file: file.name, pii_nullified: 0, status: 'error', error: err.message });
-      if (statEl) { statEl.textContent = '✗ error'; statEl.style.color = '#c0392b'; }
-      console.error('[Batch]', file.name, err);
-    }
-
-    await slp(50); // Small pause to keep UI responsive
-  }
-
-  progBar.style.width = '100%';
-  progTxt.textContent = '✓ Complete — ' + results.length + ' files processed' + (errors > 0 ? ', ' + errors + ' errors' : '');
-
-  // Build ZIP using JSZip
-  if (results.length > 0) {
-    try {
-      if (typeof JSZip === 'undefined') {
-        batchShowError('JSZip not loaded — please reload the page.');
-        batchRunning = false;
-        return;
-      }
-
-      const zip = new JSZip();
-
-      // Add all redacted files
-      results.forEach(r => {
-        zip.file(r.name, r.bytes);
-      });
-
-      // Add combined audit log
-      // Detect active mode name
-      const activeModeName = (() => {
-        const tabs = document.querySelectorAll('.tab.on');
-        for (const t of tabs) {
-          const txt = t.textContent.trim().toLowerCase();
-          if (txt.includes('bias')) return 'Bias Strip';
-          if (txt.includes('client')) return 'Client Submission';
-          if (txt.includes('eeoc')) return 'EEOC Blind Review';
+    for (let i = 0; i < batchQueue.length; i++) {
+      const file = batchQueue[i];
+      const statEl = document.getElementById('bstat-' + i);
+      const showStatus = (label, color) => {
+        if (statEl) { statEl.textContent = label; statEl.style.color = color; }
+      };
+      showStatus('Processing…', 'var(--green-muted)');
+      progBar.style.width = (i / batchQueue.length * 100) + '%';
+      progTxt.textContent = (i + 1) + ' of ' + batchQueue.length + ' — ' + file.name;
+      try {
+        const result = await batchProcessFile(file, activeKeys);
+        const auditEntry = {
+          file: file.name,
+          status: result.status,
+          pii_detected: result.piiDetected
+        };
+        if (typeof result.textRegions === 'number') auditEntry.text_regions = result.textRegions;
+        if (typeof result.imagesNullified === 'number') {
+          auditEntry.images_nullified = result.imagesNullified;
+          auditEntry.images_detected = result.imagesDetected;
         }
-        return 'Standard PII';
-      })();
-
-      const auditLog = {
-        tool: 'NullifyCV v2.3.1',
-        site: 'nullifycv.com',
-        batch_id: 'BATCH-' + Date.now(),
-        timestamp: new Date().toISOString(),
-        redaction_mode: activeModeName,
-        total_files: batchQueue.length,
-        processed: results.length,
-        errors,
-        processing_location:'browser',network_measurement:false,
-        active_keys: Object.keys(activeKeys),
-        notes: activeKeys.photos
-          ? 'Batch mode redacts photos using a heuristic filter (no per-file picker). For tricky cases, re-process individual files via the single-file flow which has the image picker.'
-          : 'Standard mode keeps photos. Switch to Bias Strip, Client Submission, or EEOC Blind Review to remove photos.',
-        files: auditItems,
-        disclaimer: 'Consistent with GDPR Article 5. Not legal advice.'
-      };
-      zip.file('nullifycv_batch_audit.json', JSON.stringify(auditLog, null, 2));
-
-      const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-      const zipUrl  = URL.createObjectURL(zipBlob);
-
-      dlBtn.style.display = 'inline-block';
-      dlBtn.onclick = () => {
-        const a = document.createElement('a');
-        a.href = zipUrl;
-        a.download = 'NullifyCV_Batch_' + new Date().toISOString().slice(0,10) + '.zip';
-        a.click();
-      };
-      setTimeout(() => URL.revokeObjectURL(zipUrl), 60000);
-
-    } catch (zipErr) {
-      batchShowError('Error creating ZIP: ' + zipErr.message);
-      console.error('[Batch ZIP]', zipErr);
+        if (result.positionFinderDiagnostics) auditEntry.position_finder = result.positionFinderDiagnostics;
+        if (result.status === 'redacted') {
+          const name = 'CV-' + String(i + 1).padStart(3, '0') + '-redacted.' + result.ext;
+          results.push({ name, bytes: result.bytes });
+          auditEntry.export_file = name;
+          showStatus('Redactions applied · ' + name, 'var(--green-mid)');
+        } else {
+          review++;
+          showStatus('No redactions applied — review required', 'var(--ink3)');
+        }
+        auditItems.push(auditEntry);
+      } catch {
+        errors++;
+        auditItems.push({ file: file.name, status: 'error' });
+        showStatus('Processing failed — not exported', '#c0392b');
+      }
+      await slp(50);
     }
-  }
 
-  runBtn.textContent = 'Run batch again';
-  runBtn.disabled    = false;
-  batchRunning       = false;
+    progBar.style.width = '100%';
+    progTxt.textContent = results.length + ' redacted · ' + review + ' need review · ' + errors + ' failed. '
+      + (results.length ? 'Check each export before sharing.' : 'No files to export.');
+    const now = new Date();
+    const auditLog = {
+      tool: 'NullifyCV',
+      timestamp: now.toISOString(),
+      redaction_mode: mode,
+      total_files: batchQueue.length,
+      redacted: results.length,
+      review_required: review,
+      errors,
+      processing_location: 'browser',
+      network_measurement: false,
+      active_keys: Object.keys(activeKeys).filter(key => activeKeys[key]),
+      files: auditItems,
+      disclaimer: 'Internal use only. Contains original filenames. Review exports before sharing.'
+    };
+    const auditBlob = new Blob([JSON.stringify(auditLog, null, 2)], { type: 'application/json' });
+    auditBtn.onclick = () => batchDownload(auditBlob, 'NullifyCV_INTERNAL_batch_audit.json');
+    auditBtn.style.display = 'inline-block';
+
+    if (results.length) {
+      if (typeof JSZip === 'undefined') throw new Error('ZIP library unavailable');
+      const zip = new JSZip();
+      for (const result of results) zip.file(result.name, result.bytes);
+      const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+      dlBtn.onclick = () => batchDownload(blob, 'NullifyCV_Batch_' + now.toISOString().slice(0, 10) + '.zip');
+      dlBtn.style.display = 'inline-block';
+    }
+  } catch {
+    batchShowError('Could not finish the batch export. Please try again.');
+  } finally {
+    runBtn.textContent = 'Run batch again';
+    runBtn.disabled = false;
+    batchRunning = false;
+  }
 }
 
 /* ── Drag and drop for batch zone ── */
