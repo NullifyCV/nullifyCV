@@ -1,0 +1,56 @@
+Candidate Submission Template for Staffing Agencies
+
+Replace bracketed fields; the shortlist and CV examples use fictional details.
+
+1. SINGLE CANDIDATE
+
+Subject: [Role / requisition] | Candidate [Reference]
+
+Hi [Hiring manager],
+
+I'd like to put forward Candidate [Reference] for [role]. Their background matches the brief in three ways:
+
+- [Relevant skill and where they used it]
+- [Work example that matches a must-have]
+- [Qualification or practical requirement they meet]
+
+Availability: [Confirmed start date, notice period or shift pattern]
+Open point: [One material detail still to confirm, if any]
+
+I've attached the reviewed CV as [reference].pdf. Would you like us to arrange a first conversation? Please reply with the candidate reference so we can coordinate it.
+
+Thanks,
+[Recruiter name] | [Agency]
+
+2. FICTIONAL SHORTLIST
+
+Subject: [Role / requisition] | Two profiles for review
+
+Hi [Hiring manager],
+
+Here are two profiles for [role]. I've attached the reviewed CVs using the references below.
+
+- CV-001 | Front Office Supervisor. Has coordinated desk cover and trained evening reception staff. Available for evening shifts.
+- CV-002 | Guest Services Coordinator. Has scheduled event cover and supported peak check-in. Weekend availability is still to be confirmed.
+
+If overnight cover is essential, let me know before we arrange interviews so I can check it with both candidates. Which reference would you like to meet first?
+
+Thanks,
+[Recruiter name] | [Agency]
+
+3. ONE-PAGE CANDIDATE PROFILE
+
+CANDIDATE PROFILE | [Reference]
+Role / requisition: [Role and client reference]
+Current or recent role: [Job title, if appropriate to share]
+
+Why this candidate fits
+- [Requirement]: [Specific example supported by the CV or screening]
+- [Requirement]: [Specific example supported by the CV or screening]
+- [Requirement]: [Specific example supported by the CV or screening]
+
+Availability: [Confirmed date, notice period or shifts]
+Open point: [Known gap or detail to verify]
+Attachment: [Reviewed file name for this reference]
+Next step: [Interview or client feedback via recruiter]
+Recruiter: [Agency contact details, not the candidate's]
