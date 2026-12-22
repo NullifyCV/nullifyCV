@@ -28,6 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/pricing-cards.css">
   <style>
     .lp-wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
     .lp-hero { padding: 64px 0 48px; text-align: center; }
@@ -133,8 +134,26 @@ fair hiring teams.</h1>
     <p class="lp-hero-sub">NullifyCV removes names, addresses, graduation years, and other bias signals from CVs — entirely in your browser. Built for UK recruiters and HR teams running fair hiring workflows under the Equality Act 2010.</p>
     <div class="lp-hero-cta">
       <a href="/?currency=gbp" class="lp-btn-primary">Try it free →</a>
-      <a href="/?offer=single&amp;currency=gbp#drop" class="lp-btn-secondary">Unlock one CV for £4.99</a>
-      <a href="/pro.html?currency=gbp" class="lp-btn-secondary">See pricing</a>
+    </div>
+    <div class="plan-grid" role="group" aria-label="Paid plans">
+      <a class="plan-card" href="/?offer=single&amp;currency=gbp#drop">
+        <span class="plan-tier">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6"/></svg>
+          Single CV
+        </span>
+        <span class="plan-price"><strong>£4.99</strong> one-off</span>
+        <span class="plan-detail">Unlock every redaction option for one CV.</span>
+        <span class="plan-action">Unlock one CV <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="plan-card plan-pro" href="/pro.html?currency=gbp">
+        <span class="plan-tier">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>
+          Pro
+        </span>
+        <span class="plan-price"><strong>£99</strong> per year</span>
+        <span class="plan-detail">Run unlimited batches of up to 200 files each. Download results as a ZIP.</span>
+        <span class="plan-action">Explore Pro <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </div>
 

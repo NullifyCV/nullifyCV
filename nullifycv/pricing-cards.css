@@ -1,0 +1,17 @@
+.plan-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:32px auto 16px; max-width:740px; text-align:left; }
+.plan-card { min-width:0; overflow-wrap:anywhere; display:flex; flex-direction:column; gap:12px; padding:24px; background:white; border:1px solid #c9ded2; border-radius:16px; color:#194730; text-decoration:none; box-shadow:0 4px 12px #163c2508; }
+.plan-card.plan-pro { background:#e8f6ee; border-color:#a6d2b7; }
+.plan-card:hover { border-color:#28794b; box-shadow:0 5px 16px #163c2514; }
+.plan-card:focus-visible { outline:3px solid #21613d; outline-offset:3px; }
+.plan-tier { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:750; }
+.plan-tier svg { width:22px; height:22px; flex:none; }
+.plan-price { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; font-size:15px; color:#426451; }
+.plan-price strong { font-size:34px; letter-spacing:-1.3px; line-height:1.15; color:#143e29; }
+.plan-detail { font-size:15px; line-height:1.55; color:#354f42; flex:1; }
+.plan-action { display:flex; justify-content:space-between; align-items:center; gap:6px; border-top:1px solid #bad7c5; padding-top:14px; font-size:16px; font-weight:700; }
+.plan-action span { font-size:21px; line-height:1; }
+@media (max-width:680px) {
+  .plan-grid { grid-template-columns:1fr; gap:12px; margin-top:24px; }
+  .plan-card { padding:18px; gap:9px; }
+  .lp-hero .lp-hero-cta { display:grid; }
+}

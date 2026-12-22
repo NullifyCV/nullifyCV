@@ -28,6 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/pricing-cards.css">
   <style>
     .lp-wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
     .lp-hero { padding: 64px 0 48px; text-align: center; }
@@ -133,8 +134,26 @@
     <p class="lp-hero-sub">NullifyCV는 PDF 및 DOCX 이력서에서 선택한 개인정보를 감지하고 가립니다. 문서 처리는 사용자의 기기에서 이루어집니다.</p>
     <div class="lp-hero-cta">
       <a href="/?currency=usd" class="lp-btn-primary">무료로 시작하기 →</a>
-      <a href="/?offer=single&amp;currency=usd#drop" class="lp-btn-secondary">이력서 1개 전체 기능 이용 (US$4.99)</a>
-      <a href="/pro.html?currency=usd" class="lp-btn-secondary">요금제 보기</a>
+    </div>
+    <div class="plan-grid" role="group" aria-label="유료 요금제">
+      <a class="plan-card" href="/?offer=single&amp;currency=usd#drop">
+        <span class="plan-tier">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6"/></svg>
+          이력서 1개
+        </span>
+        <span class="plan-price"><strong>US$4.99</strong> 1회 결제</span>
+        <span class="plan-detail">이력서 한 개에 모든 개인정보 삭제 기능을 사용할 수 있습니다.</span>
+        <span class="plan-action">전체 기능 사용하기 <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="plan-card plan-pro" href="/pro.html?currency=usd">
+        <span class="plan-tier">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>
+          Pro
+        </span>
+        <span class="plan-price"><strong>US$99</strong> 연간</span>
+        <span class="plan-detail">한 번에 최대 200개 파일을 횟수 제한 없이 처리하고 결과를 ZIP 파일로 다운로드하세요.</span>
+        <span class="plan-action">Pro 알아보기 <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </div>
 
