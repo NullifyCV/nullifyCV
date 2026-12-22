@@ -30,8 +30,24 @@
   <link rel="stylesheet" href="/style.css">
   <style>
     .lp-wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
-    .us-options { margin: 16px auto 0; font-size: 14px; line-height: 1.65; color: var(--ink3); }
-    .us-options a { color: var(--green-dark); text-decoration: underline; }
+    .us-plans { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:32px auto 16px; max-width:740px; text-align:left; }
+    .us-plan { display:flex; flex-direction:column; gap:12px; padding:24px; background:white; border:1px solid #c9ded2; border-radius:16px; color:#194730; text-decoration:none; box-shadow:0 4px 12px #163c2508; }
+    .us-plan.us-pro { background:#e8f6ee; border-color:#a6d2b7; }
+    .us-plan:hover { border-color:#28794b; box-shadow:0 5px 16px #163c2514; }
+    .us-plan:focus-visible { outline:3px solid #21613d; outline-offset:3px; }
+    .us-tier { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:750; }
+    .us-tier svg { width:22px; height:22px; flex:none; }
+    .us-price { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; font-size:15px; color:#426451; }
+    .us-price strong { font-size:34px; letter-spacing:-1.3px; line-height:1.15; color:#143e29; }
+    .us-detail { font-size:15px; line-height:1.55; color:#354f42; flex:1; }
+    .us-action { display:flex; justify-content:space-between; align-items:center; gap:6px; border-top:1px solid #bad7c5; padding-top:14px; font-size:16px; font-weight:700; }
+    .us-action span { font-size:21px; line-height:1; }
+    .us-agency { display:inline-block; padding:10px 0; font-size:15px; line-height:1.5; color:var(--green-dark); text-underline-offset:4px; }
+    @media (max-width:680px) {
+      .us-plans { grid-template-columns:1fr; gap:12px; margin-top:24px; }
+      .us-plan { padding:18px; gap:9px; }
+      .lp-hero .lp-hero-cta { display:grid; }
+    }
     #resume-example-title { scroll-margin-top: 100px; }
     .lp-hero { padding: 64px 0 48px; text-align: center; }
     .lp-hero-tag { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1.8px; color: var(--green-muted); margin-bottom: 16px; }
@@ -125,10 +141,27 @@
       <a href="/?currency=usd" class="lp-btn-primary">Redact a resume for free →</a>
       <a href="#resume-example-title" class="lp-btn-secondary">See a redacted resume</a>
     </div>
-    <p class="us-options">Basic redaction is free. <a href="/?offer=single&amp;currency=usd#drop">Unlock all options for one resume ($4.99)</a> or <a href="/pro.html?currency=usd">view batch pricing ($99/year)</a>.</p>
-    <div class="us-options">
-      <a href="/cv-redaction-for-staffing-agencies.html?currency=usd">Sharing resumes with clients? See the staffing agency workflow →</a>
+    <div class="us-plans" role="group" aria-label="Paid redaction plans">
+      <a class="us-plan" href="/?offer=single&amp;currency=usd#drop">
+        <span class="us-tier">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h6"/></svg>
+          Single resume
+        </span>
+        <span class="us-price"><strong>$4.99</strong> one time</span>
+        <span class="us-detail">Unlock every redaction option for one resume.</span>
+        <span class="us-action">Unlock one resume <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="us-plan us-pro" href="/pro.html?currency=usd">
+        <span class="us-tier">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>
+          Pro
+        </span>
+        <span class="us-price"><strong>$99</strong> per year</span>
+        <span class="us-detail">Run unlimited batches of up to 200 files each. Download results as a ZIP.</span>
+        <span class="us-action">Explore Pro <span aria-hidden="true">→</span></span>
+      </a>
     </div>
+    <a class="us-agency" href="/cv-redaction-for-staffing-agencies.html?currency=usd">See how staffing agencies share resumes with clients →</a>
   </div>
 
   <section aria-labelledby="resume-example-title">
