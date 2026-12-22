@@ -79,6 +79,7 @@
     .post-ad { background:var(--green-bg);border:1px solid var(--green-bg2);border-radius:var(--rl);padding:16px 18px;margin-top:16px; }
   </style>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/sample-cv.css">
   <script src="https://js-de.sentry-cdn.com/263c778b9462a7bb5fa848cf4ed54d4a.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -142,6 +143,9 @@
     <div class="page-head">
       <h1 class="page-title">Redact CVs locally.<br><span>Your browser. Nobody else's business.</span></h1>
       <p class="page-sub">CV redaction software for recruiters and job seekers. Remove selected personal details from PDF and DOCX resumes for blind hiring and privacy-conscious sharing.</p>
+      <button type="button" id="sample-open" hidden aria-haspopup="dialog">
+      <span aria-hidden="true">▶</span> Try a sample CV <small>No file needed</small>
+    </button>
       <!-- Trust strip -->
       <div class="trust-strip">
         <span class="ts-item">🔒 Local only</span>
@@ -209,6 +213,28 @@
       <p><a href="mailto:support@nullifycv.com?subject=Restore%20access">Already paid? Get help restoring access</a></p>
       <button type="button" onclick="closeUpgrade()">Continue free</button>
     </div>
+
+    <dialog id="sample-cv" aria-labelledby="sample-title">
+      <header class="sc-top">
+        <div><small>Interactive demo · Fictional CV</small>
+          <h2 id="sample-title">What would you share?</h2>
+        </div>
+        <button type="button" id="sample-close" aria-label="Close demo">×</button>
+      </header>
+      <div class="sc-content">
+        <p id="sample-note" aria-live="polite">Scanning sample…</p>
+        <div class="sc-paper">
+          <div class="sc-fields"></div>
+          <h3>Operations coordinator</h3>
+          <p>Coordinated scheduling and inventory across three sites. Cut order delays by 18%.</p>
+          <div class="sc-skills">Workforce planning · Excel · Logistics</div>
+        </div>
+        <fieldset id="sample-options"><legend>Choose what to hide</legend></fieldset>
+        <button type="button" id="sample-toggle">Redact selected details</button>
+        <button type="button" id="sample-own">Use my own CV →</button>
+        <p class="sc-foot">Text preview only. Always review the final file before sharing.</p>
+      </div>
+    </dialog>
 
     <!-- File loaded state -->
     <div class="frow" id="frow" aria-live="polite">
@@ -523,6 +549,7 @@
 <script src="app.js?v=contact-hybrid-3-export-click-1"></script>
 <script src="checkout.js"></script>
 <script src="/analytics-filter.js" defer></script><script defer src="/_vercel/insights/script.js"></script>
+<script src="/sample-cv.js" defer></script>
 
 <script>
 (function() {
