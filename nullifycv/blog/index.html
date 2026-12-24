@@ -34,6 +34,16 @@
     .blog-card-desc { font-size: 13px; color: var(--ink3); line-height: 1.6; margin-bottom: 10px; }
     .blog-card-meta { font-size: 11px; color: var(--ink3); font-family: var(--mono); display: flex; gap: 12px; }
     .blog-empty { text-align: center; padding: 40px; color: var(--ink3); font-size: 13px; }
+    .blog-directory { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .blog-directory h2 { font-size: 22px; color: var(--green-dark); margin: 0 0 16px; }
+    .blog-directory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+    .blog-directory-grid > section { min-width: 0; background: var(--paper); border: 1px solid var(--border); border-radius: var(--rl); padding: 18px; }
+    .blog-directory h3 { font-size: 15px; color: var(--green-dark); margin: 0 0 8px; }
+    .blog-directory ul + h3 { margin-top: 16px; }
+    .blog-directory ul { margin: 0; padding-left: 18px; }
+    .blog-directory li { color: var(--ink3); font-size: 13px; line-height: 1.55; margin: 6px 0; }
+    .blog-directory a { color: var(--green-dark); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+    .blog-directory a:focus-visible { outline: 2px solid var(--green-mid); outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -64,15 +74,75 @@
   <h1 class="blog-hero-title">Guides on blind hiring,<br>GDPR, and privacy.</h1>
   <p class="blog-hero-sub">Practical guides for HR teams, recruiters, and job seekers on privacy-first hiring, resume redaction, and compliance.</p>
   <div class="blog-rule"></div>
-  <nav aria-label="Latest CV guides" style="margin:20px 0;line-height:2">
-    <a href="/blog/how-to-redact-a-cv.html">How to redact a CV or resume</a><br>
-    <a href="/blog/anonymised-cv-example.html">Anonymised CV example</a><br>
-    <a href="/blog/anonymous-cv-template.html">Free anonymous CV template (Word)</a><br>
-    <a href="/blog/candidate-submission-template.html">Candidate submission templates for staffing agencies</a>
-  </nav>
   <div class="blog-filters" id="blog-filters"></div>
-  <section><h2>Specialised CV privacy guides</h2><ul><li><a href="/redact-cv-without-adobe.html">Redact a CV Without Adobe Acrobat</a></li><li><a href="/redact-cv-without-ai.html">Redact a CV Without AI</a></li><li><a href="/anonymize-cv-without-uploading.html">Anonymize a CV Without Uploading It</a></li></ul></section>
   <div id="blog-list"></div>
+  <section class="blog-directory" aria-labelledby="blog-directory-heading">
+    <h2 id="blog-directory-heading">Explore all guides by topic</h2>
+    <div class="blog-directory-grid">
+      <section aria-labelledby="guides-redaction">
+        <h3 id="guides-redaction">CV &amp; resume redaction</h3>
+        <ul>
+          <li><a href="/blog/how-to-redact-a-cv.html">How to redact a CV or resume</a></li>
+          <li><a href="/blog/how-to-remove-pii-from-resume.html">How to remove personal information from a resume</a></li>
+          <li><a href="/blog/cv-anonymisation-for-recruiters.html">CV anonymisation for recruiters</a></li>
+          <li><a href="/blog/adobe-vs-browser-cv-redaction.html">Adobe vs browser-based CV redaction</a></li>
+          <li><a href="/blog/ai-cv-redaction-privacy-risks.html">AI CV redaction and privacy risks</a></li>
+          <li><a href="/blog/client-side-vs-server-side-cv-redaction.html">Client-side vs server-side CV redaction</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="guides-agencies">
+        <h3 id="guides-agencies">Recruitment agency workflows</h3>
+        <ul>
+          <li><a href="/blog/redact-cv-client-submission.html">How to redact a CV for client submission</a></li>
+          <li><a href="/blog/candidate-submission-template.html">Candidate submission templates for staffing agencies</a></li>
+          <li><a href="/blog/how-to-anonymize-100-cvs.html">How to anonymize 100 CVs at once</a></li>
+          <li><a href="/blog/candidate-privacy-recruitment-agencies.html">Candidate privacy for recruitment agencies</a></li>
+          <li><a href="/blog/manual-vs-batch-cv-redaction.html">Manual vs batch CV redaction: time and cost calculator</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="guides-blind-hiring">
+        <h3 id="guides-blind-hiring">Blind hiring &amp; CV examples</h3>
+        <ul>
+          <li><a href="/blog/anonymised-cv-example.html">Anonymised CV example</a></li>
+          <li><a href="/blog/anonymous-cv-template.html">Free anonymous CV template (Word)</a></li>
+          <li><a href="/blog/blind-cv-checklist.html">Blind CV checklist</a></li>
+          <li><a href="/blog/blind-hiring-guide-hr-teams.html">Blind hiring guide for HR teams</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="guides-privacy">
+        <h3 id="guides-privacy">GDPR &amp; candidate privacy</h3>
+        <ul>
+          <li><a href="/blog/gdpr-hiring-hr-guide.html">GDPR hiring guide for HR teams</a></li>
+        </ul>
+        <h3 lang="de">Deutsch</h3>
+        <ul lang="de">
+          <li><a href="/blog/bewerbung-anonymisieren-arbeitgeber.html" hreflang="de">Bewerbungen anonymisieren: Leitfaden für Arbeitgeber</a></li>
+          <li><a href="/blog/kandidatenprofile-anonymisiert-an-kunden-senden.html" hreflang="de">Kandidatenprofile anonymisiert an Kunden senden</a></li>
+        </ul>
+        <h3 lang="fr">Français</h3>
+        <ul lang="fr">
+          <li><a href="/blog/cv-anonyme-guide-recruteurs.html" hreflang="fr">CV anonyme : guide pour les recruteurs</a></li>
+          <li><a href="/blog/envoyer-cv-sans-coordonnees-client.html" hreflang="fr">Envoyer un CV sans coordonnées au client</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="guides-specialised">
+        <h3 id="guides-specialised">Specialised CV privacy guides</h3>
+        <ul>
+          <li><a href="/redact-cv-without-adobe.html">Redact a CV without Adobe Acrobat</a></li>
+          <li><a href="/redact-cv-without-ai.html">Redact a CV without AI</a></li>
+          <li><a href="/anonymize-cv-without-uploading.html">Anonymize a CV without uploading it</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="guides-batch">
+        <h3 id="guides-batch">Batch redaction workflow guides</h3>
+        <ul>
+          <li><a href="/bulk-cv-anonymization.html">Bulk CV anonymization for recruitment teams</a></li>
+          <li><a href="/batch-resume-redaction.html">Batch resume redaction for US recruiting</a></li>
+          <li><a href="/cv-redaction-for-staffing-agencies.html">CV redaction for staffing agencies</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
 </div>
 
 <footer class="foot" role="contentinfo">
@@ -127,5 +197,5 @@ renderList();
 </script>
 <script src="/analytics-filter.js" defer></script><script defer src="/_vercel/insights/script.js"></script>
 <script src="/mobile-nav.js" defer></script>
-<section><h2>Batch redaction workflow guides</h2><ul><li><a href="/bulk-cv-anonymization.html">Bulk CV Anonymization for Recruitment Teams</a></li><li><a href="/batch-resume-redaction.html">Batch Resume Redaction for US Recruiting</a></li><li><a href="/cv-redaction-for-staffing-agencies.html">CV Redaction for Staffing Agencies</a></li><li><a href="/blog/how-to-anonymize-100-cvs.html">How to Anonymize 100 CVs at Once</a></li><li><a href="/blog/candidate-privacy-recruitment-agencies.html">Candidate Privacy for Recruitment Agencies</a></li><li><a href="/blog/manual-vs-batch-cv-redaction.html">Manual vs Batch CV Redaction: Time and Cost Calculator</a></li></ul></section></body>
+</body>
 </html>
