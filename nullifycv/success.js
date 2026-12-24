@@ -32,6 +32,10 @@
   // A local SHA-256 marker prevents repeat conversion attempts for this checkout.
   // No checkout reference, hash, document digest or token is sent to analytics.
   try {
+   // Deferred analytics can finish after verification. Access is already ready.
+   if(typeof window.va!=='function' && ['loading','interactive'].includes(document.readyState)){
+    await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+   }
    if(typeof window.va==='function' && typeof crypto!=='undefined' && crypto.subtle){
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sessionId));
     const key='ncv_purchase_event_v1_'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
