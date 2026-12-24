@@ -41,7 +41,7 @@ test('Agency demo and Pro retain currency and anchors',()=>{
   for(const [code,symbol] of Object.entries({eur:'€',usd:'$',gbp:'£'})){
     const {nodes,links}=view(code);
     assert.equal(nodes['ag-price'].textContent,symbol+'99');
-    for(const [event,hash] of [['agency_demo_click','#sample-cv'],['agency_pro_click','#plans']]){
+    for(const [event,hash] of [['agency_demo_click','#sample-cv'],['agency_pro_click','#plans'],['agency_hero_pro_click','#plans'],['agency_single_plan_click','#drop']]){
       const url=new URL(links.find(l=>l.dataset.agencyEvent===event).href);
       assert.equal(url.hash,hash);
       assert.equal(url.searchParams.get('currency'),code==='eur'?null:code);
@@ -51,7 +51,18 @@ test('Agency demo and Pro retain currency and anchors',()=>{
 test('Agency clicks send only event names and keep the analytics filter',()=>{
   const {events,links}=view('usd');
   const tracked=links.filter(l=>l.dataset.agencyEvent);
-  assert.equal(tracked.length,8);
+  assert.deepEqual(tracked.map(l=>l.dataset.agencyEvent).sort(), [
+    'agency_primary_cta_click',
+    'agency_demo_click',
+    'agency_hero_pro_click',
+    'agency_sample_before_download',
+    'agency_sample_after_download',
+    'agency_sample_zip_download',
+    'agency_register_download_click',
+    'agency_single_plan_click',
+    'agency_pro_click',
+    'agency_roi_click'
+  ].sort());
   for(const link of tracked) link.click();
   assert.deepEqual(events,tracked.map(l=>JSON.stringify({name:l.dataset.agencyEvent})));
   assert.match(html,/analytics-filter\.js[\s\S]*_vercel\/insights\/script\.js/);
