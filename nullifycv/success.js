@@ -28,9 +28,29 @@
   document.getElementById('activation-message').textContent='Your purchase has been verified and access saved to this browser.';
   button.href=(payload.plan==='single'?'/?activated=1&reprocess=1':'/?activated=1')+(currencyParam?'&'+currencyParam:'');
   button.textContent=payload.plan==='single'?'Review premium options & reprocess →':'Continue to the tool →';
-  // Fire only after Stripe verification and browser storage both succeeded.
-  track('checkout_completed',{plan:payload.plan==='single'?'single_file':'annual_batch'});
-  track('purchase_completed',{plan:payload.plan==='single'?'single_file':'annual_batch'});
+  // Analytics is best-effort and must never affect successful licence activation.
+  // A local SHA-256 marker prevents repeat conversion attempts for this checkout.
+  // No checkout reference, hash, document digest or token is sent to analytics.
+  try {
+   if(typeof window.va==='function' && typeof crypto!=='undefined' && crypto.subtle){
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sessionId));
+    const key='ncv_purchase_event_v1_'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    const emitOnce=()=>{
+     if(localStorage.getItem(key)!==null)return;
+     // Mark before sending. If storage is unavailable, skip analytics, not access.
+     localStorage.setItem(key,'1');
+     const plan=payload.plan==='single'?'single_file':'annual_batch';
+     track('checkout_completed',{plan});
+     track('purchase_completed',{plan});
+    };
+    // Serialize across same-origin tabs where Web Locks are available.
+    if(typeof navigator!=='undefined' && typeof navigator.locks?.request==='function'){
+     await navigator.locks.request(key,emitOnce);
+    }else{
+     emitOnce(); // Best-effort fallback; storage check/write is not atomic across tabs.
+    }
+   }
+  }catch{}
  }catch(e){
   track('purchase_activation_failed',{reason:safeFailure(e)});
   if(heading)heading.textContent='Access needs attention';
