@@ -131,7 +131,7 @@ test('batch archive has only redacted outputs, unique neutral names and no audit
   assert.equal(audit.total_files, ctx.files.length);
   assert.deepEqual(audit.files.map(file => file.file), ctx.files.map(file => file.name));
   node('batch-dl-btn').onclick();
-  assert.match(downloads[1].name, /^NullifyCV_Batch_\d{4}-\d{2}-\d{2}\.zip$/);
+  assert.match(downloads[1].name, /^NullifyCV_Batch_\d{4}-\d{2}-\d{2}_[A-Z0-9]{8}\.zip$/);
 });
 
 for (const [file, status, countId] of [

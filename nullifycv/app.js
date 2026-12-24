@@ -1725,6 +1725,10 @@ function batchResetDownloads() {
   $('batch-dl-btn').hidden = true;
   $('batch-dl-btn').onclick = null;
   $('batch-audit-btn').onclick = null;
+  const register = $('batch-register-btn');
+  if (register) { register.onclick = null; register.hidden = true; }
+  const registerStatus = $('batch-register-status');
+  if (registerStatus) registerStatus.textContent = '';
   $('batch-zip-status').textContent = '';
   $('batch-progress-wrap').style.display = 'none';
 }
@@ -1943,7 +1947,10 @@ async function batchRun() {
     progTxt.textContent = results.length + ' redacted · ' + review + ' need review · ' + errors + ' failed. '
       + (results.length ? 'Check each export before sharing.' : 'No files to export.');
     const now = new Date();
+    const batchId = window.crypto?.randomUUID?.().slice(0,8).toUpperCase() || now.getTime().toString(36).toUpperCase();
+    let zipReady = false;
     const auditLog = {
+      batch_id: batchId,
       tool: 'NullifyCV',
       timestamp: now.toISOString(),
       redaction_mode: mode,
@@ -1975,16 +1982,21 @@ async function batchRun() {
         const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
         const dlBtn = $('batch-dl-btn');
         dlBtn.onclick = () => {
-          batchDownload(blob, 'NullifyCV_Batch_' + now.toISOString().slice(0, 10) + '.zip');
+          batchDownload(blob, 'NullifyCV_Batch_' + now.toISOString().slice(0, 10) + '_' + batchId + '.zip');
           try {
             if (typeof window.va === 'function') window.va('event', { name: 'batch_customer_zip_download_clicked' });
           } catch { /* Analytics must not interfere with the export. */ }
         };
+        zipReady = true;
         dlBtn.hidden = false;
         zipStatus.textContent = '';
       } catch {
         zipStatus.textContent = 'Could not create the ZIP. You can still download the internal audit.';
       }
+    }
+    if (window.ncvRegister) {
+      try { window.ncvRegister.bind(auditLog, zipReady, batchDownload); }
+      catch { /* The customer ZIP and JSON audit remain independent. */ }
     }
   } catch {
     batchShowError('Could not finish the batch export. Please try again.');

@@ -480,8 +480,10 @@
         <button id="batch-dl-btn" class="batch-export-button" type="button" hidden>Download redacted CVs (.zip)</button>
       </section>
       <section class="batch-export-card batch-internal-card" aria-labelledby="batch-audit-title">
-        <h4 id="batch-audit-title">Internal batch audit</h4>
+        <h4 id="batch-audit-title">Internal candidate register</h4>
         <p id="batch-audit-warning"><strong>Internal use only.</strong> Contains original filenames, processing results and counts. Detected values are omitted, but filenames can contain personal data. Do not share with clients.</p>
+        <p id="batch-register-status" role="status"></p>
+        <button id="batch-register-btn" class="batch-export-button" type="button" hidden aria-describedby="batch-audit-warning">Download candidate register (.xlsx)</button>
         <button id="batch-audit-btn" class="batch-export-button" type="button" aria-describedby="batch-audit-warning">Download batch audit (.json)</button>
       </section>
     </div>
@@ -546,7 +548,8 @@
 <script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js" integrity="sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="vendor/libphonenumber-js/libphonenumber-max.js"></script>
-<script src="app.js?v=single-export-2"></script>
+<script src="/candidate-register.js"></script>
+<script src="app.js?v=register-1"></script>
 <script src="checkout.js"></script>
 <script src="/analytics-filter.js" defer></script><script defer src="/_vercel/insights/script.js"></script>
 <script src="/sample-cv.js" defer></script>
