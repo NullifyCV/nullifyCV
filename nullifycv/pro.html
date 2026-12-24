@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Batch CV Anonymisation for Recruiters — €99/year | NullifyCV</title>
-  <meta name="description" content="Batch-anonymise CVs locally for recruiter and HR workflows. Process up to 200 PDF or DOCX files per batch for €99/year, with ZIP and audit-log exports.">
+  <title>Batch CV Redaction for Recruiters | NullifyCV Pro</title>
+  <meta name="description" content="Redact up to 200 CVs per batch in your browser. Compare plans and download a sample Excel register that matches client files to original filenames.">
   <link rel="canonical" href="https://www.nullifycv.com/pro.html">
-  <meta property="og:title" content="Batch CV Anonymisation for Recruiters — €99/year | NullifyCV">
-  <meta property="og:description" content="Process up to 200 CVs per batch locally in your browser, with ZIP and audit-log exports.">
+  <meta property="og:title" content="Batch CV Redaction for Recruiters | NullifyCV Pro">
+  <meta property="og:description" content="Prepare a client ZIP and keep a separate Excel register for your team. Try the fictional 100-CV example.">
   <meta property="og:url" content="https://www.nullifycv.com/pro.html">
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
@@ -16,103 +16,58 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
   <style>
-    .pro-wrap{max-width:960px;margin:0 auto;padding:48px 24px 80px}
-    .pro-hero{text-align:center;margin-bottom:52px}
-    .pro-hero-tag{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--green-muted);margin-bottom:12px}
-    .pro-hero h1{font-size:36px;font-weight:800;color:var(--green-dark);letter-spacing:-1px;line-height:1.1;margin-bottom:12px}
-    .pro-hero p{font-size:15px;color:var(--ink3);max-width:520px;margin:0 auto;line-height:1.65}
-    .free-banner{background:var(--green-bg);border:1px solid var(--green-bg2);border-radius:var(--rl);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:52px;flex-wrap:wrap}
-    .free-banner h2{font-size:16px;font-weight:800;color:var(--green-dark);margin-bottom:4px}
-    .free-banner p{font-size:12px;color:var(--ink3);line-height:1.5}
-    .free-feats{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
-    .free-feat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2)}
-    .fck{color:var(--green-mid);font-size:13px}
-    .free-btn{background:var(--green-dark);color:white;padding:10px 20px;border-radius:var(--r);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0}
-    .free-btn:hover{background:var(--green-mid)}
-    .section-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--green-muted);margin-bottom:6px}
-    .section-title{font-size:20px;font-weight:800;color:var(--green-dark);letter-spacing:-0.5px;margin-bottom:6px}
-    .section-sub{font-size:13px;color:var(--ink3);margin-bottom:24px;line-height:1.5}
-    .section-rule{height:1px;background:var(--border);margin-bottom:28px}
-    .pricing-section{margin-bottom:52px}
-    .passes-grid{display:flex;justify-content:center;gap:14px;margin-bottom:10px}
-    .pass-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--rl);padding:28px 32px;display:flex;flex-direction:column;box-shadow:var(--shadow);position:relative;max-width:380px;width:100%}
-    .pass-card.pop{border:2px solid var(--green-dark)}
-    .pop-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--green-dark);color:white;font-size:9px;font-weight:700;padding:2px 12px;border-radius:100px;font-family:var(--mono);white-space:nowrap}
-    .pass-name{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.8px;font-family:var(--mono);margin-bottom:8px}
-    .pass-price{font-size:32px;font-weight:800;color:var(--green-dark);letter-spacing:-1px;line-height:1;margin-bottom:2px}
-    .pass-price sup{font-size:16px;font-weight:700;vertical-align:super}
-    .pass-incl{font-size:10px;color:var(--green-muted);font-family:var(--mono);margin-bottom:5px}
-    .pass-dur{font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:10px}
-    .pass-desc{font-size:11px;color:var(--ink3);line-height:1.55;margin-bottom:14px;flex:1}
-    .pass-feats{margin-bottom:14px}
-    .pass-feat{display:flex;align-items:flex-start;gap:6px;font-size:11px;color:var(--ink2);margin-bottom:5px}
-    .pck{color:var(--green-mid);font-size:12px;flex-shrink:0;margin-top:1px}
-    .pass-btn{display:block;text-align:center;padding:10px;border-radius:var(--r);font-size:12px;font-weight:700;text-decoration:none;background:var(--green-bg);color:var(--green-dark);border:1.5px solid var(--green-mid);transition:all .15s}
-    .pass-btn:hover{background:var(--green-bg2)}
-    .pass-card.pop .pass-btn{background:var(--green-dark);color:white;border-color:var(--green-dark)}
-    .pass-card.pop .pass-btn:hover{background:var(--green-mid)}
-    .passes-note{font-size:11px;color:var(--ink3);text-align:center;font-family:var(--mono)}
-    .billing-toggle{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px;font-size:13px;font-weight:500}
-    .tog{width:44px;height:24px;background:var(--green-dark);border-radius:100px;position:relative;cursor:pointer;border:none;flex-shrink:0;transition:background .2s}
-    .tog::after{content:'';width:18px;height:18px;background:white;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .2s}
-    .tog.annual::after{transform:translateX(20px)}
-    .tl{color:var(--ink3);cursor:pointer}
-    .tl.active{color:var(--green-dark);font-weight:700}
-    .save-badge{background:var(--green-bg);color:var(--green-dark);font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:100px;margin-left:4px}
-    .price-m{display:block}
-    .price-a{display:none}
-    .body-annual .price-m{display:none}
-    .body-annual .price-a{display:block}
-    .pro-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
-    .pro-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--rl);padding:24px 22px;display:flex;flex-direction:column;box-shadow:var(--shadow);position:relative}
-    .pro-card.feat{border:2px solid var(--green-dark)}
-    .pro-feat-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--green-dark);color:white;font-size:9px;font-weight:700;padding:2px 14px;border-radius:100px;font-family:var(--mono);white-space:nowrap}
-    .pro-name{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.8px;font-family:var(--mono);margin-bottom:8px}
-    .pro-price{font-size:36px;font-weight:800;color:var(--green-dark);letter-spacing:-1px;line-height:1;margin-bottom:2px}
-    .pro-price sup{font-size:18px;font-weight:700;vertical-align:super}
-    .pro-period{font-size:12px;color:var(--ink3);margin-bottom:3px}
-    .pro-tax{font-size:10px;color:var(--ink3);font-family:var(--mono);margin-bottom:12px}
-    .pro-desc{font-size:11px;color:var(--ink3);line-height:1.55;margin-bottom:14px}
-    .pro-div{height:1px;background:var(--border);margin-bottom:14px}
-    .pro-feats{list-style:none;flex:1;margin-bottom:20px}
-    .pro-feats li{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:var(--ink2);margin-bottom:7px;line-height:1.4}
-    .pfy{color:var(--green-mid);font-size:12px;flex-shrink:0;margin-top:1px}
-    .pro-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .pro-btn{display:block;text-align:center;padding:11px;border-radius:var(--r);font-size:12px;font-weight:700;text-decoration:none;background:var(--green-dark);color:white;transition:all .15s}
-    .pro-btn:hover{background:var(--green-mid)}
-    .pro-btn.single{grid-column:span 2}
-    .pro-tax-note{font-size:11px;color:var(--ink3);text-align:center;margin-top:10px;font-family:var(--mono)}
-    .trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:48px}
-    .trust-card{background:var(--green-bg);border:1px solid var(--green-bg2);border-radius:var(--rl);padding:20px;text-align:center}
-    .trust-icon{font-size:22px;margin-bottom:8px}
-    .trust-card h3{font-size:13px;font-weight:700;color:var(--green-dark);margin-bottom:4px}
-    .trust-card p{font-size:11px;color:var(--ink3);line-height:1.5}
-    .compare-wrap{margin-bottom:48px}
-    .compare-wrap h2{font-size:20px;font-weight:800;color:var(--green-dark);margin-bottom:6px;letter-spacing:-.5px}
-    .compare-wrap p{font-size:13px;color:var(--ink3);margin-bottom:20px}
-    .ct{width:100%;border-collapse:collapse;font-size:12px}
-    .ct th{text-align:left;padding:10px 12px;font-size:10px;font-weight:700;color:var(--ink3);border-bottom:1px solid var(--border);font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px;background:var(--paper2)}
-    .ct td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:middle}
-    .ct tr:last-child td{border-bottom:none}
-    .ct tr:nth-child(even) td{background:var(--paper2)}
-    .cy{color:var(--green-mid);font-size:14px;font-weight:700}
-    .cn{color:var(--paper3);font-size:14px}
-    .cp{font-size:11px;color:var(--ink3);font-family:var(--mono)}
-    .faq-wrap h2{font-size:20px;font-weight:800;color:var(--green-dark);margin-bottom:20px;letter-spacing:-.5px}
-    .faq-item{border-bottom:1px solid var(--border)}
-    .faq-item:first-child{border-top:1px solid var(--border)}
-    .faq-q{width:100%;background:none;border:none;text-align:left;padding:14px 0;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--sans)}
-    .faq-q:hover{color:var(--green-dark)}
-    .faq-arrow{color:var(--green-muted);font-size:16px;transition:transform .2s;flex-shrink:0}
-    .faq-item.open .faq-arrow{transform:rotate(180deg)}
-    .faq-a{font-size:13px;color:var(--ink3);line-height:1.7;padding-bottom:14px;display:none}
-    .faq-item.open .faq-a{display:block}
-    .bottom-cta{text-align:center;padding:48px 0 0}
-    .bottom-cta h2{font-size:24px;font-weight:800;color:var(--green-dark);letter-spacing:-.5px;margin-bottom:8px}
-    .bottom-cta p{font-size:13px;color:var(--ink3);margin-bottom:20px}
-    .bottom-cta a{display:inline-block;background:var(--green-dark);color:white;padding:12px 28px;border-radius:var(--r);font-size:13px;font-weight:700;text-decoration:none}
-    .disclaimer{font-size:11px;color:var(--ink3);text-align:center;margin-top:16px;line-height:1.6}
-    @media(max-width:680px){.pro-grid,.trust-row{grid-template-columns:1fr}.pro-btns{grid-template-columns:1fr}.pro-btn.single{grid-column:span 1}.passes-grid{flex-direction:column;align-items:center}}
+    .pro-wrap{max-width:1060px;margin:auto;padding:52px 24px 80px;color:#183d2d;line-height:1.55;overflow-wrap:anywhere}
+    .pro-wrap a:not(.ncv-buy){color:#195537;text-underline-offset:3px}
+    .pro-wrap :focus-visible{outline:3px solid #38805a;outline-offset:3px}
+    .pro-wrap h1,.pro-wrap h2,.pro-wrap h3{line-height:1.2;letter-spacing:-.03em;margin:0}
+    .pro-wrap h1{font-size:clamp(31px,4vw,48px);letter-spacing:-.045em}
+    .pro-wrap h2{font-size:clamp(23px,3vw,30px)}
+    .pro-wrap p{color:#405c50;font-size:15px}
+    .pro-wrap .eyebrow{font:600 12px/1.6 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#296844;margin-bottom:12px}
+    .pro-intro,.register-story{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:36px}
+    .pro-intro p,.register-story p{margin:14px 0}
+    .pro-intro .ncv-buy{width:fit-content;display:inline-block;margin:4px 14px 8px 0}
+    .pro-intro a,.register-story a{font-size:15px;font-weight:700}
+    .pro-sample{background:#153f30;color:white;padding:clamp(16px,3vw,30px);border-radius:20px;box-shadow:0 12px 24px #204a3314}
+    .pro-sample figcaption{font:13px/1.6 var(--mono);color:#c1e9d0;margin-bottom:16px}
+    .pro-sample dl{display:grid;gap:10px}
+    .pro-sample dl div{background:white;border-radius:12px;color:#194730;padding:14px 18px}
+    .pro-sample dl div+div{background:#dff4e7}
+    .pro-sample dt{font-size:13px;font-weight:700}
+    .pro-sample dd{margin:5px 0 0;font-size:14px}
+    .pro-sample dd b{font-size:19px;display:block}
+    .pro-wrap .press{margin:26px 0 40px;font-size:14px}
+    .pro-wrap .ncv-prices{margin-top:20px;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .pro-wrap .ncv-prices section{display:flex;flex-direction:column;background:white;padding:21px}
+    .pro-wrap .ncv-prices .annual-plan{background:#e5f5eb;border:2px solid #397855;padding:20px}
+    .ncv-prices h3{font-size:19px}
+    .pro-wrap .ncv-prices strong{font-size:32px;line-height:1.4;margin:8px 0}
+    .ncv-prices strong small{font-size:14px;font-weight:500}
+    .pro-wrap .ncv-prices p{font-size:14px;margin-bottom:12px}
+    .ncv-prices .ncv-buy{margin:auto 0 0;font-size:15px}
+    .pro-wrap .terms-note{font-size:13px;margin:14px 0 36px}
+    .pro-wrap [id]{scroll-margin-top:90px}
+    .register-story{padding:30px 0;border-block:1px solid #c9ded2}
+    .register-story table{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed;background:white}
+    .register-story th,.register-story td{text-align:left;padding:12px 8px;border-bottom:1px solid #d5e5db}
+    .register-story th:first-child{width:17%}
+    .register-story th{background:#194730;color:white}
+    .register-story tr:last-child td{background:#ddf4e7;font-weight:700}
+    .register-story caption{text-align:left;font-size:13px;margin-bottom:8px}
+    .pro-questions{margin:36px 0}
+    .pro-questions details{border-bottom:1px solid #c9ded2;padding:16px 0}
+    .pro-questions summary{font-weight:700;cursor:pointer}
+    .pro-questions p{margin-top:10px}
+    .pro-guides ul{columns:2;column-gap:32px;list-style:none;padding:0;margin-top:12px;font-size:14px}
+    .pro-guides li{break-inside:avoid;padding:7px 0}
+    @media(max-width:800px){
+      .pro-wrap{padding:30px 16px 56px}
+      .pro-intro,.register-story,.pro-wrap .ncv-prices{grid-template-columns:minmax(0,1fr);gap:16px}
+      .pro-wrap .ncv-prices .annual-plan{order:-1}
+      .pro-guides ul{columns:1}
+      .pro-intro .ncv-buy{width:100%;margin-right:0}
+      .register-story table{font-size:13px}
+    }
   </style>
   <script src="https://js-de.sentry-cdn.com/263c778b9462a7bb5fa848cf4ed54d4a.min.js" crossorigin="anonymous"></script>
 </head>
@@ -164,21 +119,79 @@
 </header>
 
 <main class="pro-wrap">
- <div class="pro-hero"><div class="pro-hero-tag">For recruiters and HR teams</div><h1>Batch CV anonymisation, kept on your device.</h1><p>Prepare candidate CVs for client submission or blind review. Process up to 200 PDF or DOCX files per batch in your browser.</p></div>
- <div class="ncv-prices">
- <section><h2>Free</h2><strong>€0</strong><p>Basic redaction, one CV at a time. No account required.</p><a class="ncv-buy" href="/">Try the tool</a></section>
- <section><h2>Single CV</h2><strong><span data-price="single">€4.99</span> once</strong><p>All redaction modes and targets for one selected source CV. Review, correct selections and download again.</p><p>No subscription. A different source file needs a separate purchase.</p><a class="ncv-buy" href="/?offer=single">Choose your CV</a></section>
- <section><h2>Batch CV anonymisation</h2><strong><span data-price="annual">€99</span>/year</strong><p>Unlimited processing, up to 200 PDF/DOCX files per batch. All redaction options, ZIP downloads and workflow audit exports.</p><button class="ncv-buy" onclick="ncvStartCheckout('annual')">Get annual batch access</button><p>For one user. Renews annually until cancelled. Manage billing from the tool.</p></section>
- </div>
- <h2>Can I anonymise 100 CVs at once?</h2>
- <p>Yes. Annual batch access costs <span data-price="annual">€99</span> per year and supports up to 200 PDF or DOCX files per batch. Processing runs in your browser, and you can download the results as a ZIP. Review each result before sharing.</p>
- <p>Prices in EUR, including applicable tax. Existing purchases keep their purchased terms.</p>
- <h2>Your CV stays on your device.</h2><p>Stripe processes your payment. Online services handle licences, usage analytics and error reporting. We do not upload CV files for redaction. <a href="/privacy.html">Read how data is handled</a>.</p>
- <h2>What does one CV include?</h2><p>Use all redaction settings on the same source file, correct your selections and download again. The purchase is remembered in this browser. A newly edited source document is a different file; contact support if you need help with a correction or lost access.</p>
- <h2>Can I cancel the annual subscription?</h2><p>Yes. Use Manage billing in the tool or contact support. Cancelling renewal keeps access through the paid period. No refund or statutory consumer right is excluded by this statement.</p>
- <h2>Can I move access to another browser?</h2><p>Not automatically yet. Keep your Stripe receipt. If browser storage is cleared or you change devices, email <a href="mailto:support@nullifycv.com">support@nullifycv.com</a> so we can verify the purchase and explain the available options. Never send us your CV for payment support.</p>
- <h2>Does the tool find every identifier?</h2><p>No. Automatic detection can miss details or select text you want to retain. Review every exported document before sharing. Workflow logs are not compliance certificates.</p>
-<section><h2>Batch redaction workflow guides</h2><ul><li><a href="/bulk-cv-anonymization.html">Bulk CV Anonymization for Recruitment Teams</a></li><li><a href="/batch-resume-redaction.html">Batch Resume Redaction for US Recruiting</a></li><li><a href="/cv-redaction-for-staffing-agencies.html">CV Redaction for Staffing Agencies</a></li><li><a href="/blog/how-to-anonymize-100-cvs.html">How to Anonymize 100 CVs at Once</a></li><li><a href="/blog/candidate-privacy-recruitment-agencies.html">Candidate Privacy for Recruitment Agencies</a></li><li><a href="/blog/manual-vs-batch-cv-redaction.html">Manual vs Batch CV Redaction: Time and Cost Calculator</a></li></ul></section></main>
+  <div class="pro-intro">
+    <div>
+      <p class="eyebrow">NullifyCV Pro · For recruiters</p>
+      <h1>Redact CVs in batches. Keep track of every candidate.</h1>
+      <p>Prepare up to 200 PDF or DOCX files at a time in your browser. Share reviewed CVs with clients and keep the original filenames in a separate Excel register.</p>
+      <a class="ncv-buy" href="#plans">Compare plans</a>
+      <a href="#register">See the register ↓</a>
+    </div>
+    <figure class="pro-sample">
+      <figcaption>Fictional batch 47EE31C2 · 100 CVs</figcaption>
+      <dl>
+        <div><dt>For your client · ZIP</dt><dd><b>98 redacted files</b>Check each file before sending it.</dd></div>
+        <div><dt>For your team only · Excel</dt><dd><b>100 register entries</b>One CV needs review and one failed. Both stay out of the ZIP.</dd></div>
+      </dl>
+    </figure>
+  </div>
+  <p class="press">Featured in <a href="https://werf-en.nl/en/11-new-initiatives-that-highlight-recruitments-pain-points/" rel="noopener noreferrer">Werf&amp;’s roundup of 11 recruitment initiatives ↗</a></p>
+
+  <h2 id="plans">Choose how many CVs you need to process</h2>
+  <div class="ncv-prices">
+    <section>
+      <h3>Basic</h3>
+      <strong>Free</strong>
+      <p>Basic redaction for one CV at a time. No account required.</p>
+      <a class="ncv-buy ncv-secondary" href="/">Try basic redaction</a>
+    </section>
+    <section>
+      <h3>Single CV</h3>
+      <strong><span data-price="single">€4.99</span> <small>one time</small></strong>
+      <p>Use all redaction modes on one source CV. Adjust your selections and download again.</p>
+      <p>A different file needs a separate purchase.</p>
+      <a class="ncv-buy ncv-secondary" href="/?offer=single">Choose your CV</a>
+    </section>
+    <section class="annual-plan">
+      <h3>Pro · Batch redaction</h3>
+      <strong><span data-price="annual">€99</span> <small>per year</small></strong>
+      <p>All redaction settings. Unlimited batches of up to 200 files each.</p>
+      <p>Client ZIP, private Excel register and internal JSON audit.</p>
+      <p>One user. Renews annually until cancelled.</p>
+      <button type="button" class="ncv-buy" onclick="ncvStartCheckout('annual')">Get Pro for <span data-price="annual">€99</span>/year</button>
+    </section>
+  </div>
+  <p class="terms-note">Prices include applicable tax. Existing purchases keep their original terms. <a href="/blog/manual-vs-batch-cv-redaction.html#roi-form">Estimate time saved with your own CV volume →</a></p>
+
+  <section class="register-story" id="register" aria-labelledby="register-title">
+    <div>
+      <p class="eyebrow">Internal candidate register</p>
+      <h2 id="register-title">Your client wants to meet CV-037. Who is it?</h2>
+      <p>Match the batch code on the ZIP and the spreadsheet. Filter the ID column for 037 to find the original file, Sample_37.pdf.</p>
+      <p>Keep the Excel register and JSON audit private. Both contain original filenames, which may identify candidates.</p>
+      <a href="/examples/agency/fictional-register.xlsx" download>Download the 100-row example (.xlsx) ↓</a>
+    </div>
+    <table>
+      <caption>Fictional register · Selected rows</caption>
+      <thead><tr><th scope="col">ID</th><th scope="col">Original</th><th scope="col">Client file or status</th></tr></thead>
+      <tbody>
+        <tr><td>001</td><td>Sample_1.pdf</td><td>CV-001-redacted.pdf</td></tr>
+        <tr><td>005</td><td>Sample_5.pdf</td><td>Review required</td></tr>
+        <tr><td>010</td><td>Sample_10.pdf</td><td>Failed</td></tr>
+        <tr><td>037</td><td>Sample_37.pdf</td><td>CV-037-redacted.pdf</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="pro-questions">
+    <h2>Questions about processing and billing</h2>
+    <details><summary>Can I anonymise 100 CVs at once?</summary><p>Yes. Pro supports unlimited batches of up to 200 PDF or DOCX files each. Redacted PDFs are exported as PDFs. DOCX files are exported as plain text. Review the output before sharing.</p></details>
+    <details><summary>Where are CVs processed?</summary><p>Stripe processes your payment. Online services handle licences, usage analytics and error reporting. We do not upload CV files for redaction. <a href="/privacy.html">Read how data is handled</a>.</p></details>
+    <details><summary>What does one CV include?</summary><p>Use all redaction settings on the same source file, correct your selections and download again. The purchase is remembered in this browser. A newly edited source document is a different file. Contact support if you need help with a correction or lost access.</p></details>
+    <details><summary>Can I cancel the annual subscription?</summary><p>Yes. Use Manage billing in the tool or contact support. Cancelling renewal keeps access through the paid period. No refund or statutory consumer right is excluded by this statement.</p></details>
+    <details><summary>Can I move access to another browser?</summary><p>Not automatically yet. Keep your Stripe receipt. If browser storage is cleared or you change devices, email <a href="mailto:support@nullifycv.com">support@nullifycv.com</a> so we can verify the purchase and explain the available options. Never send us your CV for payment support.</p></details>
+    <details><summary>Does the tool find every identifier?</summary><p>No. Automatic detection can miss details or select text you want to retain. Review every exported document before sharing. Workflow logs are not compliance certificates.</p></details>
+  </section>
+<section class="pro-guides"><h2>Batch redaction workflow guides</h2><ul><li><a href="/bulk-cv-anonymization.html">Bulk CV Anonymization for Recruitment Teams</a></li><li><a href="/batch-resume-redaction.html">Batch Resume Redaction for US Recruiting</a></li><li><a href="/cv-redaction-for-staffing-agencies.html">CV Redaction for Staffing Agencies</a></li><li><a href="/blog/how-to-anonymize-100-cvs.html">How to Anonymize 100 CVs at Once</a></li><li><a href="/blog/candidate-privacy-recruitment-agencies.html">Candidate Privacy for Recruitment Agencies</a></li><li><a href="/blog/manual-vs-batch-cv-redaction.html">Manual vs Batch CV Redaction: Time and Cost Calculator</a></li></ul></section></main>
 <script src="checkout.js"></script>
 <footer class="foot" role="contentinfo">
   <span class="foot-brand">nullifycv.com</span>
