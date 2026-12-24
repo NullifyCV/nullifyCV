@@ -67,7 +67,7 @@ async function returnFromStripe(record, currency = 'usd') {
   vm.runInNewContext(checkoutScript, {
     window, document, indexedDB, location, history, URL, URLSearchParams,
     localStorage: { removeItem() {} }, activeLicence: null,
-    loadFile: file => { returnedFile = file; },
+    loadFile: (file, options) => { if (options?.restored) returnedFile = file; },
     setMode: mode => { returnedMode = mode; },
   });
   window.ncvValidate = async () => false;
@@ -98,4 +98,25 @@ test('returning from a cancelled UK checkout keeps GBP prices and the GBP link',
   const result = await returnFromStripe(undefined, 'gbp');
   assert.deepEqual(result.prices.map(price => price.textContent), ['£4.99', '£99']);
   assert.equal(result.location.href, 'https://www.nullifycv.com/?currency=gbp#tool');
+});
+
+test('file_upload counts genuine selections, including repeats, and skips checkout restoration', () => {
+  const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
+  const start = app.indexOf('function loadFile(');
+  const events = [];
+  const noop = () => {};
+  const ctx = {
+    window: { va: (type, data) => events.push(data.name) },
+    $: () => ({ style: {}, classList: { add: noop, remove: noop } }),
+    go: noop, clearError: noop, hidePhotoWarning: noop, fmtSize: noop,
+    setReprocessAvailable: noop
+  };
+  require('node:vm').runInNewContext(app.slice(start, app.indexOf('\n}', start) + 2), ctx);
+  const file = { name: 'fictional.pdf', size: 12 };
+  ctx.loadFile(file);
+  ctx.loadFile(file, { restored: true });
+  assert.equal(ctx.currentFile, file);
+  assert.deepEqual(events, ['file_upload']);
+  ctx.loadFile(file);
+  assert.deepEqual(events, ['file_upload', 'file_upload']);
 });

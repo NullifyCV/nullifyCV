@@ -176,7 +176,7 @@ function dov(e){e.preventDefault();$('drop').classList.add('over');}
 function ddr(e){e.preventDefault();$('drop').classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadFile(f);}
 function fsel(e){const f=e.target.files[0];if(f)loadFile(f);}
 
-function loadFile(file){
+function loadFile(file, { restored = false } = {}){
   const ext=file.name.split('.').pop().toLowerCase();
   if(!['pdf','docx','doc'].includes(ext)){showError('Please upload a PDF or DOCX file.');return;}
   clearError();
@@ -195,7 +195,7 @@ function loadFile(file){
   setReprocessAvailable(false);
   ['piiwrap','ss','prev','pad'].forEach(id=>$(id).classList.remove('show'));
   // Analytics: a file was uploaded (no filename or content sent — just the format)
-  if (window.va) window.va('event', { name: 'file_upload', format: ext });
+  if (!restored && window.va) window.va('event', { name: 'file_upload', format: ext });
   if(window.ncvFileChanged) window.ncvFileChanged();
 }
 

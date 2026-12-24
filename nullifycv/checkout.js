@@ -132,7 +132,7 @@
    if(item && Date.now()-item.created>MAX_AGE)await pending('delete');
    else if(item?.file){
     restoring=true;
-    try { loadFile(item.file); } finally { restoring=false; }
+    try { loadFile(item.file, { restored: true }); } finally { restoring=false; }
     await window.ncvValidate();
     if(item.mode && (item.mode==='standard'||activeLicence)){const modes=['standard','bias','client','eeoc'];setMode(item.mode,document.querySelectorAll('#mode-tabs .tab')[modes.indexOf(item.mode)]);}
     document.querySelectorAll('.tcard:not(.tcard-locked)').forEach(c=>{const on=item.selected.includes(c.dataset.key);c.classList.toggle('on',on);c.setAttribute('aria-checked',String(on));c.querySelector('.tbox').textContent=on?'✓':'';});
