@@ -180,6 +180,7 @@ function loadFile(file){
   const ext=file.name.split('.').pop().toLowerCase();
   if(!['pdf','docx','doc'].includes(ext)){showError('Please upload a PDF or DOCX file.');return;}
   clearError();
+  singleExport=null;
   currentFile=file;detectedPII=[];redactedText='';auditData=null;pdfPositions=[];
   hidePhotoWarning();
   $('fext').textContent=ext.toUpperCase();
@@ -200,6 +201,7 @@ function loadFile(file){
 
 function clearFile(){
   if(window.ncvFileChanged) setTimeout(()=>window.ncvFileChanged(),0);
+  singleExport=null;
   currentFile=null;$('frow').classList.remove('show');$('drop').style.display='';
   $('pbtn').disabled=true;$('fi').value='';setReprocessAvailable(false);clearError();pdfPositions=[];
   hidePhotoWarning();
@@ -829,7 +831,7 @@ function findPIIPositions(items, piiValues){
 
    `positions` and `imagePositions` are rectangles in PDF coordinate space
    (bottom-left origin), matching pdf.js text-item transforms.                  */
-async function buildRedactedPDF(rawBytes, positions, imagePositions){
+async function buildRedactedPDF(rawBytes, positions, imagePositions, onMaskPainted){
   if(typeof PDFLib==='undefined')
     throw new Error('pdf-lib not loaded — please reload the page.');
   if(typeof pdfjsLib==='undefined')
@@ -859,6 +861,7 @@ async function buildRedactedPDF(rawBytes, positions, imagePositions){
     iccUrl: '/vendor/pdfjs-6.5.438/iccs/'
   }).promise;
   const outDoc = await PDFLib.PDFDocument.create();
+  let maskPainted = false;
 
   for(let p=1; p<=srcDoc.numPages; p++){
     const page = await srcDoc.getPage(p);
@@ -889,6 +892,9 @@ async function buildRedactedPDF(rawBytes, positions, imagePositions){
       const cx = pdfX * RENDER_SCALE;
       const cy = (pageHeightPdf - pdfY - rh) * RENDER_SCALE;
       ctx.fillRect(cx, cy, rw * RENDER_SCALE, rh * RENDER_SCALE);
+      if ([cx,cy,rw,rh].every(Number.isFinite) && rw>0 && rh>0 &&
+          cx<canvas.width && cy<canvas.height &&
+          cx+rw*RENDER_SCALE>0 && cy+rh*RENDER_SCALE>0) maskPainted = true;
     }
 
     // Flatten the canvas to a JPEG and embed it as the entire page.
@@ -908,7 +914,9 @@ async function buildRedactedPDF(rawBytes, positions, imagePositions){
     });
   }
 
-  return await outDoc.save();
+  const output = await outDoc.save();
+  if (maskPainted && output?.length && typeof onMaskPainted === 'function') onMaskPainted();
+  return output;
 }
 
 /* Convert a data: URL to a Uint8Array of its decoded bytes. */
@@ -1218,12 +1226,34 @@ function showPIIList(piiItems){
 /* ── Downloads ───────────────────────────────────────────────────────────── */
 let _redactedPdfBytes=null;
 
+// One attempt per processing run. A browser cannot confirm a save to disk.
+let singleExport = null;
+function queueSingleExport(run, changed) {
+  if (singleExport !== run || run.file !== currentFile) return;
+  run.changed = changed;
+  setTimeout(() => {
+    if (singleExport !== run || run.file !== currentFile || run.started) return;
+    if (_redactedPdfBytes) downloadRedactedPDF();
+    else downloadRedactedText();
+  }, 400);
+}
+function singleExportStarted() {
+  const run = singleExport;
+  if (!run || run.file !== currentFile || run.started) return;
+  run.started = true;
+  if (!run.changed) return;
+  try {
+    if (typeof window.va === 'function') window.va('event', { name: 'single_redacted_export_started' });
+  } catch { /* Measurement is optional. */ }
+}
+
 function downloadRedactedPDF(){
   if(!_redactedPdfBytes){downloadRedactedText();return;}
   const baseName=currentFile.name.replace(/\.[^.]+$/,'');
   const blob=new Blob([_redactedPdfBytes],{type:'application/pdf'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=baseName+'_NULLIFIED.pdf';a.click();
+  singleExportStarted();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
@@ -1240,6 +1270,7 @@ function downloadRedactedText(){
   const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=baseName+'_NULLIFIED.txt';a.click();
+  singleExportStarted();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
@@ -1266,6 +1297,8 @@ async function go(){
   if(!currentFile)return;
   if(window.ncvValidate) await window.ncvValidate();
   clearError();_redactedPdfBytes=null;
+  const run = singleExport = {file: currentFile, started: false, changed: false};
+  let maskPainted = false;
   const btn=$('pbtn');btn.disabled=true;
   btn.innerHTML='<div class="spin" style="border-top-color:var(--green-muted);width:11px;height:11px;margin:0;"></div> Nullifying...';
   $('ss').classList.add('show');$('spin').style.display='';
@@ -1323,7 +1356,7 @@ async function go(){
       await slp(100);
 
       if(positions.length>0 || imagesToRedact.length>0){
-        _redactedPdfBytes=await buildRedactedPDF(rawBytes,positions,imagesToRedact);
+        _redactedPdfBytes=await buildRedactedPDF(rawBytes,positions,imagesToRedact,()=>{ maskPainted=true; });
         const photoNote = imagesToRedact.length > 0
           ? ' + ' + imagesToRedact.length + ' image' + (imagesToRedact.length===1?'':'s')
           : '';
@@ -1385,10 +1418,7 @@ async function go(){
         disclaimer:'Application-generated activity record. Review required; not legal advice.'};
 
       // Download redacted PDF if we have it, otherwise text
-      setTimeout(()=>{
-        if(_redactedPdfBytes)downloadRedactedPDF();
-        else downloadRedactedText();
-      },400);
+      queueSingleExport(run, _redactedPdfBytes ? maskPainted : redactedText !== text);
 
       btn.disabled=false;
       if(_redactedPdfBytes){
@@ -1426,7 +1456,7 @@ async function go(){
         processing_location:'browser',network_measurement:false,items_nullified:detectedPII.length,
         disclaimer:'Consistent with GDPR Article 5. Not legal advice.'};
 
-      setTimeout(downloadRedactedText,400);
+      queueSingleExport(run, redactedText !== text);
       btn.disabled=false;
       btn.innerHTML='Download again';btn.onclick=downloadRedactedText;
       setReprocessAvailable(true);
