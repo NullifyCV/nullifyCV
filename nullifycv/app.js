@@ -1228,6 +1228,18 @@ let _redactedPdfBytes=null;
 
 // One attempt per processing run. A browser cannot confirm a save to disk.
 let singleExport = null;
+
+// Keep repeat downloads and the audit together without using source metadata.
+function singleExportName() {
+  const run = singleExport?.file === currentFile ? singleExport : null;
+  if (!run) return 'CV';
+  if (!run.exportName) {
+    const id = window.crypto?.randomUUID?.().replace(/-/g, '').slice(0,12);
+    run.exportName = id ? 'CV-' + id.toUpperCase() : 'CV';
+  }
+  return run.exportName;
+}
+
 function queueSingleExport(run, changed) {
   if (singleExport !== run || run.file !== currentFile) return;
   run.changed = changed;
@@ -1249,19 +1261,18 @@ function singleExportStarted() {
 
 function downloadRedactedPDF(){
   if(!_redactedPdfBytes){downloadRedactedText();return;}
-  const baseName=currentFile.name.replace(/\.[^.]+$/,'');
+  const baseName=singleExportName();
   const blob=new Blob([_redactedPdfBytes],{type:'application/pdf'});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download=baseName+'_NULLIFIED.pdf';a.click();
+  const a=document.createElement('a');a.href=url;a.download=baseName+'-redacted.pdf';a.click();
   singleExportStarted();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
 function downloadRedactedText(){
-  const baseName=currentFile.name.replace(/\.[^.]+$/,'');
+  const baseName=singleExportName();
   const sep='═'.repeat(42);
   const content=['NULLIFYCV — DE-IDENTIFIED DOCUMENT','nullifycv.com',sep,
-    'Original file : '+currentFile.name,
     'Processed     : '+new Date().toISOString(),
     'Engine        : pdf.js 3.11.174 + pdf-lib 1.17.1 / mammoth 1.6.0',
     'Processing    : local browser (application-reported)',
@@ -1269,19 +1280,19 @@ function downloadRedactedText(){
     sep,'',redactedText].join('\n');
   const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download=baseName+'_NULLIFIED.txt';a.click();
+  const a=document.createElement('a');a.href=url;a.download=baseName+'-redacted.txt';a.click();
   singleExportStarted();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 
 function dlAudit(){
   const data=auditData||{tool:'NullifyCV v2.3.1',site:'nullifycv.com',
-    timestamp:new Date().toISOString(),file:currentFile?currentFile.name:'none',
+    timestamp:new Date().toISOString(),file:singleExportName(),
     processing_location:'browser',network_measurement:false,items_nullified:detectedPII.length,
     disclaimer:'Application-generated activity record. Review required; not legal advice.'};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='nullifycv_audit_'+Date.now()+'.json';a.click();
+  const a=document.createElement('a');a.href=url;a.download=singleExportName()+'-audit.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
   // Analytics: who downloads the audit log? These are trust-conscious users —
   // the ones who care about verification. Key signal for our differentiation.
@@ -1395,7 +1406,7 @@ async function go(){
 
       auditData={tool:'NullifyCV v2.3.1',site:'nullifycv.com',
         report_id:'NCV-'+Date.now(),timestamp:new Date().toISOString(),
-        file:currentFile.name,file_size_bytes:currentFile.size,
+        file:singleExportName(),file_size_bytes:currentFile.size,
         processing_engine:'pdf.js@3.11.174 + pdf-lib@1.17.1',
         output_format:_redactedPdfBytes?'redacted PDF (black bars)':'plain text',
         processing_location:'browser',network_measurement:false,
@@ -1452,7 +1463,7 @@ async function go(){
 
       auditData={tool:'NullifyCV v2.3.1',site:'nullifycv.com',
         report_id:'NCV-'+Date.now(),timestamp:new Date().toISOString(),
-        file:currentFile.name,processing_engine:'mammoth@1.6.0',
+        file:singleExportName(),processing_engine:'mammoth@1.6.0',
         processing_location:'browser',network_measurement:false,items_nullified:detectedPII.length,
         disclaimer:'Consistent with GDPR Article 5. Not legal advice.'};
 
