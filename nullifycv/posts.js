@@ -71,7 +71,7 @@ const BLOG_POSTS = [
   {
     slug:        'redact-cv-client-submission',
     title:       'How to Redact a CV for Client Submission — A Recruiter\'s Guide',
-    description: 'How to redact a candidate\'s CV before sending it to a client. Protect candidate data, prevent poaching, and stay privacy-conscious.',
+    description: 'How to redact a candidate\'s CV before sending it to a client. Reduce direct-contact risk and prepare reviewed candidate profiles for clients.',
     date:        '2026-05-29',
     dateLabel:   'May 2026',
     lang:        'en',
