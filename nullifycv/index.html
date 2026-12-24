@@ -424,6 +424,18 @@
     </button>
   </div>
 
+  <div style="background:var(--paper);border:1px solid var(--green-bg2);border-radius:var(--rl);padding:16px;margin-bottom:16px">
+    <label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:15px">
+      <input type="checkbox" id="batch-mask-images" autocomplete="off" aria-describedby="batch-image-help"
+             style="width:18px;height:18px;flex:none;accent-color:var(--green)">
+      <strong>Mask all embedded PDF images for this batch</strong>
+    </label>
+    <p id="batch-image-help" style="font-size:13px;line-height:1.55;color:var(--ink3);margin:8px 0 0 28px">
+      Off by default. PDFs with detected images stay out of the ZIP unless selected.
+      This covers photos, logos and charts with black boxes. Unverified images still require review.
+      No OCR or face recognition. Check each export before sharing. Word exports are text only.
+    </p>
+  </div>
   <!-- Drop zone -->
   <div id="batch-drop"
        onclick="document.getElementById('batch-fi').click()"
@@ -549,7 +561,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="vendor/libphonenumber-js/libphonenumber-max.js"></script>
 <script src="/candidate-register.js"></script>
-<script src="app.js?v=neutral-single-1"></script>
+<script src="app.js?v=kr-locality-1"></script>
 <script src="checkout.js"></script>
 <script src="/analytics-filter.js" defer></script><script defer src="/_vercel/insights/script.js"></script>
 <script src="/sample-cv.js?v=locales-1" defer></script>

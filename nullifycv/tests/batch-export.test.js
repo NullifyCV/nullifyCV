@@ -20,7 +20,8 @@ function pdfSource(lines) {
     return { str, x: 50, y, w: str.length * 6, h: 12, pageNum,
       sourceStart, sourceEnd: sourceStart + str.length, maskCoordinatesSupported: supported };
   });
-  return { text: text.trimEnd(), items, rawBytes: raw, numPages: 2 };
+  return { text: text.trimEnd(), items, rawBytes: raw, numPages: 2,
+    pageOpCounts: [{page:1,ops:{showText:1}},{page:2,ops:{showText:1}}] };
 }
 
 const email = 'fixture@example.test';

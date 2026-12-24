@@ -155,7 +155,7 @@ function showPhotoWarning(count) {
     if (status && status.parentNode) status.parentNode.insertBefore(w, status);
   }
   const plural = count === 1 ? '' : 's';
-  w.innerHTML = '<span style="font-size:14px;line-height:1;">⚠</span><div><strong>'+count+' photo'+plural+' detected but not redacted.</strong> Photos are kept in <em>Standard</em> mode. Switch to <strong>Bias Strip</strong>, <strong>Client Submission</strong>, or <strong>EEOC Blind Review</strong> mode and re-process to remove them.</div>';
+  w.innerHTML = '<span style="font-size:14px;line-height:1;">⚠</span><div><strong>'+count+' image'+plural+' detected but not redacted.</strong> Images are kept in <em>Standard</em> mode. Switch to <strong>Bias Strip</strong>, <strong>Client Submission</strong>, or <strong>EEOC Blind Review</strong> mode to select images for removal. Check every page before sharing.</div>';
   w.style.display = 'flex';
 }
 function hidePhotoWarning() {
@@ -400,7 +400,8 @@ async function extractPDFData(file, trackBatchSource = false){
       }
 
       // Stash diagnostic info for the audit log
-      pageOpCounts.push({ page: p, ops: opCounts });
+      pageOpCounts.push({ page: p, ops: opCounts, width:viewport.width, height:pageHeight,
+        simple:batchPageGeometry && stack.length===0 && formStack.length===0 });
     } catch (e) {
       // If we can't read the operator list (corrupted PDF, unusual format),
       // we degrade gracefully — text redaction still works, photos may survive.
@@ -429,6 +430,11 @@ async function extractPDFData(file, trackBatchSource = false){
    - Position: typically in upper half or in a sidebar
    We err on the side of redacting — false positives (extra black box) are
    less harmful than false negatives (photo survives). */
+// Position and shape only suggest a portrait. Never use this to exempt an image.
+function portraitCandidate(img, height) {
+  return img.pageNum===1 && img.w>=36 && img.h>=36 && img.w/img.h>=0.55 &&
+    img.w/img.h<=1.35 && img.y+img.h/2>=height*0.68 && img.h<=height*0.32;
+}
 function filterToLikelyPhotos(images, numPages) {
   const A4_WIDTH = 595;   // PDF points (1pt = 1/72 inch)
   const A4_HEIGHT = 842;
@@ -445,7 +451,7 @@ function filterToLikelyPhotos(images, numPages) {
     const areaPct = (area / A4_AREA) * 100;
 
     // Reject: too small (icons, tiny decorations)
-    if (img.w < 60 || img.h < 60) {
+    if ((img.w < 60 || img.h < 60) && !portraitCandidate(img, A4_HEIGHT)) {
       reasons.push('too_small');
     }
     // Reject: too large (full-page backgrounds)
@@ -531,7 +537,7 @@ function showImagePicker(images, pageCanvases, suggestedRedactions) {
       <div class="imgpick-modal" role="dialog" aria-modal="true" aria-labelledby="imgpick-title">
         <div class="imgpick-header">
           <h3 id="imgpick-title">Which images should be redacted?</h3>
-          <p class="imgpick-sub">We found ${items.length} image${items.length===1?'':'s'} in this CV. Profile photos are pre-selected. Uncheck any decorative shapes you want to keep.</p>
+          <p class="imgpick-sub">We found ${items.length} image${items.length===1?'':'s'} in this CV. Suggestions use size and position. Review every image for photos and personal details, including text inside graphics.</p>
         </div>
         <div class="imgpick-grid" id="imgpick-grid"></div>
         <div class="imgpick-actions">
@@ -670,15 +676,11 @@ function findPIIPositions(items, piiValues){
     //
     // Email addresses are special: we keep @ and . since those are the key
     // delimiters distinguishing emails from random adjacent digits.
-    const stripForCompare = (s, keepDots) => {
-      // Keep letters, digits, @ — and dots only for email-like values
-      const allowed = keepDots ? /[a-zA-Z0-9@.]/ : /[a-zA-Z0-9@]/;
-      let out = '';
-      for (const c of s) if (allowed.test(c)) out += c;
-      return out;
-    };
-    const isEmailLike = /@/.test(valTrim);
-    const valStripped = stripForCompare(valTrim, isEmailLike).toLowerCase();
+    // Use one alphabet for both the needle and the PDF item map. A Korean
+    // street must never reduce to just its house number.
+    const allowed = entry.type === 'ADDRESS' ? /[\p{L}\p{M}\p{N}]/u :
+      entry.type === 'NAME' ? /[\p{L}\p{M}]/u : /@/.test(valTrim) ? /[a-zA-Z0-9@.]/ : /[a-zA-Z0-9@]/;
+    const valStripped = Array.from(valTrim).filter(c=>allowed.test(c)).join('').toLowerCase();
     if (!valStripped) {
       diagnostics.dropped.push({ value: piiVal, reason: 'empty_after_strip' });
       continue;
@@ -691,7 +693,6 @@ function findPIIPositions(items, piiValues){
       const charToItem=[];
       for(let i=0;i<lineItems.length;i++){
         for(const c of lineItems[i].str){
-          const allowed = isEmailLike ? /[a-zA-Z0-9@.]/ : /[a-zA-Z0-9@]/;
           if(!allowed.test(c))continue;
           stripped+=c;
           charToItem.push(i);
@@ -738,7 +739,6 @@ function findPIIPositions(items, piiValues){
         const l1h=l1.items[0]?.h||10;
         if(Math.abs(l1.y-l2.y)>l1h*3)continue;
         // Build punctuation-stripped combined string with char-to-item mapping
-        const allowed = isEmailLike ? /[a-zA-Z0-9@.]/ : /[a-zA-Z0-9@]/;
         let combined = '';
         const itemMap = [];
         for(const it of l1.items){
@@ -831,7 +831,8 @@ function findPIIPositions(items, piiValues){
 
    `positions` and `imagePositions` are rectangles in PDF coordinate space
    (bottom-left origin), matching pdf.js text-item transforms.                  */
-async function buildRedactedPDF(rawBytes, positions, imagePositions, onMaskPainted){
+async function buildRedactedPDF(rawBytes, positions, imagePositions, onMaskPainted, onImagesVerified){
+  let verifiedImages=0;
   if(typeof PDFLib==='undefined')
     throw new Error('pdf-lib not loaded — please reload the page.');
   if(typeof pdfjsLib==='undefined')
@@ -897,6 +898,22 @@ async function buildRedactedPDF(rawBytes, positions, imagePositions, onMaskPaint
           cx+rw*RENDER_SCALE>0 && cy+rh*RENDER_SCALE>0) maskPainted = true;
     }
 
+    if (onImagesVerified) {
+      for (const r of pageRects) {
+        if (r.kind!=='image') continue;
+        const x=Math.floor(r.x*RENDER_SCALE), y=Math.floor((pageHeightPdf-r.y-r.h)*RENDER_SCALE);
+        const w=Math.ceil((r.x+r.w)*RENDER_SCALE)-x, h=Math.ceil((pageHeightPdf-r.y)*RENDER_SCALE)-y;
+        if (x<0 || y<0 || w<=0 || h<=0 || x+w>canvas.width || y+h>canvas.height)
+          throw Error('Image outside page');
+        for (let row=0;row<h;row+=64) {
+          const pixels=ctx.getImageData(x,y+row,w,Math.min(64,h-row)).data;
+          for (let j=0;j<pixels.length;j+=4)
+            if (pixels[j] || pixels[j+1] || pixels[j+2] || pixels[j+3]!==255)
+              throw Error('Uncovered image');
+        }
+        verifiedImages++;
+      }
+    }
     // Flatten the canvas to a JPEG and embed it as the entire page.
     // JPEG at 0.92 keeps text readable while controlling file size.
     const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
@@ -915,6 +932,8 @@ async function buildRedactedPDF(rawBytes, positions, imagePositions, onMaskPaint
   }
 
   const output = await outDoc.save();
+  if (onImagesVerified && maskPainted && output?.length && verifiedImages===imagePositions.length)
+    onImagesVerified();
   if (maskPainted && output?.length && typeof onMaskPainted === 'function') onMaskPainted();
   return output;
 }
@@ -929,11 +948,71 @@ function _dataUrlToBytes(dataUrl){
 }
 
 /* ── DOCX text extraction via mammoth ────────────────────────────────────── */
-async function extractDOCXText(file){
+// Mammoth exports only body text. Never append a header to the output.
+// Read referenced, local Word parts only. Bound the extra XML processing.
+async function readWordNameHeaders(bytes) {
+  const zip = await JSZip.loadAsync(bytes);
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  async function xml(path, limit) {
+    const part = zip.file(path);
+    if (!part) throw new Error('Missing document part');
+    const data = await new Promise((resolve,reject)=>{
+      const chunks = [];
+      let size = 0;
+      const stream = part.internalStream('uint8array');
+      stream.on('data',chunk=>{
+        size += chunk.length;
+        if (size > limit) {
+          stream.pause();
+          reject(new Error('Document part too large'));
+        } else chunks.push(chunk);
+      }).on('error',reject).on('end',()=>resolve(new Blob(chunks))).resume();
+    });
+    const raw = await data.text();
+    if (/<!DOCTYPE|<!ENTITY/i.test(raw)) throw new Error('Unsupported document XML');
+    const doc = new DOMParser().parseFromString(raw,'application/xml');
+    if (doc.getElementsByTagNameNS('*','parsererror').length) throw new Error('Invalid document XML');
+    return doc;
+  }
+  const elements = (node,key) => Array.from(node.getElementsByTagNameNS(W,key));
+  const body = await xml('word/document.xml', 4194304);
+  if (body.documentElement.namespaceURI!==W) throw new Error('Unsupported document namespace');
+  const ids = new Set(elements(body,'headerReference').map(ref=>ref.getAttributeNS(R,'id')));
+  if (!ids.size) return [];
+  if (ids.size>8 || ids.has(null)) throw new Error('Unsupported header references');
+  const rels = await xml('word/_rels/document.xml.rels',262144);
+  const links = Array.from(rels.getElementsByTagNameNS('*','Relationship'));
+  const lines = [];
+  for (const id of ids) {
+    const matches = links.filter(link=>link.getAttribute('Id')===id);
+    const rel = matches[0];
+    if (matches.length!==1 || rel.getAttribute('Type')!==R+'/header' ||
+        !['Internal',null].includes(rel.getAttribute('TargetMode'))) throw new Error('Invalid header reference');
+    const target = rel.getAttribute('Target') || '';
+    if (!/^(?:\/word\/)?header[0-9]*\.xml$/i.test(target)) throw new Error('Unsupported header path');
+    const doc = await xml('word/'+target.split('/').pop(),262144);
+    if (doc.documentElement.namespaceURI!==W || doc.documentElement.localName!=='hdr') throw new Error('Invalid header');
+    for (const p of elements(doc,'p')) {
+      if (elements(p,'del').length || elements(p,'vanish').length || elements(p,'instrText').length ||
+          elements(p,'p').length || elements(p,'br').length || elements(p,'tab').length) continue;
+      const text = elements(p,'t').map(t=>t.textContent).join('').trim();
+      const prominent = elements(p,'sz').some(sz=>Number(sz.getAttributeNS(W,'val'))>=32);
+      if (text) lines.push({text,prominent});
+    }
+  }
+  return lines;
+}
+
+async function extractDOCXText(file,header){
   if(typeof mammoth==='undefined')throw new Error('mammoth.js not loaded — please reload.');
   const ab=await file.arrayBuffer();
   const result=await mammoth.extractRawText({arrayBuffer:ab});
   if(!result.value||!result.value.trim())throw new Error('Could not extract text from this DOCX file.');
+  if (header) {
+    try { Object.assign(header,wordHeaderEvidence(await readWordNameHeaders(ab))); }
+    catch { header.uncertain=true; }
+  }
   return result.value;
 }
 
@@ -943,10 +1022,85 @@ const NAME_BLOCKLIST = new Set([
   'curriculum vitae','curriculum vitæ','résumé','resume','cv','personal details',
   'personal information','contact details','contact information','about me',
   'profile','professional summary','executive summary','biography','bio',
+  'ervaring','stageervaring','praktijkervaring','projectervaring','beroepservaring',
   'work experience','werkervaring','opleiding','opleidingen','education',
   'skills','vaardigheden','talen','languages','interesses','hobbies','interests',
   'references','referenties','personalia','contact',
 ]);
+
+// An experience heading followed by a work date can resemble a street
+// ending in "ring". Check the original lines before recording any target.
+function dutchHistoryHeading(text, start) {
+  const lineStart = text.lastIndexOf('\n',start-1)+1;
+  const prefix = text.slice(lineStart,start);
+  if (!/^[\t \u00a0]*(?:[•·–-][\t ]*)?(?:(?:professionele|relevante|praktische|recente|overige|internationale|mijn)[\t \u00a0]+)?$/iu.test(prefix)) return false;
+  const rest = text.slice(start,start+120);
+  return /^(?:werk|stage|praktijk|project|beroeps)?ervaring\s+(?:(?:0?[1-9]|1[0-2])[./-])?(?:19|20)\d{2}(?![\p{L}\p{N}])/iu.test(rest);
+}
+
+// Keep the original spelling and offsets for the export verifiers.
+function plausibleCvName(raw) {
+  const value = raw.normalize('NFC').trim().replace(/\s+/gu,' ');
+  if (!value || value.length > 80 || NAME_BLOCKLIST.has(value.toLowerCase())) return false;
+  if (/^(?:professionele|relevante|praktische|recente|overige|internationale|mijn) (?:werk|stage|praktijk|project|beroeps)?ervaring$/iu.test(value)) return false;
+  if (/\b(?:manager|analyst|consultant|engineer|developer|lead|director|specialist|coordinator|assistant|designer|officer|intern|recruiter|architect|technician|supervisor|experience|summary|profile|skills|employment|education|references|curriculum|resume|operations|marketing|sales|human resources|customer service|project management|business administration)\b/iu.test(value)) return false;
+  if (/^[가-힣]{2,4}$/u.test(value)) {
+    return /^[김이박최정강조윤장임한오서신권황안송전홍유고문손양배백허남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용]/u.test(value) &&
+      !/^(?:지원자|성명|이름|연락처|경력|학력|기술|주소|자기소개|인적사항|이력서|전화번호|지원분야|업무경력|주요경력)$/u.test(value);
+  }
+  const words = value.replace(/,\s*/u,' ').split(' ');
+  if (words.length < 2 || words.length > 6) return false;
+  let substantial = 0;
+  for (const [i,word] of words.entries()) {
+    if (i > 0 && i < words.length-1 && /^(?:van|von|der|den|de|da|di|do|du|del|della|dos|das|des|la|le|el|al|bin|ten|ter|te|zu|zur|und|y|v[.]|['’]t)$/iu.test(word)) continue;
+    if (/^\p{Lu}\.$/u.test(word)) continue;
+    if (!/^(?:[dl]['’])?[\p{Lu}\p{Lt}][\p{L}\p{M}]*(?:['’‐‑-][\p{L}\p{M}]+)*$/u.test(word) || word.length < 2) return false;
+    substantial++;
+  }
+  return substantial >= 2;
+}
+
+// A header is supporting evidence, not part of the text being exported.
+function wordHeaderEvidence(lines) {
+  const names = new Map();
+  for (const {text,prominent} of lines) {
+    const raw = text.trim().replace(/\s+/gu,' ');
+    const value = raw.replace(/^(?:full name|name|naam|nom|nombre|nimi|namn|성명|이름)\s*[:：]\s*/iu,'');
+    if (!prominent && value===raw) continue;
+    if (!plausibleCvName(value) ||
+        /\b(?:agency|recruitment|staffing|solutions|services|partners|group|company|consulting|gmbh|ltd|inc|llc|bv|limited|corp|confidential|candidate|application|page|resume|private|template|copyright|resources|personnel|technologies|global|talent|careers|university|college|hospital|hotel)\b/iu.test(value)) continue;
+    names.set(value.normalize('NFC').toLowerCase(),value);
+  }
+  if (names.size>1) return {uncertain:true};
+  return {name:names.values().next().value};
+}
+
+function matchWordHeader(text,pii,header,onTarget) {
+  if (!header?.name) return;
+  const key = value=>value.normalize('NFC').replace(/\s+/gu,' ').trim().toLowerCase();
+  if (pii.some(p=>p.type==='NAME' && key(p.value)!==key(header.name))) header.uncertain=true;
+  const pattern=header.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+  const known = new Set(pii.filter(p=>p.type==='NAME').map(p=>p.value.toLowerCase()));
+  for (const match of text.matchAll(new RegExp(pattern,'giu'))) {
+    const value=match[0];
+    if (onTarget) onTarget({start:match.index,end:match.index+value.length});
+    if (known.has(value.toLowerCase())) continue;
+    known.add(value.toLowerCase());
+    pii.push({type:'NAME',label:'Full name',value,conf:'high'});
+  }
+  pii.sort((a,b)=>b.value.length-a.value.length);
+}
+
+// Treat remaining standalone name components as uncertain, not as permission
+// to erase unrelated words. Compare only after verified replacements.
+function wordHeaderResidual(output,header) {
+  if (!header?.name) return false;
+  const tokens = value => value.normalize('NFC').toLowerCase().match(/[\p{L}\p{M}]+/gu) || [];
+  const parts = tokens(header.name).filter(s=>s.length>=2 &&
+    !/^(?:van|von|de|der|den|del|da|di|do|du|della|dos|das|des|la|le|el|al|bin|ten|ter|te|zu|zur)$/u.test(s));
+  const remaining = new Set(tokens(output.replace(/\[[A-Z_]+ NULLIFIED\]/g,' ')));
+  return parts.some(s=>remaining.has(s));
+}
 
 /* ── Positional name detection ───────────────────────────────────────────── */
 /* Finds the candidate's name by visual position on page 1, not extraction order.
@@ -1008,32 +1162,7 @@ function findNameByPosition(items) {
   // stack a tagline, banner, "Curriculum Vitae" header, etc. above the name.
   const topLines = lines.slice(0, 10);
 
-  // What "looks like a name"? A line of 2-4 capitalized words, alphabetic only,
-  // total 4-60 chars, no digits/punctuation other than spaces/hyphens/commas/dots.
-  // REQUIRES at least 2 words — single-word matches are too unreliable
-  // (could be section headers, job titles, etc.). Multi-line names are handled
-  // separately below.
-  const looksLikeName = (text) => {
-    if (text.length < 4 || text.length > 60) return false;
-    if (/[0-9@:/]/.test(text)) return false; // digits/email/url indicators
-    if (NAME_BLOCKLIST.has(text.toLowerCase())) return false;
-    // Allow letters (incl. accented), spaces, hyphens, single comma, single period
-    if (!/^[A-Za-zÀ-ÿ' .,\-]+$/.test(text)) return false;
-    // Strip trailing comma/period for word counting
-    const cleaned = text.replace(/[,.]+$/g, '').trim();
-    // Split on commas-with-spaces or just whitespace
-    const words = cleaned.split(/[, ]+/).filter(w => w.length > 0);
-    if (words.length < 2 || words.length > 4) return false;
-    // Each word: at least 2 chars, starts with uppercase or is fully uppercase
-    for (const w of words) {
-      if (w.length < 2) return false;
-      // Allow particles like "del", "van", "von" (lowercase) only if NOT first word
-      if (w === w.toLowerCase() && w.length > 4) return false;
-      const first = w[0];
-      if (first !== first.toUpperCase()) return false;
-    }
-    return true;
-  };
+  const looksLikeName = plausibleCvName;
 
   // Scan top lines for the FIRST one that looks like a name.
   // Also handles multi-line names (Kevin/Nlandu — single capitalized word on
@@ -1045,8 +1174,9 @@ function findNameByPosition(items) {
     const text = line.text;
 
     // Single-line name match (2+ words)
-    if (looksLikeName(text)) {
-      results.push({ value: text, items: line.items.slice() });
+    const candidate = text.replace(/^(?:full name|name|naam|nom|nombre|nimi|namn|성명|이름)\s*[:：]\s*/iu,'');
+    if (looksLikeName(candidate)) {
+      results.push({ value: candidate, items: line.items.slice() });
       break;
     }
 
@@ -1062,7 +1192,8 @@ function findNameByPosition(items) {
         const yGap = line.y - nextLine.y;
         const lh = Math.max(line.fontSize, nextLine.fontSize);
         if (Math.abs(x1 - x2) <= 15 && yGap > 0 && yGap <= lh * 3) {
-          if (!NAME_BLOCKLIST.has(text.toLowerCase()) &&
+          if (plausibleCvName(text + ' ' + nextLine.text) &&
+              !NAME_BLOCKLIST.has(text.toLowerCase()) &&
               !NAME_BLOCKLIST.has(nextLine.text.toLowerCase())) {
             results.push({
               value: text + ' ' + nextLine.text,
@@ -1086,6 +1217,11 @@ function hybridPhoneMatches(text) {
     const prefix = text.slice(text.lastIndexOf('\n', start - 1) + 1, start);
     const raw = text.slice(start, end);
     const identifier = /^\s*(?:KvK|Project ID|Invoice|ISBN|Budget|Serial(?: number)?|Version|Certificate|Employee ID|Personnel number|Account number|VAT|Reference|Order|SKU)\s*:\s*$/i.test(prefix);
+    // Grouped financial amounts can resemble a national 3-3-4 number.
+    // Leave ambiguous rows to the independent batch review check.
+    if (/^\d{3}[ .]\d{3}[ .]\d{4}$/.test(raw) &&
+        (/(?:\b(?:EUR|USD|GBP|CAD|SEK|KRW)|[€$£₩])[ \t]*$/i.test(prefix) ||
+         /^[ \t]*(?:EUR|USD|GBP|CAD|SEK|KRW)\b/i.test(text.slice(end,end+12)))) return;
     // Preserve explicit international numbers in ambiguous serial fields, except all-zero placeholders.
     if (identifier && (!/^\s*Serial\s*:/i.test(prefix) || !/^(?:\+|00)/.test(raw) || /^0+$/.test(raw.replace(/\D/g,'')))) return;
     if (/[\p{L}\p{N}@]/u.test(text[start-1] || '') || /[\p{L}\p{N}@]/u.test(text[end] || '')) return;
@@ -1097,10 +1233,48 @@ function hybridPhoneMatches(text) {
     for (const m of text.matchAll(pattern.re)) add(m.index,m.index+m[0].length);
   }
   for (const m of lib.findPhoneNumbersInText(text,{leniency:'POSSIBLE'})) add(m.startsAt,m.endsAt);
-  // National numbers without a country are ambiguous: only expand detection in explicit contact fields.
+  // National numbers without a country are ambiguous: check explicit contact fields first.
   for (const m of text.matchAll(/(?:^|\n)[ \t]*(?:phone|tel\.?|telephone|mobile|contact|telefoon|mobiel|telefon|téléphone|tél\.?|teléfono)[ \t]*:[ \t]*((?:\+|00)?\d[\d ().-]{5,30}\d)/giu)) {
     const raw=m[1], digits=raw.replace(/\D/g,'');
     if (digits.length>=7 && digits.length<=15) add(m.index+m[0].length-raw.length,m.index+m[0].length);
+  }
+  // Unlabelled table cells: PDF.js often puts the e-mail and phone on
+  // one row. Mammoth can separate the same two cells by four newlines.
+  // Only accept a complete, grouped national number next to an e-mail.
+  // The format selects a numbering plan, never the visitor's location.
+  if (typeof lib.isPossiblePhoneNumber === 'function' && text.includes('@')) {
+    const formats = [
+      ['US', /^(?:\([2-9]\d{2}\)|[2-9]\d{2})[ .-][2-9]\d{2}[ .-]\d{4}$/], // NANP incl. Canada
+      ['GB', /^07\d{3}[ .-]\d{6}$/],
+      ['DE', /^0[1-9]\d{1,4}[ .-]\d{3,5}[ .-]\d{2,5}$/],
+      ['FR', /^0[1-9](?:[ .-]\d{2}){4}$/],
+      ['ES', /^[6789]\d{2}[ .-]\d{3}[ .-]\d{3}$/],
+      ['KR', /^01[016789][ .-]\d{3,4}[ .-]\d{4}$/],
+      ['NL', /^06[ .-]\d{4}[ .-]\d{4}$/],
+      ['FI', /^0[45]\d[ .-]\d{3}[ .-]\d{4}$/],
+      ['SE', /^07\d[ .-]\d{3}[ .-]\d{2}[ .-]\d{2}$/]
+    ];
+    const email = PII_PATTERNS.find(p => p.type === 'EMAIL').re;
+    const adjacent = /^(?:[ \t\u00a0]+|[ \t]*[|•·][ \t]*|(?:[ \t]*\r?\n){1,4}[ \t]*)$/u;
+    const local = /(?:\(\d{3}\)|\d)[\d .\t\u00a0\u202f-]{6,23}\d/g;
+    for (const m of text.matchAll(email)) {
+      const end = m.index + m[0].length;
+      const from = Math.max(0,m.index-64);
+      const windowText = text.slice(from,m.index) + 'X'.repeat(m[0].length) + text.slice(end,end+64);
+      for (const n of windowText.matchAll(local)) {
+        const a = from+n.index, b = a+n[0].length;
+        if (a >= end) {
+          if (!adjacent.test(text.slice(end,a)) ||
+              !/^[ \t]*(?:$|[\r\n|•·])/.test(text.slice(b))) continue;
+        } else if (b <= m.index) {
+          if (!adjacent.test(text.slice(b,m.index)) ||
+              !/^[ \t]*$/.test(text.slice(text.lastIndexOf('\n',a-1)+1,a))) continue;
+        } else continue;
+        const value = n[0].replace(/[ \t\u00a0\u202f]+/g,' ');
+        if (formats.some(([region,pattern]) => pattern.test(value) &&
+            lib.isPossiblePhoneNumber(value,region))) add(a,b);
+      }
+    }
   }
   // Prefer complete spans over contained matches, without collapsing repeated occurrences.
   candidates.sort((a,b)=>a.start-b.start || b.end-a.end);
@@ -1113,9 +1287,94 @@ function hybridPhoneMatches(text) {
   return result;
 }
 
-function scanForPII(text,activeKeys,items,onBatchTarget){
+const addressUnit = /^(?:(?:apt\.?|suite|flat|unit|wohnung|lgh|app\.?|#) ?[a-z\d-]{1,10}|\d{1,3}[ºª°] ?[a-z]?|\d{1,5}(?:동|호))$/iu;
+const postalLine = /^(?:(?:\d{4} ?[a-z]{2}|\d{3} ?\d{2}|\d{5}-\d{4}) [\p{L}.'’ -]{2,45}|[\p{L}.'’ -]{2,45} (?:\d{5}(?:-\d{4})?|[a-z]\d[a-z] ?\d[a-z]\d|[a-z]{1,2}\d[\da-z]? ?\d[a-z]{2})|[a-z]{1,2}\d[\da-z]? ?\d[a-z]{2}|[a-z]\d[a-z] ?\d[a-z]\d)$/iu;
+
+// Treat street, house number and supported unit/postal suffixes as one span.
+// Classification uses normalized text, but redaction always uses the source.
+function internationalAddressLine(source) {
+  if (!source || source.length > 200) return false;
+  const line = source.normalize('NFC').replace(/[\t\p{Zs}]+/gu,' ').trim()
+    .replace(/^(?:home address|address|adresse|adres|anschrift|dirección|domicilio|osoite|adress|주소) *[:：] */iu,'');
+  if (!/\d/u.test(line) || /@/u.test(line)) return false;
+  // Do not swallow a date range, project reference or a job description.
+  if (/^(?:19|20)\d{2} *[-–—/] *(?:\d{2,4}|present|heden)\b/iu.test(line)) return false;
+  // Location separators, not apartment fractions (12/3) or Spanish C/.
+  const parts = line.replace(/^c\/(?= )/iu,'Calle').split(/ *(?:[,;|•·]|(?<!\d)[/／]|[/／](?!\d)) */u);
+  const street = parts.shift();
+  // The Finnish -tie suffix also occurs in Dutch section titles.
+  if (/tie (?:19|20)\d{2}$/iu.test(street)) return false;
+  const numberFirst = /^\d{1,5}[a-z]?(?:[-/]\d{1,5})? (?:[\p{L}\p{M}\d.'’‐-]+ ){1,7}(?:street|st|road|rd|avenue|ave|drive|dr|boulevard|blvd|lane|ln|court|ct|way|place|pl|terrace|crescent|close|square|parkway|pkwy|plaza)\.?(?: (?:[nsew]{1,2}|north|south|east|west))?$/iu;
+  const french = /^\d{1,5}(?: ?(?:bis|ter|[a-z]))? (?:rue|route|avenue|av\.|boulevard|bd|chemin|allée|impasse|place|quai|cours|passage) [\p{L}\p{M}\d.'’‐-]+(?: [\p{L}\p{M}\d.'’‐-]+){0,6}$/iu;
+  const numberLast = /^(?:[\p{L}\p{M}.'’‐-]+ ){0,5}[\p{L}\p{M}.'’‐-]+(?:straat|laan|weg|plein|singel|kade|gracht|dreef|dijk|straße|strasse|str\.|platz|gasse|allee|gatan|vägen|gränd|stigen|torget|katu|kuja|polku|tori|tie) \d{1,5}(?:[-/]\d{1,5}|[- ]?[a-z](?: \d{1,4})?)?$/iu;
+  const spanish = /^(?:calle|avenida|avda\.|paseo|plaza|camino|carrera|c\/) [\p{L}\p{M}.'’‐-]+(?: [\p{L}\p{M}.'’‐-]+){0,6} (?:n[º°.] ?)?\d{1,5}[a-z]?$/iu;
+  const korean = /^(?:[가-힣\d]+(?:시|도|구|군|읍|면|동) ){0,5}[가-힣\d.·-]+(?:로|길) ?\d{1,5}(?:-\d{1,5})?(?: \d{1,5}(?:동|호)){0,2}$/u;
+  let core = street;
+  if (parts.length && /^\d{1,5}[a-z]?$/iu.test(parts[0]) && spanish.test(street+' '+parts[0])) {
+    core += ' '+parts.shift();
+  }
+  if (![numberFirst,french,numberLast,spanish,korean].some(re=>re.test(core))) return false;
+  if (parts.length && addressUnit.test(parts[0])) parts.shift();
+  // Street-first Korean address. Require both locality levels on the
+  // same line; never accept arbitrary trailing text or a partial suffix.
+  if (korean.test(core) && parts.length===1 &&
+      /^[가-힣]{1,12}(?:시|도) [가-힣]{1,12}(?:구|군|시)$/u.test(parts[0])) return true;
+  if (parts.length===2 && /^[\p{L}.'’ -]{2,45}$/u.test(parts[0]) && /^[A-Z]{2} \d{5}(?:-\d{4})?$/u.test(parts[1])) return true;
+  return !parts.length || (parts.length===1 && postalLine.test(parts[0]));
+}
+
+function scanForPII(text,activeKeys,items,onBatchTarget,sourceFormat){
   const found=[],seen=new Set();
   if (activeKeys.contact) {
+    // Mammoth separates adjacent Word paragraphs with two line breaks.
+    // Join only for validation. The literal span, including whitespace, is
+    // required by both the single-file replacer and the batch verifier.
+    if (sourceFormat === 'docx') {
+      const validator = PII_PATTERNS.find(p => p.type === 'EMAIL').re;
+      const email = new RegExp(validator.source, validator.flags.replace('g',''));
+      const pair = /^[ \t]*(?:((?:e-?mail|contact|courriel|correo electrónico)[ \t]*:[ \t]*))?([^\s@]{1,64}@|[^\s@]{1,64}(?=[ \t]*\r?\n[ \t]*\r?\n[ \t]*@))[ \t]*\r?\n[ \t]*\r?\n[ \t]*(@?[^\s@]{1,253})[ \t]*\r?$/gimu;
+      for (const match of text.matchAll(pair)) {
+        const [,label,left,right] = match;
+        // A bare word before a new paragraph might be a heading. Require
+        // an explicit contact label when the second line starts with @.
+        if (!left.endsWith('@') && !(label && right.startsWith('@'))) continue;
+        const joined = left+right;
+        if (joined.length>254 || email.exec(joined)?.[0] !== joined) continue;
+        const start = match.index + match[0].length - match[0].trimStart().length + (label?.length || 0);
+        const end = match.index + match[0].trimEnd().length;
+        if (onBatchTarget) onBatchTarget({start,end});
+        const value = text.slice(start,end);
+        const key = 'EMAIL:'+value.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        found.push({type:'EMAIL',label:'Email address',value,conf:'high'});
+      }
+    }
+    let continuation = 0;
+    for (const m of text.matchAll(/[^\r\n]+/g)) {
+      const value=m[0].trim();
+      if (!value) continue;
+      if (internationalAddressLine(value)) continuation=2;
+      else if (continuation && value.length<=100 && addressUnit.test(value)) continuation--;
+      else if (continuation && value.length<=100 && postalLine.test(value)) continuation=0;
+      else {
+        // Do not release a street with an unexplained postal or unit line.
+        if (continuation && onBatchTarget &&
+            /^(?:\d{4,5}\b|(?:apt\.?|suite|flat|unit|wohnung|lgh|app\.)\s+\d)|\b(?:\d{5}|[a-z]\d[a-z] ?\d[a-z]\d|[a-z]{1,2}\d[\da-z]? ?\d[a-z]{2})$/iu.test(value) &&
+            !/^(?:19|20)\d{2}\s*[-–—/]/u.test(value)) {
+          const start=m.index+m[0].indexOf(value);
+          onBatchTarget({start,end:start+value.length});
+        }
+        continuation=0;
+        continue;
+      }
+      const start=m.index+m[0].indexOf(value);
+      if (onBatchTarget) onBatchTarget({start,end:start+value.length});
+      const key='ADDRESS:'+value.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      found.push({type:'ADDRESS',label:'Street address',value,conf:'high'});
+    }
     for (const span of hybridPhoneMatches(text)) {
       const value=text.slice(span.start,span.end);
       if (onBatchTarget) onBatchTarget(span);
@@ -1144,6 +1403,21 @@ function scanForPII(text,activeKeys,items,onBatchTarget){
     }
   }
 
+  // Score body names independently of any header evidence.
+  if (activeKeys.name && !items?.length) {
+    for (const line of text.slice(0,1200).split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,4)) {
+      if (NAME_BLOCKLIST.has(line.toLowerCase())) continue;
+      const value = line.replace(/^(?:full name|name|naam|nom|nombre|nimi|namn|성명|이름)\s*[:：]\s*/iu,'');
+      if (plausibleCvName(value)) {
+        const start = text.indexOf(line) + line.length - value.length;
+        if (onBatchTarget) onBatchTarget({start,end:start+value.length});
+        seen.add('NAME:'+value.toLowerCase());
+        found.push({type:'NAME',label:'Full name',value,conf:'high'});
+      }
+      break;
+    }
+  }
+
   for(const pattern of PII_PATTERNS){
     if(!activeKeys[pattern.key] || pattern.type==='PHONE')continue;
     const re=new RegExp(pattern.re.source,pattern.re.flags);
@@ -1169,7 +1443,8 @@ function scanForPII(text,activeKeys,items,onBatchTarget){
       if(pattern.type!=='EMAIL' && val.includes('\n'))val=val.replace(/\n+/g,' ');
       if(val.length<2)continue;
       // Skip common CV header phrases that structurally look like names
-      if(pattern.type==='NAME' && NAME_BLOCKLIST.has(val.toLowerCase()))continue;
+      if(pattern.type==='NAME' && !plausibleCvName(val))continue;
+      if(pattern.type==='ADDRESS' && dutchHistoryHeading(text,match.index))continue;
       if (onBatchTarget) {
         // Record each source occurrence, before the value is deduplicated.
         const raw = match[0];
@@ -1444,11 +1719,17 @@ async function go(){
     }else{
       /* ── DOCX path: extract text, redact, output clean text ── */
       setStatus('Extracting text from DOCX...',20);
-      const text=await extractDOCXText(currentFile);
+      const header=activeKeys.name ? {} : null;
+      const text=await extractDOCXText(currentFile,header);
       setStatus('Scanning for PII...',45);await slp(150);
-      detectedPII=scanForPII(text,activeKeys);
+      detectedPII=scanForPII(text,activeKeys,undefined,undefined,'docx');
+      matchWordHeader(text,detectedPII,header);
       setStatus('Nullifying '+detectedPII.length+' items...',68);await slp(120);
-      redactedText=applyTextRedactions(text,detectedPII);
+      const output=applyTextRedactions(text,detectedPII);
+      if (header?.uncertain || wordHeaderResidual(output,header)) {
+        throw new Error('Word header or name could not be verified. Check the names and headers before retrying.');
+      }
+      redactedText=output;
       setStatus('Generating output...',88);await slp(100);
       showPreview(redactedText,detectedPII);showPIIList(detectedPII);
       setStatus('✓ Complete — '+detectedPII.length+' items nullified',100);if(window.markBytesVerified)markBytesVerified();
@@ -1822,47 +2103,140 @@ function verifyBatchTextRedactions(text, pii, targets) {
 }
 
 /* ── Process one file without ever returning original PDF bytes ── */
-async function batchProcessFile(file, activeKeys) {
+// Only accept direct, fully positioned draws on ordinary PDF pages.
+function batchImagePlan(pages, images) {
+  if (!Array.isArray(images) || !images.length || images.length>64) return null;
+  let portraits=0, matched=0;
+  for (const {page,ops,width,height,simple} of pages) {
+    if (!simple || ![width,height].every(n=>Number.isFinite(n)&&n>0)) return null;
+    let count=0;
+    for (const [op,n] of Object.entries(ops)) {
+      if (/^(beginGroup|paintForm|beginAnnotation|op_|setFillColorN|setStrokeColorN)/.test(op)) return null;
+      if (!/image|jpeg/i.test(op)) continue;
+      if (!['paintImageXObject','paintInlineImageXObject','paintJpegXObject'].includes(op) ||
+          !Number.isSafeInteger(n) || n<1) return null;
+      count+=n;
+    }
+    const boxes=images.filter(i=>i.pageNum===page);
+    if (boxes.length!==count) return null;
+    let area=0;
+    for (const img of boxes) {
+      const {x,y,w,h,source}=img;
+      if (source!=='direct' || ![x,y,w,h].every(Number.isFinite) || w<20 || h<20 ||
+          x<0 || y<0 || x+w>width || y+h>height) return null;
+      area+=w*h;
+      if (portraitCandidate(img,height)) portraits++;
+    }
+    if (area>width*height*0.25) return null;
+    matched+=count;
+  }
+  return matched===images.length ? {portraits} : null;
+}
+
+async function batchProcessFile(file, activeKeys, maskImages=false) {
   const ext = file.name.split('.').pop().toLowerCase();
 
   const targets = [];
   const recordTarget = target => targets.push(target);
+  // Independent review signals. Never turn uncertain matches into masks.
+  // Both export paths verify these spans against the actual source coverage.
+  function reviewSignals(text, pii, header) {
+    if (activeKeys.name) {
+      const names = pii.filter(p => p.type === 'NAME');
+      if (header?.uncertain || (!names.length && !header?.name)) return 'name_not_confirmed';
+      for (const {value} of names) {
+        const escaped = value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+        for (const m of text.matchAll(new RegExp(escaped,'giu'))) {
+          recordTarget({start:m.index,end:m.index+m[0].length});
+        }
+      }
+    }
+    if (!activeKeys.contact) return;
+    for (const m of text.matchAll(/[^\r\n]+/g)) {
+      const line = m[0];
+      // Flag uncovered e-mail markers, including broken addresses.
+      for (const at of line.matchAll(/@/g)) {
+        const start = m.index + at.index;
+        if (!targets.some(t => t.start <= start && t.end > start)) recordTarget({start,end:start+1});
+      }
+      if (/^\s*(?:KvK|Project ID|Invoice|ISBN|Budget|Serial(?: number)?|Version|Certificate|Employee ID|Personnel number|Account number|VAT|Reference|Order|SKU)\s*:/i.test(line)) continue;
+      for (const number of line.matchAll(/(?<![\p{L}\d])\+?\d[\d ().-]{5,30}\d(?![\p{L}\d])/gu)) {
+        const digits = number[0].replace(/\D/g,'');
+        if (digits.length < 7 || digits.length > 15 || /^(?:19|20)\d{2}\s*-\s*(?:19|20)\d{2}$/.test(number[0])) continue;
+        const start=m.index+number.index;
+        const end=start+number[0].length;
+        if (!targets.some(t => t.start <= start && t.end >= end)) recordTarget({start,end});
+      }
+      // A partial address match (e.g. just a postcode) is insufficient.
+      // "minskade ... 24 %" is a Swedish achievement, not a Dutch quay.
+      const addressContext = line.replace(/\d+(?:[.,]\d+)?[ \t]*%/g,'');
+      // Also flag a postcode or street cue when the strict parser rejected
+      // an unfamiliar separator or trailing text. Require actual coverage.
+      const postalCue = /\b(?:[a-z]{1,2}\d[\da-z]?[ \t]*\d[a-z]{2}|[a-z]\d[a-z][ \t]*\d[a-z]\d)\b/iu.test(line);
+      const streetCue = /\b\d{1,5}[a-z]?[ \t]+(?:[\p{L}\p{M}.'’\-]+[ \t]+){1,7}(?:close|crescent|terrace|square|parkway|pkwy|ct|pl|dr|route|place|passage|cours)\b/iu.test(line);
+      if (postalCue || streetCue || (/\d/u.test(addressContext) && /(?:주소|\b(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|lane|ln|way|court|rue|allée|chemin|calle|avenida|plaza|paseo|address|adresse|adres|dirección|anschrift|domicilio|osoite|adress|impasse|quai|avda)\b|\p{L}(?:straße|strasse|str\.|platz|straat|laan|weg|plein|singel|kade|dijk|gracht|gatan|vägen|gränd|stigen|torget|gasse|allee|katu|kuja|polku|tori|tie|로|길)(?=\s|\d|$))/iu.test(line))) {
+        const start=m.index+line.length-line.trimStart().length;
+        recordTarget({start,end:start+line.trim().length});
+      }
+    }
+  }
   if (ext === 'pdf') {
-    const { text, items, images, rawBytes, numPages } = await extractPDFData(file, true);
-    const pii       = scanForPII(text, activeKeys, items, recordTarget);
+    const { text, items, images, rawBytes, numPages, pageOpCounts } = await extractPDFData(file, true);
+    // Inspect the raw paint operations before any size or shape filtering.
+    // PDF.js can batch repeated or inline images without individual boxes.
+    // No OCR in this path: never infer that a logo or photo is text-free.
+    const incomplete = !Array.isArray(pageOpCounts) || !Number.isInteger(numPages) ||
+      numPages < 1 || pageOpCounts.length !== numPages ||
+      pageOpCounts.some((page,i)=>page?.page !== i+1 || !page.ops);
+    let imageOps = 0;
+    if (!incomplete) {
+      for (const {ops} of pageOpCounts) {
+        for (const [op,count] of Object.entries(ops)) {
+          if (/^paint(?:Image|InlineImage|SolidColorImage|Jpeg)/i.test(op)) imageOps += count;
+        }
+      }
+    }
+    const plan = !incomplete && maskImages===true && imageOps>0
+      ? batchImagePlan(pageOpCounts,images) : null;
+    if (incomplete || (!plan && (imageOps || images?.length))) {
+      return { status:'review_required', reviewReason:incomplete ? 'pdf_image_check_incomplete' : 'pdf_image_review',
+        piiDetected:null, unresolvedTargetCount:null, imagePaintOps:incomplete ? null : imageOps };
+    }
+    const pii = scanForPII(text, activeKeys, items, recordTarget);
+    const reason = reviewSignals(text, pii);
+    if (reason) return {status:'review_required', reviewReason:reason, piiDetected:pii.length, unresolvedTargetCount:1};
     const positions = findPIIPositions(items, pii);
 
-    // Photos: in batch mode there's no per-file picker (impractical for 100+ files).
-    // We use the heuristic filter to identify likely profile photos. Trade-off:
-    // dramatically faster than picker workflow, but may produce false positives
-    // on template-heavy CVs (Canva-style decorative shapes). For sensitive cases,
-    // users can re-process individual files via the single-file flow which has the picker.
-    let imagesToRedact = [];
-    let imagesNullified = 0;
-    if (activeKeys.photos && images && images.length > 0) {
-      const filtered = filterToLikelyPhotos(images, numPages);
-      imagesToRedact = filtered.kept;
-      imagesNullified = imagesToRedact.length;
-    }
-
-    const unresolvedTargetCount = countUncoveredPDFTargets(text, items, targets, [...positions, ...imagesToRedact]);
-    const metadata = {
-      piiDetected: pii.length,
-      unresolvedTargetCount,
-      imagesDetected: images ? images.length : 0
-    };
-    if (unresolvedTargetCount || (!positions.length && !imagesToRedact.length)) {
+    const unresolvedTargetCount = countUncoveredPDFTargets(text, items, targets, positions);
+    const metadata = { piiDetected:pii.length, unresolvedTargetCount, imagesDetected:plan ? images.length : 0 };
+    if (unresolvedTargetCount || !positions.length) {
       return { status: 'review_required', ...metadata,
         reviewReason: unresolvedTargetCount ? 'pdf_target_not_covered' : 'no_redactions_applied' };
     }
-    const bytes = await buildRedactedPDF(rawBytes, positions, imagesToRedact);
+    let bytes;
+    if (plan) {
+      let verified=false;
+      try {
+        bytes=await buildRedactedPDF(rawBytes,positions,images,undefined,()=>{verified=true;});
+      } catch { verified=false; }
+      if (!verified || !bytes?.length) return {status:'review_required',reviewReason:'pdf_image_check_incomplete',
+        ...metadata,imagePaintOps:imageOps};
+    } else bytes=await buildRedactedPDF(rawBytes, positions, []);
     return { status: 'redacted', ext: 'pdf', bytes, ...metadata,
-      textRegions: positions.length, imagesNullified };
+      textRegions: positions.length, imagesNullified:metadata.imagesDetected,
+      ...(plan ? {imagePaintOps:imageOps,portraitCandidates:plan.portraits} : {}) };
 
   } else {
-    const text = await extractDOCXText(file);
-    const pii = scanForPII(text, activeKeys, undefined, recordTarget);
+    const header = activeKeys.name ? {} : null;
+    const text = await extractDOCXText(file,header);
+    const pii = scanForPII(text, activeKeys, undefined, recordTarget, 'docx');
+    if (header?.name) matchWordHeader(text,pii,header,recordTarget);
+    const reason = reviewSignals(text, pii, header);
+    if (reason) return {status:'review_required', reviewReason:reason, piiDetected:pii.length, unresolvedTargetCount:1};
     const { unresolvedTargetCount, redacted } = verifyBatchTextRedactions(text, pii, targets);
+    if (header?.name && wordHeaderResidual(redacted,header)) {
+      return {status:'review_required', reviewReason:'name_not_confirmed', piiDetected:pii.length, unresolvedTargetCount:1};
+    }
     if (unresolvedTargetCount || text === redacted) {
       return { status: 'review_required', piiDetected: pii.length, unresolvedTargetCount,
         reviewReason: unresolvedTargetCount ? 'text_target_not_covered' : 'no_redactions_applied' };
@@ -1881,6 +2255,9 @@ async function batchProcessFile(file, activeKeys) {
 /* ── Run the batch ── */
 async function batchRun() {
   if (batchRunning || !batchQueue.length) return;
+  const imageChoice=document.getElementById('batch-mask-images');
+  const maskImages=imageChoice?.checked===true;
+  if (imageChoice) imageChoice.disabled=true;
   batchRunning = true;
 
   const runBtn = $('batch-run-btn');
@@ -1921,7 +2298,7 @@ async function batchRun() {
       progBar.style.width = (i / batchQueue.length * 100) + '%';
       progTxt.textContent = (i + 1) + ' of ' + batchQueue.length + ' — ' + file.name;
       try {
-        const result = await batchProcessFile(file, activeKeys);
+        const result = await batchProcessFile(file, activeKeys, maskImages);
         const auditEntry = {
           file: file.name,
           status: result.status,
@@ -1929,6 +2306,8 @@ async function batchRun() {
           unresolved_target_count: result.unresolvedTargetCount,
           review_reason_codes: result.reviewReason ? [result.reviewReason] : []
         };
+        if (typeof result.portraitCandidates==='number') auditEntry.possible_portraits=result.portraitCandidates;
+        if (typeof result.imagePaintOps === 'number') auditEntry.image_paint_ops = result.imagePaintOps;
         if (typeof result.textRegions === 'number') auditEntry.text_regions = result.textRegions;
         if (typeof result.imagesNullified === 'number') {
           auditEntry.images_nullified = result.imagesNullified;
@@ -1938,11 +2317,17 @@ async function batchRun() {
           const name = 'CV-' + String(i + 1).padStart(3, '0') + '-redacted.' + result.ext;
           results.push({ name, bytes: result.bytes });
           auditEntry.export_file = name;
-          showStatus('Redactions applied · ' + name, 'var(--green-mid)');
+          showStatus((result.imagesNullified ? result.imagesNullified+(result.imagesNullified===1?' image masked · ':' images masked · ') : 'Redactions applied · ') + name, 'var(--green-mid)');
         } else {
           review++;
           const count = result.unresolvedTargetCount;
-          showStatus(count ? `${count} uncovered target${count === 1 ? '' : 's'} — review required`
+          if (result.reviewReason === 'pdf_image_review') {
+            showStatus('Embedded image — check PDF manually', 'var(--ink3)');
+          } else if (result.reviewReason === 'pdf_image_check_incomplete') {
+            showStatus('Image check incomplete — review PDF', 'var(--ink3)');
+          } else if (result.reviewReason === 'name_not_confirmed') {
+            showStatus('Name uncertain — review required', 'var(--ink3)');
+          } else showStatus(count ? `${count} uncovered target${count === 1 ? '' : 's'} — review required`
             : 'No redactions applied — review required', 'var(--ink3)');
         }
         auditItems.push(auditEntry);
@@ -2014,6 +2399,7 @@ async function batchRun() {
   } finally {
     if (started) runBtn.textContent = 'Run batch again';
     runBtn.disabled = !batchQueue.length;
+    if (imageChoice) { imageChoice.disabled=false; imageChoice.checked=false; }
     batchRunning = false;
     if (!resultsPanel.hidden && (document.activeElement === document.body || document.activeElement === runBtn)) {
       $('batch-results-title').focus();
