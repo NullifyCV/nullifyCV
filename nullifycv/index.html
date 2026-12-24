@@ -81,6 +81,36 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="/sample-cv.css">
   <script src="https://js-de.sentry-cdn.com/263c778b9462a7bb5fa848cf4ed54d4a.min.js" crossorigin="anonymous"></script>
+  <style>
+    .press-feature {
+      display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+      gap:6px 12px; margin:0 0 14px; padding:10px 12px; color:#194730;
+      background:white; border:1px solid #cedfd5; border-radius:12px; text-decoration:none;
+    }
+    .press-feature:hover { border-color:#498360; box-shadow:0 5px 16px #153d3010; }
+    .press-feature:focus-visible { outline:3px solid #286842; outline-offset:3px; }
+    .press-label { font:600 11px/1.4 var(--mono); letter-spacing:1.4px; text-transform:uppercase; }
+    .press-feature img { width:82px; height:auto; }
+    .press-story { display:none; }
+    .press-read { font-size:13px; font-weight:700; }
+    .press-feature:hover .press-read { text-decoration:underline; text-underline-offset:3px; }
+    @media (min-width:721px) and (max-width:1000px) {
+      .top-bar .offline-pill { display:none; }
+    }
+    @media (min-width:1344px) {
+      .layout { position:relative; margin-left:max(min(calc(50% - 428px), 292px), calc(50% - 550px)); }
+      .press-feature {
+        position:absolute; top:24px; left:-220px; width:220px; padding:22px;
+        flex-direction:column; align-items:flex-start; gap:0; border-top:4px solid #205138;
+        box-shadow:0 5px 18px #153d300b;
+      }
+      .press-label { color:#40664e; }
+      .press-feature img { width:127px; margin:17px 0; }
+      .press-story { display:block; font-size:15px; line-height:1.55; color:#294739; }
+      .press-read { width:100%; margin-top:17px; padding-top:14px; border-top:1px solid #dfeae3; }
+      .press-read span { float:right; font-size:16px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -146,10 +176,13 @@
       <button type="button" id="sample-open" hidden aria-haspopup="dialog">
       <span aria-hidden="true">▶</span> Try a sample CV <small>No file needed</small>
     </button>
-      <p style="margin:0 0 14px;text-align:center;font-size:14px;line-height:1.55;color:#385746">
-        Featured in <a href="https://werf-en.nl/en/11-new-initiatives-that-highlight-recruitments-pain-points/"
-          target="_blank" rel="noopener noreferrer" style="color:#1e4d35;text-decoration:underline;text-underline-offset:3px"><strong>Werf&amp;</strong>’s roundup of 11 recruitment initiatives<span aria-hidden="true">&nbsp;↗</span></a>
-      </p>
+      <a class="press-feature" href="https://werf-en.nl/en/11-new-initiatives-that-highlight-recruitments-pain-points/"
+         target="_blank" rel="noopener noreferrer">
+        <span class="press-label">Featured in</span>
+        <img src="/werf-logo.svg" width="127" height="44" alt="Werf&amp;">
+        <span class="press-story">11 new initiatives that highlight recruitment’s pain points</span>
+        <span class="press-read">Read the article <span aria-hidden="true">↗︎</span></span>
+      </a>
       <!-- Trust strip -->
       <div class="trust-strip">
         <span class="ts-item">🔒 Local only</span>
