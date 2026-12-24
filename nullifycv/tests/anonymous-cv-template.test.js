@@ -23,5 +23,15 @@ test('anonymous CV download and plain text are available without JS', () => {
   assert.match(html, /data-copy="anonymous-text"/);
   assert.match(html, /<pre id="anonymous-text"[^>]*>CANDIDATE/);
   assert.ok(html.includes('src="/blog/candidate-submission-copy.js"'));
-  assert.equal(new Set([...html.matchAll(/data-template-event="(anonymous_cv_[a-z_]+)"/g)].map(m => m[1])).size, 5);
+  assert.deepEqual(
+    [...new Set([...html.matchAll(/data-template-event="(anonymous_cv_[a-z_]+)"/g)].map(m => m[1]))].sort(),
+    [
+      'anonymous_cv_copy',
+      'anonymous_cv_example_click',
+      'anonymous_cv_example_download',
+      'anonymous_cv_submission_click',
+      'anonymous_cv_tool_click',
+      'anonymous_cv_word_download'
+    ]
+  );
 });

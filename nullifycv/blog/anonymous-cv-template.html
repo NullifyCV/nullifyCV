@@ -26,6 +26,20 @@
     .template-card .template-status { padding: 0 18px 10px; margin: 0; min-height: 0; font-size: 12px; }
     .template-card .template-status:empty { display: none; }
     .post-body .template-cta { display: inline-block; padding: 10px 14px; border-radius: var(--r); background: var(--green-dark); color: #fff; font-weight: 700; text-decoration: none; }
+    .template-downloads { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin: 0 0 10px; }
+    .post-body .template-secondary { display: inline-block; padding: 10px 14px; border: 1px solid var(--green-dark); border-radius: var(--r); color: var(--green-dark); background: var(--paper); font-weight: 700; text-decoration: none; }
+    .template-downloads a:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 3px; }
+    .template-preview { margin: 18px 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+    .template-preview img { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: var(--r); background: #fff; }
+    .post-body .template-preview h2 { margin-top: 0; }
+    .template-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    .template-compare section { padding: 14px; border: 1px solid var(--border); border-radius: var(--r); background: var(--paper); overflow-wrap: anywhere; }
+    .post-body .template-compare h3 { margin: 0 0 8px; }
+    .post-body .template-compare p { margin: 0 0 8px; }
+    @media (max-width: 600px) {
+      .template-preview, .template-compare { grid-template-columns: minmax(0, 1fr); }
+      .template-downloads a { width: 100%; box-sizing: border-box; text-align: center; }
+    }
     .template-handoff { margin: 24px 0 32px; padding: clamp(16px, 4vw, 24px); background: var(--green-bg); border-left: 4px solid var(--green-dark); border-radius: var(--r); }
     .post-body .template-handoff h2 { margin: 0 0 8px; color: var(--green-dark); font-size: 20px; line-height: 1.3; }
     .post-body .template-handoff p { margin: 0 0 12px; }
@@ -59,12 +73,24 @@
     <h1 class="post-title">Free Anonymous CV Template for Recruiters</h1>
     <p class="template-lead">Give hiring managers the same fields for every candidate. Start with a blank Word document or copy the outline below. No sign-up required.</p>
     <div class="post-body">
-      <p><a class="template-cta" href="/examples/agency/anonymous-cv-template.docx" download data-template-event="anonymous_cv_word_download">Download the Word template (.docx)</a></p>
+      <div class="template-downloads">
+        <a class="template-cta" href="/examples/agency/anonymous-cv-template.docx" download data-template-event="anonymous_cv_word_download">Download the Word template (.docx)</a>
+        <a class="template-secondary" href="/examples/agency/anonymous-cv-example.docx" download data-template-event="anonymous_cv_example_download">Download the completed example (.docx)</a>
+      </div>
+      <p>Free to edit in Word, with no account required. The blank template uses a neutral layout; add your own agency branding if needed.</p>
       <nav class="template-nav" aria-label="On this page">
         <a href="#outline">Copy the template</a>
         <a href="#example">See a worked example</a>
         <a href="#check">Check the final file</a>
       </nav>
+      <section class="template-preview" aria-labelledby="preview">
+        <img src="/examples/agency/anonymous-cv-example-preview.png" alt="Preview of the fictional Operations Supervisor profile, with a candidate reference, skills, experience, qualifications and availability." width="1414" height="2000" loading="lazy" decoding="async">
+        <div>
+          <h2 id="preview">What the Word template looks like</h2>
+          <p>Both documents use the same skills-focused layout. Replace the bracketed fields in the blank version or use the completed fictional example as a guide.</p>
+          <p>Keep candidate references separate from the source CV, and include only the details required for the review. The template does not automatically anonymise existing CVs.</p>
+        </div>
+      </section>
       <section aria-labelledby="outline">
         <h2 id="outline">Blank CV for a name-blind review</h2>
         <p>Replace the brackets and delete unused lines. Choose a neutral reference such as CV-024. Keep the link between that reference and the person in your recruitment system, separate from the review copy.</p>
@@ -106,6 +132,19 @@ Practical details
       <section aria-labelledby="example">
         <h2 id="example">How to keep evidence of a skill</h2>
         <p>Suppose a hotel wants a night supervisor who can train new staff. Compare these fictional entries for the same candidate.</p>
+        <div class="template-compare">
+          <section aria-label="Original fictional excerpt">
+            <h3>Before</h3>
+            <p><strong>Alex Example</strong><br>alex@example.com</p>
+            <p>Night supervisor at a named hotel for three years. Trained six new colleagues in shift handovers.</p>
+          </section>
+          <section aria-label="Skills-focused fictional excerpt">
+            <h3>After</h3>
+            <p><strong>Candidate CV-024</strong></p>
+            <p>Night supervisor at a city hotel for three years. Trained six new colleagues in shift handovers.</p>
+          </section>
+        </div>
+        <p>Fictional, manually edited excerpts. The after version keeps the relevant experience and leaves out the candidate name, contact details and unnecessary employer identifier. Review indirect identifiers as well.</p>
         <p><strong>Too vague</strong><br>Experienced in hospitality and team training.</p>
         <p><strong>Useful for the panel</strong><br>Night supervisor at a city hotel for three years. Trained six new colleagues to reconcile the till and document unresolved guest requests before the morning handover.</p>
         <p>The second version gives the interviewer a question to ask: how did you check that a new colleague could complete a handover alone? The hotel name adds little to that question.</p>
