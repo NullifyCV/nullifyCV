@@ -1535,6 +1535,7 @@ function singleExportStarted() {
 }
 
 function downloadRedactedPDF(){
+  if(!singleExport?.changed || singleExport.file!==currentFile) return;
   if(!_redactedPdfBytes){downloadRedactedText();return;}
   const baseName=singleExportName();
   const blob=new Blob([_redactedPdfBytes],{type:'application/pdf'});
@@ -1545,15 +1546,9 @@ function downloadRedactedPDF(){
 }
 
 function downloadRedactedText(){
+  if(!singleExport?.changed || singleExport.file!==currentFile || _redactedPdfBytes || !redactedText) return;
   const baseName=singleExportName();
-  const sep='═'.repeat(42);
-  const content=['NULLIFYCV — DE-IDENTIFIED DOCUMENT','nullifycv.com',sep,
-    'Processed     : '+new Date().toISOString(),
-    'Engine        : pdf.js 3.11.174 + pdf-lib 1.17.1 / mammoth 1.6.0',
-    'Processing    : local browser (application-reported)',
-    'Nullified     : '+detectedPII.length+' PII items',
-    sep,'',redactedText].join('\n');
-  const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+  const blob=new Blob([redactedText],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=baseName+'-redacted.txt';a.click();
   singleExportStarted();
@@ -1581,8 +1576,14 @@ function dlAudit(){
 /* ── Main processing flow ────────────────────────────────────────────────── */
 async function go(){
   if(!currentFile)return;
+  const selectedFile=currentFile;
   if(window.ncvValidate) await window.ncvValidate();
+  if(currentFile!==selectedFile) return;
   clearError();_redactedPdfBytes=null;
+  auditData=null;
+  detectedPII=[];
+  redactedText='';
+  for(const id of ['pad','prev','piiwrap']) $(id).classList.remove('show');
   const run = singleExport = {file: currentFile, started: false, changed: false};
   let maskPainted = false;
   const btn=$('pbtn');btn.disabled=true;
@@ -1592,21 +1593,46 @@ async function go(){
   try{
     const ext=currentFile.name.split('.').pop().toLowerCase();
     const activeKeys=getActiveKeys();
+    const targets=[];
+    const recordTarget=target=>targets.push(target);
+    function review(reason){
+      run.changed=false;
+      _redactedPdfBytes=null;
+      redactedText='';
+      auditData={file:singleExportName(), processing_engine:exportEngine(ext==='pdf'), timestamp:new Date().toISOString(),
+        processing_location:'browser', status:'review_required', review_reason:reason,
+        items_nullified:0, pii_detected:detectedPII.length};
+      const message=reason==='no_redactions_applied'
+        ? 'No changes applied. Check the selected targets and document before retrying.'
+        : 'Some targets could not be verified. Review the document before retrying.';
+      setStatus('Review required — no file exported',0);
+      showError(message);
+      $('spin').style.display='none';
+      btn.disabled=false;
+      btn.textContent='Retry';
+      btn.onclick=go;
+    }
 
     if(ext==='pdf'){
       /* ── PDF path: extract text+positions, find PII, draw black bars ── */
       setStatus('Extracting text and positions from PDF...',12);
-      const {text,items,images,rawBytes,numPages,pageOpCounts,pageCanvases}=await extractPDFData(currentFile);
+      const {text,items,images,rawBytes,numPages,pageOpCounts,pageCanvases}=await extractPDFData(currentFile,true);
+      if(singleExport!==run) return;
 
       setStatus('Scanning for PII...',35);
       await slp(100);
-      detectedPII=scanForPII(text,activeKeys,items);
+      if(singleExport!==run) return;
+      detectedPII=scanForPII(text,activeKeys,items,recordTarget);
       redactedText=applyTextRedactions(text,detectedPII);
 
       setStatus('Locating PII coordinates on PDF pages...',55);
       await slp(100);
+      if(singleExport!==run) return;
       const positions=findPIIPositions(items,detectedPII);
       pdfPositions=positions;
+      reviewSignals(text,detectedPII,null,activeKeys,targets,false);
+      if(positions.length && countUncoveredPDFTargets(text,items,targets,positions))
+        return review('pdf_target_not_covered');
 
       // Gate image redaction on the `photos` key — only active in bias/client/eeoc modes.
       // When photos mode is on AND images were detected, show the picker so the user
@@ -1621,6 +1647,7 @@ async function go(){
         // Show picker; user can override the heuristic
         setStatus('Reviewing detected images...', 60);
         const userSelection = await showImagePicker(images, pageCanvases, filtered.kept);
+        if(singleExport!==run) return;
         if (userSelection === null) {
           // User cancelled — abort the redaction
           pickerCancelled = true;
@@ -1640,9 +1667,23 @@ async function go(){
 
       setStatus('Drawing redaction bars on PDF...',72);
       await slp(100);
+      if(singleExport!==run) return;
 
+      if(!positions.length){
+        // Translate positional targets to source spans only for text fallback.
+        const spans=targets.flatMap(t=>t.items
+          ? t.items.map(i=>({start:i.sourceStart,end:i.sourceEnd})) : [t]);
+        const verified=verifyBatchTextRedactions(text,detectedPII,spans);
+        if(verified.unresolvedTargetCount || (imagesToRedact.length && targets.length))
+          return review('pdf_target_not_covered');
+        if(!imagesToRedact.length && text===verified.redacted) return review('no_redactions_applied');
+        redactedText=verified.redacted;
+      }
       if(positions.length>0 || imagesToRedact.length>0){
-        _redactedPdfBytes=await buildRedactedPDF(rawBytes,positions,imagesToRedact,()=>{ maskPainted=true; });
+        const built=await buildRedactedPDF(rawBytes,positions,imagesToRedact,()=>{ maskPainted=true; });
+        if(singleExport!==run) return;
+        if(!maskPainted || !built?.length) return review('no_redactions_applied');
+        _redactedPdfBytes=built;
         const photoNote = imagesToRedact.length > 0
           ? ' + ' + imagesToRedact.length + ' image' + (imagesToRedact.length===1?'':'s')
           : '';
@@ -1651,6 +1692,7 @@ async function go(){
         setStatus('PII found in text — PDF bars could not be placed (complex layout)',90);
       }
       await slp(100);
+      if(singleExport!==run) return;
 
       showPreview(redactedText,detectedPII);
       showPIIList(detectedPII);
@@ -1682,7 +1724,7 @@ async function go(){
       auditData={tool:'NullifyCV v2.3.1',site:'nullifycv.com',
         report_id:'NCV-'+Date.now(),timestamp:new Date().toISOString(),
         file:singleExportName(),file_size_bytes:currentFile.size,
-        processing_engine:'pdf.js@3.11.174 + pdf-lib@1.17.1',
+        processing_engine:exportEngine(true),
         output_format:_redactedPdfBytes?'redacted PDF (black bars)':'plain text',
         processing_location:'browser',network_measurement:false,
         items_nullified:detectedPII.length,
@@ -1721,16 +1763,22 @@ async function go(){
       setStatus('Extracting text from DOCX...',20);
       const header=activeKeys.name ? {} : null;
       const text=await extractDOCXText(currentFile,header);
+      if(singleExport!==run) return;
       setStatus('Scanning for PII...',45);await slp(150);
-      detectedPII=scanForPII(text,activeKeys,undefined,undefined,'docx');
-      matchWordHeader(text,detectedPII,header);
+      if(singleExport!==run) return;
+      detectedPII=scanForPII(text,activeKeys,undefined,recordTarget,'docx');
+      matchWordHeader(text,detectedPII,header,recordTarget);
       setStatus('Nullifying '+detectedPII.length+' items...',68);await slp(120);
-      const output=applyTextRedactions(text,detectedPII);
-      if (header?.uncertain || wordHeaderResidual(output,header)) {
-        throw new Error('Word header or name could not be verified. Check the names and headers before retrying.');
-      }
+      if(singleExport!==run) return;
+      const reason=reviewSignals(text,detectedPII,header,activeKeys,targets,false);
+      if(reason) return review(reason);
+      const {redacted:output,unresolvedTargetCount}=verifyBatchTextRedactions(text,detectedPII,targets);
+      if(unresolvedTargetCount) return review('text_target_not_covered');
+      if(wordHeaderResidual(output,header)) return review('name_not_confirmed');
+      if(output===text) return review('no_redactions_applied');
       redactedText=output;
       setStatus('Generating output...',88);await slp(100);
+      if(singleExport!==run) return;
       showPreview(redactedText,detectedPII);showPIIList(detectedPII);
       setStatus('✓ Complete — '+detectedPII.length+' items nullified',100);if(window.markBytesVerified)markBytesVerified();
       $('spin').style.display='none';
@@ -1744,7 +1792,7 @@ async function go(){
 
       auditData={tool:'NullifyCV v2.3.1',site:'nullifycv.com',
         report_id:'NCV-'+Date.now(),timestamp:new Date().toISOString(),
-        file:singleExportName(),processing_engine:'mammoth@1.6.0',
+        file:singleExportName(),processing_engine:exportEngine(false),
         processing_location:'browser',network_measurement:false,items_nullified:detectedPII.length,
         disclaimer:'Consistent with GDPR Article 5. Not legal advice.'};
 
@@ -1758,6 +1806,8 @@ async function go(){
     $('padok').textContent='✓ '+detectedPII.length+' items nullified — processed locally. Review the output before sharing.';
 
   }catch(err){
+    if(singleExport!==run) return;
+    run.changed=false;
     console.error('[NullifyCV]',err);showError(err.message);setStatus('Error',0);
     $('spin').style.display='none';btn.disabled=false;btn.innerHTML='Retry';btn.onclick=go;
   }
@@ -2133,53 +2183,61 @@ function batchImagePlan(pages, images) {
   return matched===images.length ? {portraits} : null;
 }
 
+function exportEngine(pdf){
+  if(!pdf) return 'mammoth@1.6.0';
+  const version=window.pdfjsLib?.version;
+  return (version ? 'pdf.js@'+version : 'pdf.js')+' + pdf-lib@1.17.1';
+}
+
+// Independent review signals. Never turn uncertain matches into masks.
+// Both export paths verify these spans against the actual source coverage.
+function reviewSignals(text, pii, header, activeKeys, targets, requireName=true) {
+  const recordTarget = target => targets.push(target);
+  if (activeKeys.name) {
+    const names = pii.filter(p => p.type === 'NAME');
+    if (header?.uncertain || (requireName && !names.length && !header?.name)) return 'name_not_confirmed';
+    for (const {value} of names) {
+      const escaped = value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+      for (const m of text.matchAll(new RegExp(escaped,'giu'))) {
+        recordTarget({start:m.index,end:m.index+m[0].length});
+      }
+    }
+  }
+  if (!activeKeys.contact) return;
+  for (const m of text.matchAll(/[^\r\n]+/g)) {
+    const line = m[0];
+    // Flag uncovered e-mail markers, including broken addresses.
+    for (const at of line.matchAll(/@/g)) {
+      const start = m.index + at.index;
+      if (!targets.some(t => t.start <= start && t.end > start)) recordTarget({start,end:start+1});
+    }
+    if (/^\s*(?:KvK|Project ID|Invoice|ISBN|Budget|Serial(?: number)?|Version|Certificate|Employee ID|Personnel number|Account number|VAT|Reference|Order|SKU)\s*:/i.test(line)) continue;
+    for (const number of line.matchAll(/(?<![\p{L}\d])\+?\d[\d ().-]{5,30}\d(?![\p{L}\d])/gu)) {
+      const digits = number[0].replace(/\D/g,'');
+      if (digits.length < 7 || digits.length > 15 || /^(?:19|20)\d{2}\s*-\s*(?:19|20)\d{2}$/.test(number[0])) continue;
+      const start=m.index+number.index;
+      const end=start+number[0].length;
+      if (!targets.some(t => t.start <= start && t.end >= end)) recordTarget({start,end});
+    }
+    // A partial address match (e.g. just a postcode) is insufficient.
+    // "minskade ... 24 %" is a Swedish achievement, not a Dutch quay.
+    const addressContext = line.replace(/\d+(?:[.,]\d+)?[ \t]*%/g,'');
+    // Also flag a postcode or street cue when the strict parser rejected
+    // an unfamiliar separator or trailing text. Require actual coverage.
+    const postalCue = /\b(?:[a-z]{1,2}\d[\da-z]?[ \t]*\d[a-z]{2}|[a-z]\d[a-z][ \t]*\d[a-z]\d)\b/iu.test(line);
+    const streetCue = /\b\d{1,5}[a-z]?[ \t]+(?:[\p{L}\p{M}.'’\-]+[ \t]+){1,7}(?:close|crescent|terrace|square|parkway|pkwy|ct|pl|dr|route|place|passage|cours)\b/iu.test(line);
+    if (postalCue || streetCue || (/\d/u.test(addressContext) && /(?:주소|\b(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|lane|ln|way|court|rue|allée|chemin|calle|avenida|plaza|paseo|address|adresse|adres|dirección|anschrift|domicilio|osoite|adress|impasse|quai|avda)\b|\p{L}(?:straße|strasse|str\.|platz|straat|laan|weg|plein|singel|kade|dijk|gracht|gatan|vägen|gränd|stigen|torget|gasse|allee|katu|kuja|polku|tori|tie|로|길)(?=\s|\d|$))/iu.test(line))) {
+      const start=m.index+line.length-line.trimStart().length;
+      recordTarget({start,end:start+line.trim().length});
+    }
+  }
+}
+
 async function batchProcessFile(file, activeKeys, maskImages=false) {
   const ext = file.name.split('.').pop().toLowerCase();
 
   const targets = [];
   const recordTarget = target => targets.push(target);
-  // Independent review signals. Never turn uncertain matches into masks.
-  // Both export paths verify these spans against the actual source coverage.
-  function reviewSignals(text, pii, header) {
-    if (activeKeys.name) {
-      const names = pii.filter(p => p.type === 'NAME');
-      if (header?.uncertain || (!names.length && !header?.name)) return 'name_not_confirmed';
-      for (const {value} of names) {
-        const escaped = value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
-        for (const m of text.matchAll(new RegExp(escaped,'giu'))) {
-          recordTarget({start:m.index,end:m.index+m[0].length});
-        }
-      }
-    }
-    if (!activeKeys.contact) return;
-    for (const m of text.matchAll(/[^\r\n]+/g)) {
-      const line = m[0];
-      // Flag uncovered e-mail markers, including broken addresses.
-      for (const at of line.matchAll(/@/g)) {
-        const start = m.index + at.index;
-        if (!targets.some(t => t.start <= start && t.end > start)) recordTarget({start,end:start+1});
-      }
-      if (/^\s*(?:KvK|Project ID|Invoice|ISBN|Budget|Serial(?: number)?|Version|Certificate|Employee ID|Personnel number|Account number|VAT|Reference|Order|SKU)\s*:/i.test(line)) continue;
-      for (const number of line.matchAll(/(?<![\p{L}\d])\+?\d[\d ().-]{5,30}\d(?![\p{L}\d])/gu)) {
-        const digits = number[0].replace(/\D/g,'');
-        if (digits.length < 7 || digits.length > 15 || /^(?:19|20)\d{2}\s*-\s*(?:19|20)\d{2}$/.test(number[0])) continue;
-        const start=m.index+number.index;
-        const end=start+number[0].length;
-        if (!targets.some(t => t.start <= start && t.end >= end)) recordTarget({start,end});
-      }
-      // A partial address match (e.g. just a postcode) is insufficient.
-      // "minskade ... 24 %" is a Swedish achievement, not a Dutch quay.
-      const addressContext = line.replace(/\d+(?:[.,]\d+)?[ \t]*%/g,'');
-      // Also flag a postcode or street cue when the strict parser rejected
-      // an unfamiliar separator or trailing text. Require actual coverage.
-      const postalCue = /\b(?:[a-z]{1,2}\d[\da-z]?[ \t]*\d[a-z]{2}|[a-z]\d[a-z][ \t]*\d[a-z]\d)\b/iu.test(line);
-      const streetCue = /\b\d{1,5}[a-z]?[ \t]+(?:[\p{L}\p{M}.'’\-]+[ \t]+){1,7}(?:close|crescent|terrace|square|parkway|pkwy|ct|pl|dr|route|place|passage|cours)\b/iu.test(line);
-      if (postalCue || streetCue || (/\d/u.test(addressContext) && /(?:주소|\b(?:street|st|avenue|ave|road|rd|boulevard|blvd|drive|lane|ln|way|court|rue|allée|chemin|calle|avenida|plaza|paseo|address|adresse|adres|dirección|anschrift|domicilio|osoite|adress|impasse|quai|avda)\b|\p{L}(?:straße|strasse|str\.|platz|straat|laan|weg|plein|singel|kade|dijk|gracht|gatan|vägen|gränd|stigen|torget|gasse|allee|katu|kuja|polku|tori|tie|로|길)(?=\s|\d|$))/iu.test(line))) {
-        const start=m.index+line.length-line.trimStart().length;
-        recordTarget({start,end:start+line.trim().length});
-      }
-    }
-  }
   if (ext === 'pdf') {
     const { text, items, images, rawBytes, numPages, pageOpCounts } = await extractPDFData(file, true);
     // Inspect the raw paint operations before any size or shape filtering.
@@ -2203,7 +2261,7 @@ async function batchProcessFile(file, activeKeys, maskImages=false) {
         piiDetected:null, unresolvedTargetCount:null, imagePaintOps:incomplete ? null : imageOps };
     }
     const pii = scanForPII(text, activeKeys, items, recordTarget);
-    const reason = reviewSignals(text, pii);
+    const reason = reviewSignals(text, pii, null, activeKeys, targets);
     if (reason) return {status:'review_required', reviewReason:reason, piiDetected:pii.length, unresolvedTargetCount:1};
     const positions = findPIIPositions(items, pii);
 
@@ -2231,7 +2289,7 @@ async function batchProcessFile(file, activeKeys, maskImages=false) {
     const text = await extractDOCXText(file,header);
     const pii = scanForPII(text, activeKeys, undefined, recordTarget, 'docx');
     if (header?.name) matchWordHeader(text,pii,header,recordTarget);
-    const reason = reviewSignals(text, pii, header);
+    const reason = reviewSignals(text, pii, header, activeKeys, targets);
     if (reason) return {status:'review_required', reviewReason:reason, piiDetected:pii.length, unresolvedTargetCount:1};
     const { unresolvedTargetCount, redacted } = verifyBatchTextRedactions(text, pii, targets);
     if (header?.name && wordHeaderResidual(redacted,header)) {
@@ -2241,14 +2299,7 @@ async function batchProcessFile(file, activeKeys, maskImages=false) {
       return { status: 'review_required', piiDetected: pii.length, unresolvedTargetCount,
         reviewReason: unresolvedTargetCount ? 'text_target_not_covered' : 'no_redactions_applied' };
     }
-    const sep      = '═'.repeat(42);
-    const content  = ['NULLIFYCV — DE-IDENTIFIED DOCUMENT', 'nullifycv.com', sep,
-      'Processed     : ' + new Date().toISOString(),
-      'Engine        : mammoth 1.6.0',
-      'Processing    : local browser (application-reported)',
-      'Nullified     : ' + pii.length + ' PII items',
-      sep, '', redacted].join('\n');
-    return { status: 'redacted', ext: 'txt', bytes: new TextEncoder().encode(content), piiDetected: pii.length, unresolvedTargetCount };
+    return { status: 'redacted', ext: 'txt', bytes: new TextEncoder().encode(redacted), piiDetected: pii.length, unresolvedTargetCount };
   }
 }
 
@@ -2302,6 +2353,7 @@ async function batchRun() {
         const auditEntry = {
           file: file.name,
           status: result.status,
+          processing_engine: exportEngine(/\.pdf$/i.test(file.name)),
           pii_detected: result.piiDetected,
           unresolved_target_count: result.unresolvedTargetCount,
           review_reason_codes: result.reviewReason ? [result.reviewReason] : []

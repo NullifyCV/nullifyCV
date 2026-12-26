@@ -104,6 +104,7 @@ test('batch archive has only redacted outputs, unique neutral names and no audit
   await vm.runInContext('batchQueue = files; batchRun()', ctx);
   assert.deepEqual(zipped.map(r => r.name), ['CV-001-redacted.pdf', 'CV-003-redacted.txt', 'CV-006-redacted.pdf']);
   assert.strictEqual(zipped[0].bytes, exported);
+  assert.equal(Buffer.from(zipped[1].bytes).toString(), "[EMAIL NULLIFIED]");
   assert.notStrictEqual(zipped[0].bytes, raw);
   assert.equal(builds.length, 2);
   assert.doesNotMatch(Buffer.from(zipped[1].bytes).toString(), /source-person|fixture@example\.test/);
