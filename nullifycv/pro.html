@@ -216,6 +216,14 @@
 <script src="/analytics-filter.js" defer></script><script defer src="/_vercel/insights/script.js"></script>
 <script>
 (function() {
+  const roiCurrency = new URLSearchParams(location.search).get('currency');
+  if (['gbp', 'usd'].includes(roiCurrency)) {
+    document.querySelectorAll('a[href^="/blog/manual-vs-batch-cv-redaction.html"]').forEach(link => {
+      const url = new URL(link.href);
+      url.searchParams.set('currency', roiCurrency);
+      link.href = url.href;
+    });
+  }
   var btn = document.getElementById('lang-btn');
   var sw  = document.getElementById('lang-switcher');
   if (!btn || !sw) return;

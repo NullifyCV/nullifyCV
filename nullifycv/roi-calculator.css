@@ -1,0 +1,39 @@
+.roi {max-width:1060px;margin:auto;padding:44px 20px 70px;color:#203e31;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+.roi h1,.roi h2 {color:#184832;letter-spacing:-.035em;line-height:1.15;margin:10px 0 14px}
+.roi h1 {font-size:clamp(32px,5vw,47px)}
+.roi h2 {font-size:24px}
+.roi > p,.roi article {max-width:740px}
+.roi-kicker {font:600 12px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#38634d}
+.roi-grid,.roi-fields,.roi-times {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.roi-grid {margin:26px 0 16px}
+.roi form,.roi-panel {border:1px solid #ccded4;border-radius:18px;background:white;padding:clamp(18px,3vw,32px)}
+.roi form h2 {margin-top:0}
+.roi label {display:block;font-size:14px;font-weight:650;margin-top:12px}
+.roi input,.roi select {display:block;width:100%;margin-top:5px;border:1px solid #93afa0;border-radius:8px;font:inherit;font-size:16px;color:#173b2a;background:#fafcfb;padding:11px 9px}
+.roi input:invalid {border:2px solid #a43523}
+.roi :focus-visible {outline:3px solid #d98432;outline-offset:3px}
+.roi-small {font-size:13px;margin-top:11px;color:#486054}
+.roi-panel {background:#164630;color:white;border:0;font-variant-numeric:tabular-nums;font-size:15px}
+.roi-panel .roi-kicker,.roi-panel .roi-small {color:#d2ebde}
+#roi-net {display:block;font-size:clamp(32px,4vw,47px);letter-spacing:-.04em;line-height:1.2;margin:5px 0}
+#roi-net[data-negative=true] {color:#ffd4a5}
+.roi-times {border-block:1px solid #ffffff40;margin:20px 0;padding:14px 0}
+.roi-times b {display:block}
+.roi-row,.roi-offer {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.roi-track {height:10px;background:#ffffff22;border-radius:6px;overflow:hidden;margin:6px 0 15px}
+.roi-track div {height:100%;background:#ffcf96}
+#roi-batch-bar {background:#97e3bd}
+.roi button,.roi #roi-start {display:block;color:#15462f;background:#fff;border:0;border-radius:9px;padding:13px 15px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.roi button {width:100%;margin-top:18px}
+.roi button:disabled {opacity:.55;cursor:default}
+.roi-offer {background:#e2f0e8;padding:22px;border-radius:14px;gap:16px}
+.roi-offer p {margin-right:auto}
+.roi a {color:#145337;text-underline-offset:3px;font-weight:650}
+.roi #roi-start {color:white;background:#164630}
+.roi article {margin:44px auto}
+.roi article h2 {margin-top:32px}
+.roi article p {margin-bottom:16px}
+.roi table {width:100%;border-collapse:collapse;font-size:15px}
+.roi td,.roi th {padding:10px 6px;border-bottom:1px solid #c8dcd1;text-align:right}
+.roi th {background:#e3f0e7}
+@media(max-width:760px){.roi-grid{grid-template-columns:minmax(0,1fr)}.roi{padding:24px 14px 40px}.roi-fields{gap:9px}.roi-fields label{display:flex;flex-direction:column;justify-content:space-between}.roi table{font-size:13px}}
