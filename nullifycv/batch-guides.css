@@ -1,0 +1,41 @@
+.batch-guide {
+  width: min(100% - 36px, 1024px);
+  margin: 0 auto 54px;
+  color: #233d33;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.batch-guide h1, .batch-guide h2, .batch-guide h3 {color:#184932;line-height:1.15;letter-spacing:-.03em}
+.batch-guide h1 {font-size:clamp(32px,4.4vw,52px);margin:14px 0 20px;text-wrap:balance}
+.batch-guide h2 {font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.batch-guide h3 {font-size:20px;margin-bottom:8px}
+.batch-guide p + p {margin-top:14px}
+.batch-guide a {color:#175937;text-underline-offset:3px;font-weight:650}
+.batch-guide :focus-visible {outline:3px solid #bd6415;outline-offset:3px}
+.batch-guide section {padding:34px 0;border-bottom:1px solid #cddcd2}
+.batch-guide .lead {display:grid;grid-template-columns:1.15fr 1fr;gap:5%;align-items:center;padding:clamp(32px,6vw,74px) 0}
+.batch-guide .tag {font:600 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#38654d}
+.batch-guide .actions {display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:22px}
+.batch-guide .primary {background:#184932;color:white;padding:13px 19px;text-decoration:none;border-radius:9px}
+.batch-guide .primary:hover {background:#256342}
+.batch-guide .sheet {background:white;border:1px solid #bed3c5;border-radius:16px;box-shadow:0 12px 30px #163c3010;overflow:hidden;font-size:15px}
+.batch-guide .sheet > div {background:#184932;color:white;padding:18px 22px}
+.batch-guide .sheet > div strong {display:block;font-size:23px}
+.batch-guide details {border-top:1px solid #d5e0d9;padding:14px 0}
+.batch-guide .sheet details {padding:14px 22px}
+.batch-guide summary {cursor:pointer;font-weight:700;color:#194932}
+.batch-guide details[open] summary {margin-bottom:8px}
+.batch-guide summary:hover {text-decoration:underline}
+.batch-guide .pair {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.batch-guide .pair > div {padding:22px;border-radius:12px;background:#e6f2eb}
+.batch-guide ol {padding-left:22px}
+.batch-guide li {margin:12px 0}
+.batch-guide .offer {background:#184932;border-radius:16px;color:#fff;padding:clamp(22px,4vw,42px);margin-top:32px}
+.batch-guide .offer h2,.batch-guide .offer a {color:white}
+.batch-guide .offer .primary {color:#184932;background:white}
+.batch-guide .offer :focus-visible {outline-color:#ffe486}
+@media(max-width:800px){
+ .batch-guide .lead,.batch-guide .pair {grid-template-columns:1fr;gap:22px}
+ .batch-guide .sheet details {padding:14px 16px}
+}
