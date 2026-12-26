@@ -163,7 +163,7 @@
   </div>
   <div class="offline-pill" aria-live="polite">
     <span class="pulse" aria-hidden="true"></span>
-    <span>Processing locally — no uploads</span>
+    <span>Local CV processing</span>
   </div>
 </header>
 
@@ -186,9 +186,9 @@
       </a>
       <!-- Trust strip -->
       <div class="trust-strip">
-        <span class="ts-item">🔒 Local only</span>
+        <span class="ts-item">🔒 Local redaction</span>
         <span class="ts-sep">·</span>
-        <span class="ts-item">📄 CV files stay on your device</span>
+        <span class="ts-item">📄 No CV upload for redaction</span>
         <span class="ts-sep">·</span>
         <span class="ts-item">🔓 <a href="https://github.com/NullifyCV/nullifyCV" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Open source</a></span>
         <span class="ts-sep">·</span>
@@ -243,11 +243,12 @@
     <div id="upgrade-overlay" onclick="closeUpgrade()" style="display:none;position:fixed;inset:0;background:#0008;z-index:1000"></div>
     <div id="upgrade-modal" role="dialog" aria-modal="true" aria-labelledby="upgrade-title" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1001;background:var(--paper);padding:24px;border-radius:14px;width:min(440px,90vw);max-height:85vh;overflow:auto">
       <h3 id="upgrade-title">Unlock your CV</h3><p id="upgrade-desc"></p>
+      <p class="export-note" style="font-size:14px;line-height:1.55;margin:10px 0"><strong>Download formats</strong><br>PDF exports are page images without searchable text. DOCX exports as plain text (.txt) without Word formatting.</p>
       <button type="button" class="ncv-buy" onclick="ncvStartCheckout('single')">Unlock this CV — <span data-price="single">€4.99</span></button>
       <p>All redaction options for one source CV. Correct selections and download again. No subscription.</p>
       <button type="button" class="ncv-buy ncv-secondary" onclick="ncvStartCheckout('annual')">Unlimited batch access — <span data-price="annual">€99</span>/year</button>
       <p>All redaction options, up to 200 files per batch and ZIP/audit exports. Renews annually until cancelled. Prices include applicable tax.</p>
-      <p class="ncv-small">Stripe handles payment. We use payment/licence records, analytics and error reporting. Your CV stays on this device. To resume after checkout, a temporary browser copy is kept until return; abandoned copies are removed on your next visit after 24 hours. <a href="/privacy.html">Privacy details</a>.</p>
+      <p class="ncv-small">Stripe handles payment. We use payment/licence records, analytics and error reporting. Redaction runs in this browser. To resume after checkout, a temporary browser copy is kept until return; abandoned copies are removed on your next visit after 24 hours. <a href="/privacy.html">Privacy details</a>.</p>
       <p><a href="mailto:support@nullifycv.com?subject=Restore%20access">Already paid? Get help restoring access</a></p>
       <button type="button" onclick="closeUpgrade()">Continue free</button>
     </div>
@@ -289,7 +290,7 @@
          onclick="document.getElementById('fi').click()"
          ondragover="dov(event)" ondrop="ddr(event)"
          ondragleave="this.classList.remove('over')"
-         role="button" tabindex="0" aria-label="Upload resume — click or drag and drop"
+         role="button" tabindex="0" aria-describedby="single-formats" aria-label="Upload resume — click or drag and drop"
          onkeydown="if(event.key==='Enter'||event.key===' ')document.getElementById('fi').click()">
       <div class="drop-icon" aria-hidden="true">
         <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
@@ -301,7 +302,8 @@
         </svg>
       </div>
       <div class="drop-title">Drop your CV here</div>
-      <div class="drop-sub">PDF or DOCX · Processed locally in your browser · Your file never leaves this device — not even for a millisecond</div>
+      <div id="single-formats" class="export-note" style="font-size:14px;line-height:1.5;margin:6px auto;max-width:520px">PDF exports are page images without searchable text. DOCX exports as plain text (.txt) without Word formatting. If PDF masks cannot be placed, a verified TXT copy may be offered instead.</div>
+      <div class="drop-sub">PDF with a text layer or DOCX · Processed in this browser</div>
       <input type="file" id="fi" style="display:none" accept=".pdf,.docx,.doc" onchange="fsel(event)" aria-hidden="true">
     </div>
 
@@ -370,15 +372,15 @@
           <div class="trust-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 1L2 4.5v5C2 14.5 5.5 18.5 10 19.5c4.5-1 8-5 8-10v-5L10 1z" fill="#eef5f1" stroke="#2d6b4a" stroke-width="1.3"/></svg>
           </div>
-          <h3>Files never leave your device</h3>
-          <p>pdf-lib and mammoth.js run entirely in your browser's memory. There is no server receiving your documents — not even ours.</p>
+          <h3>Local CV processing</h3>
+          <p>The tool reads and redacts your document in this browser. Check the exported copy for missed details before sharing it.</p>
         </div>
         <div class="trust-card">
           <div class="trust-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="8" width="14" height="10" rx="2" stroke="#2d6b4a" stroke-width="1.3"/><path d="M7 8V6a3 3 0 016 0v2" stroke="#2d6b4a" stroke-width="1.3"/></svg>
           </div>
           <h3>Open source &amp; auditable</h3>
-          <p>Every line of code that handles your documents is public on GitHub. You can verify the privacy claims yourself — no trust required.</p>
+          <p>Inspect the source on GitHub or use your browser’s Network tab to check what the page sends.</p>
         </div>
         <div class="trust-card">
           <div class="trust-icon" aria-hidden="true">
@@ -435,7 +437,8 @@
     <div class="pro-box">
       <div class="pro-badge">Pro</div>
       <strong>Need batch processing?</strong>
-      <p>Process 200 files at once, choose redaction settings, and download a ZIP and a separate internal audit log.</p>
+      <p>Process up to 200 files per batch. Only completed exports go in the client ZIP. Keep the audit and register private.</p>
+      <p class="export-note" style="font-size:14px;line-height:1.55;margin:10px 0"><strong>Download formats</strong><br>PDF exports are page images without searchable text. DOCX exports as plain text (.txt) without Word formatting.</p>
       <button type="button" onclick="ncvStartCheckout('annual')" class="pro-cta">Batch access — <span data-price="annual">€99</span>/year →</button>
     </div>
 
@@ -447,7 +450,7 @@
   <div style="height:1px;background:var(--border);margin-bottom:32px;"></div>
   <div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--green-muted);margin-bottom:6px;">Pro feature</div>
   <h2 style="font-size:20px;font-weight:800;color:var(--green-dark);letter-spacing:-0.5px;margin-bottom:6px;">Batch processing</h2>
-  <p style="font-size:13px;color:var(--ink3);margin-bottom:16px;line-height:1.6;">Upload up to 200 PDF or DOCX files at once. All files are processed locally in your browser using your current redaction settings. The ZIP contains only files with redactions applied. Review each export before sharing. The separate internal audit log contains original filenames.</p>
+  <p style="font-size:13px;color:var(--ink3);margin-bottom:16px;line-height:1.6;">Choose up to 200 supported files at once. All files are processed locally in your browser using your current redaction settings. The ZIP contains only files with redactions applied. Review each export before sharing. The separate internal audit log contains original filenames.</p>
 
   <!-- Current-mode indicator: surfaces the active mode/targets so users don't run a batch without realizing they're in Standard mode -->
   <div id="batch-mode-banner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--green-bg);border:1px solid var(--green-mid);border-radius:var(--r);padding:10px 14px;margin-bottom:20px;font-size:12px;flex-wrap:wrap;">
@@ -471,18 +474,19 @@
     <p id="batch-image-help" style="font-size:13px;line-height:1.55;color:var(--ink3);margin:8px 0 0 28px">
       Off by default. PDFs with detected images stay out of the ZIP unless selected.
       This covers photos, logos and charts with black boxes. Unverified images still require review.
-      No OCR or face recognition. Check each export before sharing. Word exports are text only.
+      No OCR or face recognition. Check each export before sharing. Keep the register and audit internal.
     </p>
   </div>
   <!-- Drop zone -->
-  <div id="batch-drop"
+  <div id="batch-drop" aria-describedby="batch-formats"
        onclick="document.getElementById('batch-fi').click()"
        ondragover="batchDov(event)" ondrop="batchDdr(event)"
        ondragleave="document.getElementById('batch-drop').classList.remove('over')"
        style="border:2px dashed var(--green-bg2);border-radius:var(--rl);padding:28px;text-align:center;cursor:pointer;background:var(--paper);margin-bottom:16px;transition:all .2s;">
     <div style="font-size:24px;margin-bottom:8px;">📂</div>
     <div style="font-size:14px;font-weight:700;color:var(--green-dark);margin-bottom:4px;">Drop files here or click to select</div>
-    <div style="font-size:12px;color:var(--ink3);">PDF and DOCX · Up to 200 files · Processed locally</div>
+    <div id="batch-formats" class="export-note" style="font-size:14px;line-height:1.5;margin:6px auto;max-width:520px">PDF exports are page images without searchable text. DOCX exports as plain text (.txt) without Word formatting.</div>
+    <div style="font-size:12px;color:var(--ink3);">PDF with a text layer or DOCX · Up to 200 files · Processed locally</div>
     <input type="file" id="batch-fi" style="display:none" accept=".pdf,.docx,.doc" multiple onchange="batchFsel(event)">
   </div>
 
@@ -599,7 +603,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="vendor/libphonenumber-js/libphonenumber-max.js"></script>
 <script src="/candidate-register.js"></script>
-<script src="app.js?v=aud-01"></script>
+<script src="app.js?v=aud-02"></script>
 <script src="checkout.js"></script>
 <script src="/analytics-filter.js" defer></script><script defer src="/_vercel/insights/script.js"></script>
 <script src="/sample-cv.js?v=locales-1" defer></script>

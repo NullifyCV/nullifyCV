@@ -119,9 +119,9 @@
 
     <h3>Internal resume distribution</h3>
 
-    <p>The most common GDPR gap in hiring: a recruiter receives a resume, then forwards the full document — including name, address, phone number, email, LinkedIn, and often a photo — to a hiring panel of five or more people. Each of those people now holds a copy of that personal data, potentially across multiple devices and email accounts.</p>
+    <p>Consider a recruiter forwarding a complete resume to five panel members. Each recipient gets the home address, phone number and other details, even if the panel only needs work samples.</p>
 
-    <p>This is a data minimisation problem. The panel doesn't need most of that information to assess the candidate. By distributing a de-identified version, you limit the personal data footprint to what's actually necessary for the hiring decision.</p>
+    <p>Decide what the panel needs first. Check the edited copy for indirect identifiers before sharing it.</p>
 
     <h3>Right to erasure requests</h3>
 
@@ -140,20 +140,20 @@
       <li><strong>Disability disclosures</strong> — health data</li>
     </ul>
 
-    <p>Processing special category data requires explicit consent or one of the other specific legal bases under Article 9(2). For most hiring processes, the safest approach is to remove these signals before internal distribution.</p>
+    <p>Ask your privacy lead which details are necessary and how to handle sensitive information. Removing a few fields cannot answer those questions.</p>
 
     <h2>How resume redaction supports GDPR compliance</h2>
 
-    <p>Redacting resumes before internal distribution directly addresses several of the gaps above:</p>
+    <p>Use these checks before distributing resumes.</p>
 
     <ul>
-      <li><strong>Data minimisation:</strong> only skills-relevant content reaches the panel — names, contact details, addresses, and bias signals are removed</li>
+      <li><strong>Data minimisation</strong> — decide which details the panel needs and check the export for unnecessary identifiers.</li>
       <li><strong>Purpose limitation:</strong> redaction limits the information shared; recipients still need appropriate use and retention controls</li>
-      <li><strong>Special category data:</strong> profile photos, religious affiliations, and other sensitive signals are removed before they reach evaluators</li>
+      <li><strong>Sensitive details</strong> — inspect photos, affiliations and free text manually. Automated rules can miss them.</li>
       <li><strong>Erasure facilitation:</strong> redacted copies can remain personal data and may also need to be included in an erasure response</li>
     </ul>
 
-    <p>NullifyCV processes resumes entirely in the browser — CV processing is local; operational requests are described in our privacy policy. This means NullifyCV processes payment, licence and operational data separately from local CV processing, which simplifies your data flow documentation.</p>
+    <p>The redaction workflow processes the document in your browser. Payments, licence checks, analytics and error reporting use online services.</p>
 
     <h2>Practical steps for your HR team</h2>
 
@@ -164,10 +164,10 @@
     <p>Make redaction a standard step in your recruitment workflow — not an optional extra. The person who receives applications (recruiter or HR coordinator) redacts before passing to the panel. This creates a clean separation of roles.</p>
 
     <h3>3. Keep audit logs</h3>
-    <p>NullifyCV generates an application-reported workflow log for each processed resume, recording what the tool detected and removed, confidence values and a timestamp. Use it as supporting internal documentation, not as independent proof of compliance.</p>
+    <p>Use the JSON workflow log to check processing status and counts. Keep it internal because batch logs can include original filenames. Review the actual output separately.</p>
 
     <h3>4. Set retention periods and stick to them</h3>
-    <p>Define how long you retain unsuccessful candidate resumes and automate deletion where possible. 6 months is a common standard for EU employers — long enough to revisit a candidate for a new role, short enough to limit data exposure.</p>
+    <p>Agree a retention period with your privacy lead. Document when to remove source files, shared copies and internal logs, and assign someone to check that this happens.</p>
 
     <div class="blog-cta">
       <h3>Support your GDPR hiring workflow</h3>

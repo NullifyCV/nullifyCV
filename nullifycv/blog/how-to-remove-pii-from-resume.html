@@ -79,7 +79,7 @@
 
     <p>Sharing a candidate's resume internally — with hiring managers, panel members, or external clients — creates a data privacy problem that most HR teams haven't fully solved. Every time a full resume is forwarded, you're distributing personal data: names, addresses, phone numbers, email addresses, and often sensitive signals like graduation year, school names, and even embedded photos.</p>
 
-    <p>This guide explains what PII is in the context of hiring, why removing it matters legally and ethically, and how to do it quickly using a free, browser-based tool that never uploads your files to any server.</p>
+    <p>This guide covers the details to check before sharing a resume and how to review the exported copy.</p>
 
     <div class="blog-callout">
       <p>📌 In a hurry? Skip to the tool: <a href="/" style="color:var(--green-dark);text-decoration:underline;">nullifycv.com</a> — upload a PDF or DOCX, select your redaction targets, download the redacted file. Basic redaction is free with no account; CV processing stays in your browser.</p>
@@ -102,9 +102,9 @@
 
     <h3>1. Unconscious bias in hiring is well documented</h3>
 
-    <p>Research consistently shows that identical resumes receive different treatment based on superficial personal characteristics. A widely cited study found that resumes with white-sounding names received 50% more callbacks than identical resumes with Black-sounding names. Similar studies have demonstrated bias based on gender, age, school prestige, and postcode.</p>
+    <p>A name or school can shape a first impression. Decide which details the panel needs before opening applications.</p>
 
-    <p>Removing PII before resumes reach the scoring panel is the most direct way to interrupt this bias at the source. It doesn't rely on changing human psychology — it simply removes the data that triggers the bias.</p>
+    <p>Hiding a name can remove one cue. Work history or a rare qualification may still identify someone. Score candidates against the same job criteria.</p>
 
     <h3>2. GDPR requires data minimisation</h3>
 
@@ -112,13 +112,13 @@
 
     <p>By stripping PII before internal distribution, you support GDPR data minimisation principles and reduce the personal data footprint across your hiring process.</p>
 
-    <h3>3. Right to erasure becomes easier to manage</h3>
+    <h3>3. Track the copies you share</h3>
 
-    <p>Under GDPR Article 17, candidates have the right to request deletion of their personal data. If you've forwarded a full resume to ten people internally, honouring an erasure request becomes complex. A de-identified copy shared with the panel may still contain identifying information — making erasure requests simpler to manage.</p>
+    <p>Keep a record of who received each copy. A redacted document can still identify a candidate, so include shared copies and internal registers when reviewing a deletion request.</p>
 
-    <h3>4. EEOC compliance in the US</h3>
+    <h3>4. Consistent screening in the US</h3>
 
-    <p>In the United States, EEOC guidelines and employment law under Title VII, the ADEA (Age Discrimination in Employment Act), and state-level laws like Illinois BIPA create strong incentives for structured blind hiring. Removing graduation years (age proxy), school names, and demographic signals from resumes before panel review is a documented, defensible practice.</p>
+    <p>Set the same review criteria for each applicant. An EEOC-labelled preset selects categories to review and cannot certify a hiring process.</p>
 
     <h2>What to remove from a resume before sharing</h2>
 
@@ -134,7 +134,7 @@
     </ul>
 
     <h3>Bias stripping (recommended for structured blind hiring)</h3>
-    <p>Everything in standard PII, plus:</p>
+    <p>Choose the fields relevant to the role. Check these additional details manually, even if you selected a preset.</p>
     <ul>
       <li>School and university names (keep degree type and field)</li>
       <li>Gender pronouns in bio sections</li>
@@ -142,12 +142,12 @@
       <li>Profile photos (especially common in European CVs)</li>
     </ul>
 
-    <h3>Full EEOC blind review</h3>
-    <p>Everything above, plus:</p>
+    <h3>Manual checks after blind review</h3>
+    <p>Manually check these items too. Presets cannot cover every detail.</p>
     <ul>
       <li>Religious organisation memberships</li>
       <li>File metadata (author name embedded in DOCX properties)</li>
-      <li>All location signals including city names</li>
+      <li>Location clues in work history and project descriptions</li>
     </ul>
 
     <h2>How to remove PII from a resume — step by step</h2>
@@ -157,16 +157,16 @@
 
     <h3>Method 2: Use NullifyCV (free, fast, private)</h3>
 
-    <p>NullifyCV processes resumes entirely in your browser — no files are ever uploaded to any server. Here's how it works:</p>
+    <p>The redaction workflow processes the document in your browser. Payments, licence checks, analytics and error reporting use online services.</p>
 
     <ol>
       <li><strong>Upload your resume</strong> — drag a PDF or DOCX onto the tool at nullifycv.com</li>
       <li><strong>Choose your redaction mode</strong> — Standard PII, Bias Strip, or EEOC Blind Review</li>
-      <li><strong>Download the redacted file</strong> — PDF pages are rebuilt as images without the original searchable text layer. DOCX exports as plain text. Review the saved file before sharing it.</li>
-      <li><strong>Download the workflow log</strong> — an application-generated JSON file listing detected items and confidence values. Review it before relying on it for internal records.</li>
+      <li><strong>Check the exported file.</strong> PDF exports are page images without searchable text. DOCX exports as plain text (.txt) without Word formatting.</li>
+      <li><strong>Keep the JSON workflow log internal.</strong> Check the exported document separately for missed details.</li>
     </ol>
 
-    <p>Processing time depends on your document and device. Because processing happens locally in your browser using pdf.js and mammoth.js, the tool is designed for local document processing — your candidates' data never leaves your device.</p>
+    <p>Processing time varies with the file and device. Check each page or line before sending the result. If the tool requests manual review, check the source instead of forwarding it.</p>
 
     <p>For US recruiting teams, explore <a href="/us.html">resume redaction software for recruiters</a> or use the <a href="/batch-resume-redaction.html">batch review checklist for US resumes</a> to check ZIP codes, phone extensions and dates across a shortlist.</p>
 

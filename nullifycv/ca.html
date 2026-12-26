@@ -123,7 +123,7 @@
       <a href="/fi.html">Suomi</a>
     </div>
   </div>
-  <div class="offline-pill"><span class="pulse"></span><span>Processing locally — no uploads</span></div>
+  <div class="offline-pill"><span class="pulse"></span><span>Local CV processing</span></div>
 </header><p class="ncv-small" style="max-width:1100px;margin:14px auto;padding:0 24px">CV files are processed locally. Payment, licence checks, usage analytics and error reporting use online services. <a href="/privacy.html">Privacy</a></p>
 
 <div class="lp-wrap">
@@ -131,11 +131,12 @@
     <div class="lp-hero-tag">Blind Hiring · PIPEDA · Canada</div>
     <h1 class="lp-hero-title">Resume redaction for
 equitable hiring teams.</h1>
-    <p class="lp-hero-sub">NullifyCV removes names, addresses, graduation years, and other bias signals from resumes — entirely in your browser. Built for Canadian HR teams running structured, Employment Equity Act-consistent hiring workflows.</p>
+    <p class="lp-hero-sub">Use resume redaction to hide selected names, contact details and dates before a first review. Check the result for indirect identifiers before sharing.</p>
     <div class="lp-hero-cta">
       <a href="/?currency=usd" class="lp-btn-primary">Try it free →</a>
       <a class="lp-btn-secondary" href="/?currency=usd&amp;demoLang=en-CA#sample-cv">Try a sample resume</a>
     </div>
+    <p class="export-note" style="max-width:650px;margin:16px auto 0;font-size:14px;line-height:1.55;color:var(--ink2)">PDF exports are image-based, without searchable text. DOCX exports as plain text (.txt) without Word formatting.</p>
     <div class="plan-grid" role="group" aria-label="Paid plans">
       <a class="plan-card" href="/?offer=single&amp;currency=usd#drop">
         <span class="plan-tier">
@@ -165,10 +166,10 @@ equitable hiring teams.</h1>
   <h2 class="lp-section-title">Redact a resume in a few clear steps</h2>
   <p class="lp-section-lead">Upload a PDF or DOCX. Choose your redaction mode. Download the anonymized file. CV files are processed locally. Payments, licence checks, analytics and error reporting use online services.</p>
   <div class="lp-steps">
-    <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-body"><h4>Upload the resume</h4><p>Drag a PDF or DOCX onto the tool. The file is read into browser memory only — it never leaves your device.</p></div></div>
-    <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-body"><h4>Choose a redaction mode</h4><p>Standard PII, Bias Strip, Client Submission, or Blind Review. Each mode removes a different layer of identifying information.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-body"><h4>Upload the resume</h4><p>Choose a PDF with selectable text or a DOCX file. Your browser processes the document locally.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-body"><h4>Choose a redaction mode</h4><p>Standard PII, Bias Strip, Client Submission, or Blind Review. Each mode selects different categories to check.</p></div></div>
     <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-body"><h4>Processed in your browser</h4><p>NullifyCV uses pdf.js, pdf-lib and mammoth.js. It applies the redactions to rendered PDF page images and saves a new PDF. For DOCX, it extracts and redacts the text.</p></div></div>
-    <div class="lp-step"><div class="lp-step-num">4</div><div class="lp-step-body"><h4>Download the redacted resume</h4><p>The redacted file downloads directly to your device. The Blob URL is immediately revoked — nothing is retained or cached.</p></div></div>
+    <div class="lp-step"><div class="lp-step-num">4</div><div class="lp-step-body"><h4>Download the redacted resume</h4><p>Check the exported copy before sharing. A temporary copy may be stored in this browser during checkout.</p></div></div>
   </div>
 
   <div class="lp-rule"></div>
@@ -198,10 +199,10 @@ equitable hiring teams.</h1>
   <div class="lp-section-tag">Who it's for</div>
   <h2 class="lp-section-title">Built for Canadian HR teams and recruiters</h2>
   <div class="lp-audience-grid">
-    <div class="lp-audience-card"><h4>In-house HR teams</h4><p>Run structured blind hiring at scale. Remove personal information before resumes reach the scoring panel — with an audit log documenting every redaction for your privacy officer.</p></div>
-    <div class="lp-audience-card"><h4>Staffing and recruitment firms</h4><p>Submit candidate profiles to clients without exposing personal contact details. Protect candidates from direct poaching while staying PIPEDA-consistent.</p></div>
-    <div class="lp-audience-card"><h4>Compliance and legal teams</h4><p>Document a defensible, bias-reducing hiring workflow. Federally regulated employers under the Employment Equity Act can use anonymised resume handling as part of their documented equity programme.</p></div>
-    <div class="lp-audience-card"><h4>DEI and talent acquisition leads</h4><p>Implement structured blind review without replacing your ATS. NullifyCV works on any PDF or DOCX — no integration, no procurement process required.</p></div>
+    <div class="lp-audience-card"><h4>In-house HR teams</h4><p>Choose the details your panel needs and review each export. Keep the workflow log internal.</p></div>
+    <div class="lp-audience-card"><h4>Staffing and recruitment firms</h4><p>Check for direct contact details before introductions. Redaction cannot prevent direct hiring or guarantee a placement fee.</p></div>
+    <div class="lp-audience-card"><h4>Compliance and legal teams</h4><p>Document who receives each copy and why. A processing log cannot certify compliance or prove a fair decision.</p></div>
+    <div class="lp-audience-card"><h4>DEI and talent acquisition leads</h4><p>Check whether your ATS can use page images or plain text before adopting this workflow.</p></div>
   </div>
 
   <div class="lp-rule"></div>
@@ -236,7 +237,7 @@ equitable hiring teams.</h1>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Is there a free version?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
-      <div class="lp-faq-a">Basic single-file redaction is free with no account required. Single CV costs US$4.99 for all redaction options on one source resume. Annual batch access costs US$99/year for unlimited processing with up to 200 resumes per batch, ZIP downloads and workflow logs.</div>
+      <div class="lp-faq-a">Basic single-file redaction is free with no account required. Single CV costs US$4.99 for all redaction options on one source resume. Annual batch access costs US$99/year for unlimited batches of up to 200 resumes each, ZIP downloads and workflow logs.</div>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">What file formats are supported?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
@@ -244,7 +245,7 @@ equitable hiring teams.</h1>
     </div>
     <div class="lp-faq-item">
       <button class="lp-faq-q" aria-expanded="false">Can I process multiple resumes at once?<span class="lp-faq-arrow" aria-hidden="true">↓</span></button>
-      <div class="lp-faq-a">Annual batch access costs US$99/year and allows unlimited processing with up to 200 files per batch. It includes redaction settings, ZIP downloads and application-generated workflow logs; those logs are not independent compliance certificates.</div>
+      <div class="lp-faq-a">Annual batch access costs US$99/year and allows unlimited batches of up to 200 files each. It includes redaction settings, ZIP downloads and application-generated workflow logs; those logs are not independent compliance certificates.</div>
     </div>
   </div>
 

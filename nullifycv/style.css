@@ -119,6 +119,8 @@ body {
 .mobile-menu-toggle,
 .mobile-menu-panel { display: none; }
 
+@media (max-width: 980px) { .top-bar .offline-pill { display: none; } }
+
 .offline-pill {
   display: flex;
   align-items: center;

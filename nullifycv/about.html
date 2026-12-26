@@ -6,7 +6,7 @@
   <title>How It Works — NullifyCV</title>
   <meta name="description" content="Learn how NullifyCV redacts CVs in your browser without uploading the document. PDF image export, DOCX-to-text output, free basic use and open source.">
   <meta property="og:title" content="How NullifyCV Works — Privacy-First Resume Redaction">
-  <meta property="og:description" content="Simple, private, and Supports data minimisation. Your files never leave your device.">
+  <meta property="og:description" content="Review selected CV details locally. Learn how PDF and DOCX exports work and what to check before sharing.">
   <meta property="og:url" content="https://www.nullifycv.com/about.html">
   <link rel="canonical" href="https://www.nullifycv.com/about.html">
   
@@ -21,6 +21,7 @@
   <style>
     /* ── About page specific styles ── */
     .about-wrap {
+      width:100%; min-width:0; box-sizing:border-box; overflow-wrap:anywhere;
       max-width: 760px;
       margin: 0 auto;
       padding: 40px 24px 80px;
@@ -746,13 +747,16 @@
     }
     .demo-meta strong { color: var(--green-dark); font-weight: 700; }
     @media (max-width: 980px) {
-      .demo-grid { grid-template-columns: 1fr; gap: 32px; }
+      .demo-section { width:100%; min-width:0; box-sizing:border-box; overflow-wrap:anywhere; }
+      .demo-grid { grid-template-columns: minmax(0,1fr); gap: 32px; }
       .demo-arrow { margin-top: 0; flex-direction: row; }
       .demo-arrow-circle { transform: rotate(90deg); }
       .demo-h2 { font-size: 26px; }
     }
     @media (max-width: 560px) {
-      .cv-paper { grid-template-columns: 42% 58%; }
+      .tech-tag {white-space:normal}
+      .tech-table :is(th,td) {padding:8px 4px}
+      .cv-paper { grid-template-columns: minmax(0,1fr); }
       .cv-sidebar { padding: 20px 14px; gap: 16px; }
       .cv-main { padding: 22px 18px; }
       .cv-name { font-size: 20px; }
@@ -814,7 +818,7 @@
   </div>
   <div class="offline-pill">
     <span class="pulse" aria-hidden="true"></span>
-    <span>Processing locally — no uploads</span>
+    <span>Local CV processing</span>
   </div>
 </header>
 
@@ -823,8 +827,8 @@
   <!-- ── HERO ── -->
   <div class="about-hero">
     <div class="about-hero-tag">How it works</div>
-    <h1 class="about-hero-title">Simple, private,<br>and bias-free.</h1>
-    <p class="about-hero-sub">NullifyCV removes identifying information from CVs so hiring teams can focus purely on skills and experience. Your files never leave your device — not even for a millisecond.</p>
+    <h1 class="about-hero-title">Review skills with<br>fewer personal details.</h1>
+    <p class="about-hero-sub">NullifyCV helps you hide selected details before a first review. Work history can still identify a candidate. Use the same job criteria for everyone.</p>
     <a href="/" class="about-cta">Try it free →</a>
   </div>
 
@@ -837,8 +841,7 @@
   <h2 class="demo-h2" id="demo-title">See it in action</h2>
   <p class="demo-sub">
     Here's a fictional example CV before and after running through NullifyCV.
-    The illustration shows selected identifying details removed &mdash;
-    everything else stays exactly where it was.
+    This illustration shows selected details hidden in a PDF. DOCX downloads are plain text without the original layout.
   </p>
 
   <div class="demo-grid">
@@ -1168,7 +1171,7 @@
         </div>
         <div class="step-right">
           <div class="step-title">Upload your CV</div>
-          <p class="step-body">Drop a PDF or DOCX file onto the tool. The file is read directly by your browser — it never travels across the internet to any server. Paid access requires an online licence check. Analytics and error reporting are described in our privacy policy.</p>
+          <p class="step-body">Choose a PDF with selectable text or a DOCX file. Redaction runs in your browser. Payments and licence checks use online services.</p>
           <span class="step-note">✓ PDF and DOCX supported</span>
         </div>
       </div>
@@ -1180,7 +1183,7 @@
         </div>
         <div class="step-right">
           <div class="step-title">Choose what to redact</div>
-          <p class="step-body">Select your redaction targets using the toggle cards, or pick a preset mode. Standard PII removes names, contact details, and location. Bias Strip also removes school names, graduation years, and gender pronouns. EEOC mode applies the selected redaction options.</p>
+          <p class="step-body">Choose the details to hide. A preset selects several categories at once. Check names, dates, contact details and photos in the result.</p>
           <span class="step-note">✓ 4 preset modes · 8 individual targets</span>
         </div>
       </div>
@@ -1202,8 +1205,8 @@
   <!-- ── PRIVACY ── -->
   <div class="about-section">
     <div class="section-tag">Privacy architecture</div>
-    <h2 class="section-title">Your files never leave your device</h2>
-    <p class="section-lead">Most tools upload your CV to a server for processing. NullifyCV is built differently — everything runs inside your browser. Here's exactly what that means.</p>
+    <h2 class="section-title">How the browser processes your CV</h2>
+    <p class="section-lead">Your browser handles the document. Other parts of the service use network connections.</p>
     <div class="section-rule"></div>
 
     <div class="privacy-grid">
@@ -1212,7 +1215,7 @@
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 1L2 4.5v5C2 14.5 5.5 18.5 10 19.5c4.5-1 8-5 8-10v-5L10 1z" fill="#eef5f1" stroke="#2d6b4a" stroke-width="1.3"/></svg>
         </div>
         <h3>In-browser processing</h3>
-        <p>pdf.js and mammoth.js run entirely inside your browser tab. They extract text from your file without sending any data over the network.</p>
+        <p>The redaction workflow reads the CV locally. Checkout can keep a temporary copy in this browser so you can resume processing after payment.</p>
       </div>
       <div class="privacy-card">
         <div class="privacy-card-icon">
@@ -1233,7 +1236,7 @@
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#2d6b4a" stroke-width="1.3"/><path d="M7 10l2 2 4-4" stroke="#2d6b4a" stroke-width="1.3" stroke-linecap="round"/></svg>
         </div>
         <h3>Open source & auditable</h3>
-        <p>Every line of code that handles your documents is public on GitHub. You don't need to trust our claims — you can verify them yourself.</p>
+        <p>Inspect the source on GitHub and check network requests with a fictional CV.</p>
       </div>
     </div>
 
@@ -1282,9 +1285,9 @@
 
   <!-- ── GDPR ── -->
   <div class="about-section">
-    <div class="section-tag">Regulatory compliance</div>
+    <div class="section-tag">Privacy and review considerations</div>
     <h2 class="section-title">Support for privacy-conscious hiring workflows</h2>
-    <p class="section-lead">NullifyCV supports a data minimisation workflow consistent with several major privacy and employment regulations. Each redaction action maps to a specific legal provision.</p>
+    <p class="section-lead">Use these questions when planning a review. Redaction alone cannot establish compliance, eliminate bias or make a candidate anonymous.</p>
     <div class="section-rule"></div>
 
     <div class="gdpr-grid">
@@ -1292,57 +1295,57 @@
         <span class="gdpr-badge badge-gdpr">GDPR Art. 5(1)(c)</span>
         <div class="gdpr-text">
           <h4>Data minimisation</h4>
-          <p>Only data adequate for skills assessment is retained. Name, contact details, and location are stripped before sharing with hiring panels.</p>
+          <p>Choose the information reviewers need for the role. Check the copy for names, contact details and indirect identifiers.</p>
         </div>
-        <span class="gdpr-check">✓</span>
+        <span class="gdpr-check" aria-hidden="true">•</span>
       </div>
       <div class="gdpr-row">
         <span class="gdpr-badge badge-gdpr">GDPR Art. 5(1)(b)</span>
         <div class="gdpr-text">
           <h4>Purpose limitation</h4>
-          <p>PII not required for role assessment is removed before the CV is shared internally, preventing data from being used beyond its original purpose.</p>
+          <p>Tell reviewers why they received the copy and how they may use it. Redaction cannot control later use.</p>
         </div>
-        <span class="gdpr-check">✓</span>
+        <span class="gdpr-check" aria-hidden="true">•</span>
       </div>
       <div class="gdpr-row">
         <span class="gdpr-badge badge-gdpr">GDPR Art. 17</span>
         <div class="gdpr-text">
           <h4>Right to erasure</h4>
-          <p>De-identified copies limit the personal data footprint shared across a hiring team, reducing erasure obligations if a candidate later requests deletion.</p>
+          <p>Keep track of shared copies and internal registers so you can locate them if a candidate asks for deletion.</p>
         </div>
-        <span class="gdpr-check">✓</span>
+        <span class="gdpr-check" aria-hidden="true">•</span>
       </div>
       <div class="gdpr-row">
         <span class="gdpr-badge badge-ccpa">CCPA §1798.121</span>
         <div class="gdpr-text">
           <h4>Sensitive personal information</h4>
-          <p>Zip codes (precise geolocation proxy) and religious affiliations are treated as sensitive personal information and removed under CPRA expansion.</p>
+          <p>Check addresses and personal information in free text manually. Automated rules can miss details.</p>
         </div>
-        <span class="gdpr-check">✓</span>
+        <span class="gdpr-check" aria-hidden="true">•</span>
       </div>
       <div class="gdpr-row">
         <span class="gdpr-badge badge-bipa">IL BIPA §15</span>
         <div class="gdpr-text">
           <h4>Biometric data</h4>
-          <p>Embedded profile photos are removed in EEOC mode. No facial geometry or biometric data is retained in the output file.</p>
+          <p>Inspect every page for photos and other images. Selecting an image option does not establish that all faces are hidden.</p>
         </div>
-        <span class="gdpr-check">✓</span>
+        <span class="gdpr-check" aria-hidden="true">•</span>
       </div>
       <div class="gdpr-row">
         <span class="gdpr-badge badge-adea">ADEA / EEOC</span>
         <div class="gdpr-text">
-          <h4>Age discrimination prevention</h4>
-          <p>Graduation years and class years are removed to prevent age-proxy bias during candidate screening, supporting EEOC blind review processes.</p>
+          <h4>Age-related clues</h4>
+          <p>Hiding graduation years can reduce visible age cues. Employment dates may still suggest age.</p>
         </div>
-        <span class="gdpr-check">✓</span>
+        <span class="gdpr-check" aria-hidden="true">•</span>
       </div>
       <div class="gdpr-row">
         <span class="gdpr-badge badge-eeoc">NYC Local Law 144</span>
         <div class="gdpr-text">
           <h4>Bias audit documentation</h4>
-          <p>The downloadable audit log documents the redaction profile applied, confidence scores, and timestamp — recording redaction actions, not an independent bias audit.</p>
+          <p>Use the JSON log to review what the application reported. It cannot measure fairness or replace an independent bias audit.</p>
         </div>
-        <span class="gdpr-check">✓</span>
+        <span class="gdpr-check" aria-hidden="true">•</span>
       </div>
     </div>
 
@@ -1365,7 +1368,7 @@
           Is NullifyCV really free?
           <span class="faq-arrow" aria-hidden="true">↓</span>
         </button>
-        <div class="faq-a">Basic single-file redaction is free with no account required. Single CV costs €4.99 for all redaction options on one source file. Annual batch access costs €99/year for unlimited processing, up to 200 files per batch, with redaction settings, ZIP downloads and workflow audit logs.</div>
+        <div class="faq-a">Basic single-file redaction is free with no account required. Single CV costs €4.99 for all redaction options on one source file. Annual batch access costs €99/year for unlimited batches of up to 200 files each, with redaction settings, ZIP downloads and workflow audit logs.</div>
       </div>
 
       <div class="faq-item">
@@ -1389,7 +1392,7 @@
           What personal information does it detect?
           <span class="faq-arrow" aria-hidden="true">↓</span>
         </button>
-        <div class="faq-a">NullifyCV detects: full names, email addresses, phone numbers (including Dutch 06 format), street addresses, postcodes (Dutch, US, UK), city names (Dutch and international), graduation years and age proxies, LinkedIn and other URLs, gender pronouns, school and university names, profile photos (in EEOC mode), file author metadata, dates of birth, and BSN / national ID numbers.</div>
+        <div class="faq-a">Available targets include names, contact details, locations and graduation years. Options depend on the mode and plan. Check unusual layouts, images and identification numbers manually.</div>
       </div>
 
       <div class="faq-item">
@@ -1397,7 +1400,7 @@
           Does it work for non-English CVs?
           <span class="faq-arrow" aria-hidden="true">↓</span>
         </button>
-        <div class="faq-a">Yes — NullifyCV has specific support for Dutch CVs including Dutch phone formats, Dutch city names, Dutch postcodes (1234 AB format), Dutch month names in graduation dates, Dutch field labels like "geboortedatum" and "nationaliteit", and BSN detection. English and other European CV formats are also well supported.</div>
+        <div class="faq-a">Yes. The tool recognises common Dutch phone numbers, addresses and postcodes. Check the result for missed details, including any BSN.</div>
       </div>
 
       <div class="faq-item">
@@ -1413,7 +1416,7 @@
           Can I use it for batch processing — many CVs at once?
           <span class="faq-arrow" aria-hidden="true">↓</span>
         </button>
-        <div class="faq-a">Annual batch access costs €99/year and allows unlimited processing with up to 200 files in each batch. It also includes redaction settings, ZIP downloads and application-generated workflow audit logs. The logs are not independent compliance certificates.</div>
+        <div class="faq-a">Annual batch access costs €99/year and allows unlimited batches of up to 200 files each. It also includes redaction settings, ZIP downloads and application-generated workflow audit logs. The logs are not independent compliance certificates.</div>
       </div>
 
       <div class="faq-item">
@@ -1438,7 +1441,7 @@
   <!-- ── BOTTOM CTA ── -->
   <div style="text-align:center;padding:40px 0 0;">
     <div style="font-family:var(--mono);font-size:10px;color:var(--green-muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;">Ready to try it?</div>
-    <h2 style="font-size:24px;font-weight:800;color:var(--green-dark);letter-spacing:-0.5px;margin-bottom:10px;">Nullify the bias.<br>Keep the talent.</h2>
+    <h2 style="font-size:24px;font-weight:800;color:var(--green-dark);letter-spacing:-0.5px;margin-bottom:10px;">Choose what to share.<br>Review the result.</h2>
     <p style="font-size:13px;color:var(--ink3);margin-bottom:24px;">Free basic redaction, open source, and no account required.</p>
     <a href="/" class="about-cta">Start de-identifying →</a>
   </div>

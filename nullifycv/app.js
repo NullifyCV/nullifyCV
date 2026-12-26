@@ -1836,7 +1836,7 @@ const UPGRADE_COPY = {
   },
   target: {
     title: 'Unlock additional redaction targets',
-    desc:  'School names, gender pronouns, LinkedIn URLs and file metadata are paid targets. They remove prestige bias, gender signals and hidden author data from your CV. Unlock with the Single CV purchase — one-time, no subscription.'
+    desc:  'School names, gender pronouns, LinkedIn URLs and file metadata are paid targets. Check the exported file for missed details. These options cannot eliminate bias. Unlock with the Single CV purchase — one-time, no subscription.'
   }
 };
 
