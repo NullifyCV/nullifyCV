@@ -73,3 +73,42 @@ test('single-file matching keeps literal body contents and checks name fragments
   assert.equal(ctx.wordHeaderResidual(output,header),false);
   assert.equal(ctx.wordHeaderResidual(output+'\nAshvale',header),true);
 });
+
+test('Given names in profile text require review without creating a mask',async()=>{
+  for(const name of ['Emma Janssen','Lotte de Boer','Jörg Müller','Jean-Luc Petit']){
+    const first=name.split(' ')[0];
+    const text=name+'\n\n'+first+' speaks Dutch.\n\nhello@example.test';
+    const result=await processWord([],text);
+    assert.equal(result.status,'review_required');
+    assert.equal(result.bytes,undefined);
+    assert.equal(result.reviewReason,'text_target_not_covered');
+    const hits=ctx.scanForPII(text,{name:1,contact:1},undefined,undefined,'docx');
+    assert.ok(!hits.some(h=>h.value===first));
+  }
+});
+
+test('Plain Word header is a review signal only, including for single-file checks',()=>{
+  const header=ctx.wordHeaderEvidence([{text:'Emma Janssen',prominent:false}]);
+  assert.equal(header.name,undefined);
+  const targets=[];
+  ctx.reviewSignals('Emma speaks Dutch.',[],header,{name:1},targets,false);
+  assert.ok(targets.some(t=>t.start===0 && t.end===4));
+});
+
+test('Given-name check respects existing coverage, token boundaries and disabled targets',async()=>{
+  const result=await processWord([],'Emma Janssen\n\nEmma@example.test\n\nEmmanuel leads the team.');
+  assert.equal(result.status,'redacted');
+  assert.match(decode(result),/Emmanuel/);
+  const targets=[];
+  ctx.reviewSignals('Emma speaks Dutch.',[{type:'NAME',value:'Emma Janssen'}],null,{contact:1},targets,false);
+  assert.equal(targets.length,0);
+});
+
+test('PDF name spans require actual mask coverage even when another occurrence is covered',()=>{
+  const text='Emma Janssen\nEmma speaks Dutch.';
+  const targets=[],hits=[{type:'NAME',value:'Emma Janssen'}];
+  ctx.reviewSignals(text,hits,null,{name:1},targets,false);
+  const items=[0,13].map((start,i)=>({sourceStart:start,sourceEnd:start+(i?4:12),pageNum:1,x:10,y:100-i*40,w:100,h:14,maskCoordinatesSupported:true}));
+  assert.ok(ctx.countUncoveredPDFTargets(text,items,targets,[items[0]])>0);
+  assert.equal(ctx.countUncoveredPDFTargets(text,items,targets,items),0);
+});
