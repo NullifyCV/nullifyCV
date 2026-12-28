@@ -1063,21 +1063,16 @@ function plausibleCvName(raw) {
 // A header is supporting evidence, not part of the text being exported.
 function wordHeaderEvidence(lines) {
   const names = new Map();
-  const reviewNames = new Set();
   for (const {text,prominent} of lines) {
     const raw = text.trim().replace(/\s+/gu,' ');
     const value = raw.replace(/^(?:full name|name|naam|nom|nombre|nimi|namn|성명|이름)\s*[:：]\s*/iu,'');
-    if (!prominent && value===raw) {
-      // Weak evidence can require review, never authorise a replacement.
-      if (plausibleCvName(value)) reviewNames.add(value);
-      continue;
-    }
+    if (!prominent && value===raw) continue;
     if (!plausibleCvName(value) ||
         /\b(?:agency|recruitment|staffing|solutions|services|partners|group|company|consulting|gmbh|ltd|inc|llc|bv|limited|corp|confidential|candidate|application|page|resume|private|template|copyright|resources|personnel|technologies|global|talent|careers|university|college|hospital|hotel)\b/iu.test(value)) continue;
     names.set(value.normalize('NFC').toLowerCase(),value);
   }
   if (names.size>1) return {uncertain:true};
-  return {name:names.values().next().value, reviewNames:[...reviewNames]};
+  return {name:names.values().next().value};
 }
 
 function matchWordHeader(text,pii,header,onTarget) {
@@ -2201,22 +2196,6 @@ function reviewSignals(text, pii, header, activeKeys, targets, requireName=true)
   if (activeKeys.name) {
     const names = pii.filter(p => p.type === 'NAME');
     if (header?.uncertain || (requireName && !names.length && !header?.name)) return 'name_not_confirmed';
-    // A standalone given name can also be an ordinary word. Require
-    // coverage by an existing mask, never create a new mask here.
-    const candidates = new Set();
-    for (const value of [...names.map(n=>n.value), ...(header?.reviewNames || [])]) {
-      const parts = value.trim().split(/\s+/u);
-      if (parts.length < 2) continue;
-      const given = value.includes(',') ? value.split(',')[1].trim().split(/\s+/u)[0] : parts[0];
-      if (/^[\p{L}\p{M}’'‐‑-]{2,}$/u.test(given))
-        candidates.add(given.normalize('NFC').toLowerCase());
-    }
-    if (candidates.size) {
-      for (const token of text.matchAll(/[\p{L}\p{M}]+(?:[’'‐‑-][\p{L}\p{M}]+)*/gu)) {
-        if (candidates.has(token[0].normalize('NFC').toLowerCase()))
-          recordTarget({start:token.index,end:token.index+token[0].length});
-      }
-    }
     for (const {value} of names) {
       const escaped = value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
       for (const m of text.matchAll(new RegExp(escaped,'giu'))) {
