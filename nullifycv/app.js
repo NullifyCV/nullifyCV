@@ -1521,9 +1521,15 @@ function singleExportName() {
   return run.exportName;
 }
 
-function queueSingleExport(run, changed) {
+function queueSingleExport(run, changed, links=[]) {
   if (singleExport !== run || run.file !== currentFile) return;
   run.changed = changed;
+  if (changed && links.length) {
+    // Let the user decide first. The download button stays available.
+    showError('A link can still identify this person: '+links.slice(0,2).join(', ')+
+      '. Links are not removed with the current settings. Check this before you download.');
+    return;
+  }
   setTimeout(() => {
     if (singleExport !== run || run.file !== currentFile || run.started) return;
     if (_redactedPdfBytes) downloadRedactedPDF();
@@ -1601,14 +1607,14 @@ async function go(){
     const activeKeys=getActiveKeys();
     const targets=[];
     const recordTarget=target=>targets.push(target);
-    function review(reason){
+    function review(reason,words=[]){
       run.changed=false;
       _redactedPdfBytes=null;
       redactedText='';
       auditData={file:singleExportName(), processing_engine:exportEngine(ext==='pdf'), timestamp:new Date().toISOString(),
         processing_location:'browser', status:'review_required', review_reason:reason,
         items_nullified:0, pii_detected:detectedPII.length};
-      const message=reason==='no_redactions_applied'
+      const message=words.length ? nameReviewMessage(words) : reason==='no_redactions_applied'
         ? 'No changes applied. Check the selected targets and document before retrying.'
         : 'Some targets could not be verified. Review the document before retrying.';
       setStatus('Review required — no file exported',0);
@@ -1638,7 +1644,8 @@ async function go(){
       pdfPositions=positions;
       reviewSignals(text,detectedPII,null,activeKeys,targets,false);
       if(positions.length && countUncoveredPDFTargets(text,items,targets,positions))
-        return review('pdf_target_not_covered');
+        return review('pdf_target_not_covered',visibleNameWords(text,targets,
+          t=>countUncoveredPDFTargets(text,items,[t],positions)>0));
 
       // Gate image redaction on the `photos` key — only active in bias/client/eeoc modes.
       // When photos mode is on AND images were detected, show the picker so the user
@@ -1681,7 +1688,8 @@ async function go(){
           ? t.items.map(i=>({start:i.sourceStart,end:i.sourceEnd})) : [t]);
         const verified=verifyBatchTextRedactions(text,detectedPII,spans);
         if(verified.unresolvedTargetCount || (imagesToRedact.length && targets.length))
-          return review('pdf_target_not_covered');
+          return review('pdf_target_not_covered',visibleNameWords(text,targets,
+            t=>verifyBatchTextRedactions(text,detectedPII,[t]).unresolvedTargetCount>0));
         if(!imagesToRedact.length && text===verified.redacted) return review('no_redactions_applied');
         redactedText=verified.redacted;
       }
@@ -1752,7 +1760,8 @@ async function go(){
         disclaimer:'Application-generated activity record. Review required; not legal advice.'};
 
       // Download redacted PDF if we have it, otherwise text
-      queueSingleExport(run, _redactedPdfBytes ? maskPainted : redactedText !== text);
+      queueSingleExport(run, _redactedPdfBytes ? maskPainted : redactedText !== text,
+        activeKeys.name ? visibleProfileLinks(redactedText,detectedPII) : []);
 
       btn.disabled=false;
       if(_redactedPdfBytes){
@@ -1779,7 +1788,8 @@ async function go(){
       const reason=reviewSignals(text,detectedPII,header,activeKeys,targets,false);
       if(reason) return review(reason);
       const {redacted:output,unresolvedTargetCount}=verifyBatchTextRedactions(text,detectedPII,targets);
-      if(unresolvedTargetCount) return review('text_target_not_covered');
+      if(unresolvedTargetCount) return review('text_target_not_covered',visibleNameWords(text,targets,
+        t=>verifyBatchTextRedactions(text,detectedPII,[t]).unresolvedTargetCount>0));
       if(wordHeaderResidual(output,header)) return review('name_not_confirmed');
       if(output===text) return review('no_redactions_applied');
       redactedText=output;
@@ -1802,7 +1812,8 @@ async function go(){
         processing_location:'browser',network_measurement:false,items_nullified:detectedPII.length,
         disclaimer:'Consistent with GDPR Article 5. Not legal advice.'};
 
-      queueSingleExport(run, redactedText !== text);
+      queueSingleExport(run, redactedText !== text,
+        activeKeys.name ? visibleProfileLinks(redactedText,detectedPII) : []);
       btn.disabled=false;
       btn.innerHTML='Download again';btn.onclick=downloadRedactedText;
       setReprocessAvailable(true);
@@ -2234,6 +2245,35 @@ function nameRemnants(text, names, headerNames=[], includeLinks=true) {
   return found;
 }
 
+// Words shown on screen only. Never add them to an audit log or analytics.
+function visibleNameWords(text, targets, isUncovered) {
+  const words = new Map();
+  for (const t of targets) {
+    if (!t.namePart || !isUncovered(t)) continue;
+    const word = text.slice(t.start,t.end);
+    if (!words.has(word.toLowerCase())) words.set(word.toLowerCase(),word);
+  }
+  return [...words.values()].slice(0,3);
+}
+
+function nameReviewMessage(words) {
+  const list = words.map(w=>'"'+w+'"').join(', ');
+  return 'Part of a name is still visible: '+list+'. No file was exported. '+
+    'Remove or replace '+(words.length===1?'this word':'these words')+' in the original document, then upload it again. '+
+    'Other details may also need review.';
+}
+
+// A LinkedIn profile identifies a person even without a readable name.
+// Run on the redacted text: a link that was removed is no longer there.
+function visibleProfileLinks(output, pii) {
+  const fold = v => v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+  const parts = pii.filter(p=>p.type==='NAME')
+    .flatMap(p=>fold(p.value).match(/\p{L}{4,}/gu) || []);
+  const links = output.match(/(?:https?:\/\/|www\.)[^\s<>"]+|(?<![@\w.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\/[^\s<>"]+/giu) || [];
+  return [...new Set(links.filter(link => /linkedin\.com\/(?:in|pub)\//i.test(link) ||
+    parts.some(part=>fold(link).includes(part))))];
+}
+
 // Independent review signals. Never turn uncertain matches into masks.
 // Both export paths verify these spans against the actual source coverage.
 function reviewSignals(text, pii, header, activeKeys, targets, requireName=true) {
@@ -2244,7 +2284,7 @@ function reviewSignals(text, pii, header, activeKeys, targets, requireName=true)
     // Any remaining part of the name requires coverage by an existing mask.
     // Never create a new mask here: name parts can also be ordinary words.
     for (const {start,end} of nameRemnants(text,names.map(n=>n.value),header?.reviewNames || [], !!activeKeys.urls))
-      recordTarget({start,end});
+      recordTarget({start,end,namePart:true});
     for (const {value} of names) {
       const escaped = value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
       for (const m of text.matchAll(new RegExp(escaped,'giu'))) {
@@ -2318,6 +2358,7 @@ async function batchProcessFile(file, activeKeys, maskImages=false) {
     const metadata = { piiDetected:pii.length, unresolvedTargetCount, imagesDetected:plan ? images.length : 0 };
     if (unresolvedTargetCount || !positions.length) {
       return { status: 'review_required', ...metadata,
+        nameWords: visibleNameWords(text,targets,t=>countUncoveredPDFTargets(text,items,[t],positions)>0),
         reviewReason: unresolvedTargetCount ? 'pdf_target_not_covered' : 'no_redactions_applied' };
     }
     let bytes;
@@ -2330,6 +2371,7 @@ async function batchProcessFile(file, activeKeys, maskImages=false) {
         ...metadata,imagePaintOps:imageOps};
     } else bytes=await buildRedactedPDF(rawBytes, positions, []);
     return { status: 'redacted', ext: 'pdf', bytes, ...metadata,
+      profileLinkVisible: !!activeKeys.name && visibleProfileLinks(applyTextRedactions(text,pii),pii).length>0,
       textRegions: positions.length, imagesNullified:metadata.imagesDetected,
       ...(plan ? {imagePaintOps:imageOps,portraitCandidates:plan.portraits} : {}) };
 
@@ -2346,9 +2388,11 @@ async function batchProcessFile(file, activeKeys, maskImages=false) {
     }
     if (unresolvedTargetCount || text === redacted) {
       return { status: 'review_required', piiDetected: pii.length, unresolvedTargetCount,
+        nameWords: visibleNameWords(text,targets,t=>verifyBatchTextRedactions(text,pii,[t]).unresolvedTargetCount>0),
         reviewReason: unresolvedTargetCount ? 'text_target_not_covered' : 'no_redactions_applied' };
     }
-    return { status: 'redacted', ext: 'txt', bytes: new TextEncoder().encode(redacted), piiDetected: pii.length, unresolvedTargetCount };
+    return { status: 'redacted', ext: 'txt', bytes: new TextEncoder().encode(redacted),
+      profileLinkVisible: !!activeKeys.name && visibleProfileLinks(redacted,pii).length>0, piiDetected: pii.length, unresolvedTargetCount };
   }
 }
 
@@ -2418,7 +2462,8 @@ async function batchRun() {
           const name = 'CV-' + String(i + 1).padStart(3, '0') + '-redacted.' + result.ext;
           results.push({ name, bytes: result.bytes });
           auditEntry.export_file = name;
-          showStatus((result.imagesNullified ? result.imagesNullified+(result.imagesNullified===1?' image masked · ':' images masked · ') : 'Redactions applied · ') + name, 'var(--green-mid)');
+          showStatus((result.imagesNullified ? result.imagesNullified+(result.imagesNullified===1?' image masked · ':' images masked · ') : 'Redactions applied · ') + name +
+            (result.profileLinkVisible ? ' · check: profile link still visible' : ''), result.profileLinkVisible ? 'var(--ink3)' : 'var(--green-mid)');
         } else {
           review++;
           const count = result.unresolvedTargetCount;
@@ -2428,6 +2473,8 @@ async function batchRun() {
             showStatus('Image check incomplete — review PDF', 'var(--ink3)');
           } else if (result.reviewReason === 'name_not_confirmed') {
             showStatus('Name uncertain — review required', 'var(--ink3)');
+          } else if (result.nameWords?.length) {
+            showStatus('Name still visible: '+result.nameWords.map(w=>'"'+w+'"').join(', ')+' — review required', 'var(--ink3)');
           } else showStatus(count ? `${count} uncovered target${count === 1 ? '' : 's'} — review required`
             : 'No redactions applied — review required', 'var(--ink3)');
         }

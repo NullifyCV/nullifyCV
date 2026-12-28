@@ -59,3 +59,14 @@ test('Only a successful PDF build with an on-page mask qualifies',async()=>{
   }
   assert.equal(events.length,1);
 });
+
+test('A visible profile link waits for the download button instead of saving automatically',()=>{
+  const {ctx,events,timers,exec}=setup();
+  let message='';
+  ctx.showError=m=>{message=m;};
+  exec("queueSingleExport(singleExport={file:currentFile},true,['linkedin.com/in/fictional'])");
+  assert.equal(timers.length,0);
+  assert.match(message,/linkedin\.com\/in\/fictional.*before you download/);
+  exec('downloadRedactedText()');
+  assert.deepEqual(events,['{"name":"single_redacted_export_started"}']);
+});

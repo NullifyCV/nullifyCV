@@ -146,3 +146,25 @@ test('Name parts in a link are checked only when links are a selected target',as
   assert.ok(ctx.nameRemnants(text,['Emma Janssen']).some(t=>text.slice(t.start,t.end)==='emma'));
   assert.ok(!ctx.nameRemnants(text,['Emma Janssen'],[],false).some(t=>text.slice(t.start,t.end)==='emma'));
 });
+
+test('A blocked file names the visible word on screen without adding it to the audit reason',async()=>{
+  const r=await processWord([],"Emma Janssen\n\nEmma's profile. Ms Janssen leads. EMMA.\n\nhello@example.test");
+  assert.equal(r.status,'review_required');
+  assert.deepEqual([...r.nameWords],['Emma','Janssen']);
+  assert.equal(r.reviewReason,'text_target_not_covered');
+  assert.match(ctx.nameReviewMessage(r.nameWords),/"Emma", "Janssen"\. No file was exported/);
+  const audit=src.slice(src.indexOf('const auditEntry = {'),src.indexOf("if (result.status === 'redacted') {"));
+  assert.doesNotMatch(audit,/nameWords|profileLink/);
+});
+
+test('Visible profile links warn, removed and unrelated links do not',async()=>{
+  const run=(line,keys)=>processWord([],'Emma Janssen\n\n'+line+'\n\nhello@example.test',keys);
+  for(const line of ['linkedin.com/in/emma-janssen','https://www.linkedin.com/in/ej2019','github.com/emmajanssen']){
+    const r=await run(line);
+    assert.equal(r.status,'redacted',line);
+    assert.equal(r.profileLinkVisible,true,line);
+  }
+  assert.equal((await run('linkedin.com/in/emma-janssen',{name:1,contact:1,urls:1})).profileLinkVisible,false);
+  assert.equal((await run('example.test/portfolio')).profileLinkVisible,false);
+  assert.equal((await run('Excel')).profileLinkVisible,false);
+});
