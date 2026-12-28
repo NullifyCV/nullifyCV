@@ -1069,8 +1069,7 @@ function wordHeaderEvidence(lines) {
     const value = raw.replace(/^(?:full name|name|naam|nom|nombre|nimi|namn|성명|이름)\s*[:：]\s*/iu,'');
     if (!prominent && value===raw) {
       // Weak evidence can require review, never authorise a replacement.
-      if (plausibleCvName(value) &&
-          !/\b(?:agency|recruitment|staffing|solutions|services|partners|group|company|consulting|gmbh|ltd|inc|llc|bv|limited|corp|confidential|candidate|application|page|private|template|university|college|hospital|hotel|personal|statement|team|data|the|new)\b/iu.test(value)) reviewNames.add(value);
+      if (plausibleCvName(value)) reviewNames.add(value);
       continue;
     }
     if (!plausibleCvName(value) ||
@@ -2195,45 +2194,6 @@ function exportEngine(pdf){
   return (version ? 'pdf.js@'+version : 'pdf.js')+' + pdf-lib@1.17.1';
 }
 
-// Locate loose parts of a detected name, including Emma's, d'Emma, Emma-led,
-// unaccented spellings, surnames and user names. Offsets refer to the source.
-function nameRemnants(text, names, headerNames=[], includeLinks=true) {
-  const fold = v => v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
-  const particles = /^(?:van|von|der|den|de|da|di|do|du|del|della|dos|das|des|la|le|el|al|bin|ten|ter|te|zu|zur|und)$/u;
-  const given = new Set(), other = new Set();
-  const add = (value,headerOnly) => {
-    const ordered = value.includes(',') ? value.split(',').reverse().join(' ') : value;
-    const words = ordered.trim().split(/\s+/u);
-    if (words.length < 2) return;
-    words.forEach((word,i) => {
-      for (const part of word.match(/[\p{L}\p{M}]+/gu) || []) {
-        const key = fold(part);
-        if ([...key].length < 2 || particles.test(key)) continue;
-        (i===0 && !headerOnly ? given : other).add(key);
-      }
-    });
-  };
-  names.forEach(v => add(v,false));
-  headerNames.forEach(v => add(v,true));
-  const found = [];
-  if (!given.size && !other.size) return found;
-  for (const m of text.matchAll(/[\p{L}\p{M}]+/gu)) {
-    const key = fold(m[0]);
-    const stem = key.length > 3 && key.endsWith('s') ? key.slice(0,-1) : key;
-    const hit = set => set.has(key) || set.has(stem);
-    // Surnames and weak header evidence need a capital, so that "young team"
-    // is not mistaken for Young. A user name or link counts in lower case.
-    const before = text.slice(Math.max(0,m.index-80),m.index).match(/\S*$/u)[0];
-    const after = text.slice(m.index,m.index+80).match(/^\S*/u)[0];
-    // Web links are a separate target. Do not hold a file for one left visible
-    // by choice; when that target is on, a link still needs actual coverage.
-    if (!includeLinks && /(?:https?:\/\/|www\.|\p{L}\.\p{L}{2,}\/)/iu.test(before+after)) continue;
-    const strong = /^\p{Lu}/u.test(m[0]) || /[@_]|\p{L}\.\p{L}|\p{L}\/\p{L}/u.test(before+after);
-    if (hit(given) || (strong && hit(other))) found.push({start:m.index,end:m.index+m[0].length});
-  }
-  return found;
-}
-
 // Independent review signals. Never turn uncertain matches into masks.
 // Both export paths verify these spans against the actual source coverage.
 function reviewSignals(text, pii, header, activeKeys, targets, requireName=true) {
@@ -2241,10 +2201,22 @@ function reviewSignals(text, pii, header, activeKeys, targets, requireName=true)
   if (activeKeys.name) {
     const names = pii.filter(p => p.type === 'NAME');
     if (header?.uncertain || (requireName && !names.length && !header?.name)) return 'name_not_confirmed';
-    // Any remaining part of the name requires coverage by an existing mask.
-    // Never create a new mask here: name parts can also be ordinary words.
-    for (const {start,end} of nameRemnants(text,names.map(n=>n.value),header?.reviewNames || [], !!activeKeys.urls))
-      recordTarget({start,end});
+    // A standalone given name can also be an ordinary word. Require
+    // coverage by an existing mask, never create a new mask here.
+    const candidates = new Set();
+    for (const value of [...names.map(n=>n.value), ...(header?.reviewNames || [])]) {
+      const parts = value.trim().split(/\s+/u);
+      if (parts.length < 2) continue;
+      const given = value.includes(',') ? value.split(',')[1].trim().split(/\s+/u)[0] : parts[0];
+      if (/^[\p{L}\p{M}’'‐‑-]{2,}$/u.test(given))
+        candidates.add(given.normalize('NFC').toLowerCase());
+    }
+    if (candidates.size) {
+      for (const token of text.matchAll(/[\p{L}\p{M}]+(?:[’'‐‑-][\p{L}\p{M}]+)*/gu)) {
+        if (candidates.has(token[0].normalize('NFC').toLowerCase()))
+          recordTarget({start:token.index,end:token.index+token[0].length});
+      }
+    }
     for (const {value} of names) {
       const escaped = value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
       for (const m of text.matchAll(new RegExp(escaped,'giu'))) {

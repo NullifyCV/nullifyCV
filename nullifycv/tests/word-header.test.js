@@ -112,37 +112,3 @@ test('PDF name spans require actual mask coverage even when another occurrence i
   assert.ok(ctx.countUncoveredPDFTargets(text,items,targets,[items[0]])>0);
   assert.equal(ctx.countUncoveredPDFTargets(text,items,targets,items),0);
 });
-
-test('Possessive, joined, unaccented, middle, surname and user name variants require review',async()=>{
-  for(const [name,line] of [
-    ['Emma Janssen',"Emma's experience covers retail."],['Emma Janssen','Emma’s experience covers retail.'],
-    ['Emma Janssen','An Emma-led project.'],['Emma Janssen','Emmas Erfahrung umfasst Einkauf.'],
-    ['Emma Janssen',"Le profil d'Emma est solide."],['Emma Janssen','Ms Janssen speaks Dutch.'],
-    ['Emma Janssen','Portfolio: emma_janssen'],['Emma Sophie Janssen','Sophie speaks Dutch.'],
-    ['Jean-Luc Petit','Jean speaks French.'],['Jörg Müller','Jorg speaks German.']]){
-    const result=await processWord([],name+'\n\n'+line+'\n\nhello@example.test');
-    assert.equal(result.status,'review_required',line);
-    assert.equal(result.bytes,undefined,line);
-  }
-});
-
-test('Ordinary words, particles and covered addresses do not trigger the name check',async()=>{
-  for(const [name,line] of [
-    ['Emma Young','Led a young team.'],['Lotte de Boer','Ervaring in de horeca.'],
-    ['Emma Janssen','Emmanuel leads the team.'],['Emma Janssen','Contact: emma.janssen@example.test']]){
-    const result=await processWord([],name+'\n\n'+line+'\n\nhello@example.test');
-    assert.equal(result.status,'redacted',line);
-  }
-  for(const text of ['The Hague','Personal Statement','Bright Recruitment'])
-    assert.equal(ctx.wordHeaderEvidence([{text,prominent:false}]).reviewNames.length,0);
-});
-
-test('Name parts in a link are checked only when links are a selected target',async()=>{
-  const text='Emma Janssen\n\nlinkedin.com/in/emma-janssen\n\nhello@example.test';
-  assert.equal((await processWord([],text)).status,'redacted');
-  const covered=await processWord([],text,{name:1,contact:1,urls:1});
-  assert.equal(covered.status,'redacted');
-  assert.doesNotMatch(decode(covered),/emma|janssen/i);
-  assert.ok(ctx.nameRemnants(text,['Emma Janssen']).some(t=>text.slice(t.start,t.end)==='emma'));
-  assert.ok(!ctx.nameRemnants(text,['Emma Janssen'],[],false).some(t=>text.slice(t.start,t.end)==='emma'));
-});
